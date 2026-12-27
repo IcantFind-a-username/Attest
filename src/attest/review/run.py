@@ -235,12 +235,18 @@ def run_review(
     verification_timeout_s: float = 600.0,
     adapter: ExecutorAdapter | None = None,
     probe_call: ProbeCall | None = None,
+    relation_shadow: bool = False,
 ) -> ReviewRun:
     """One review of ``base``..working tree. With ``verify`` the same
     differential reproduction stage CI runs follows the ranking: the head is
     the committed HEAD, the base is ``base`` resolved to a full commit id, and
     only an accepted receipt reaches the report."""
     started = clock()
+    if verify and relation_shadow:
+        # Freeze the comparison before discovery, even if a branch moves while
+        # the provider is running. The working tree is never a relation input.
+        shadow_base = resolve_full_sha(repo, base or "HEAD") or ""
+        shadow_head = resolve_full_sha(repo, "HEAD") or ""
     try:
         diff = git_diff(repo, base)
     except (OSError, RuntimeError) as exc:
@@ -506,6 +512,8 @@ def run_review(
                 f"{len(proposal.rejected)} finding(s) voided (schema/anchor): "
                 + "; ".join(proposal.rejected[:3])
             )
+        if verify and relation_shadow:
+            shadow_deadline = clock() + verification_timeout_s
         if verify and deferred_reason is None and results:
             phase = "verification"
             from attest.review.verification import run_verification_stage
@@ -559,6 +567,24 @@ def run_review(
                     f"suppressed: {item.finding.accepted_receipt.receipt.candidate_id}: "
                     f"{item.reason}"
                     for item in stage.suppressed
+                )
+        # D-284: spend only the remainder of the verification deadline. The
+        # shadow does not require a proposal or feed any publication decision.
+        if verify and relation_shadow and deferred_reason is None:
+            from attest.review.executor import ExecutorLimits
+            from attest.review.relation_shadow import run_relation_shadow
+
+            with suppress(Exception):
+                run_relation_shadow(
+                    repo,
+                    task_id=task_id,
+                    base_sha=shadow_base,
+                    head_sha=shadow_head,
+                    ledger=ledger,
+                    limits=limits or ExecutorLimits(),
+                    deadline=shadow_deadline,
+                    adapter=adapter,
+                    clock=clock,
                 )
     except BudgetExceeded as exc:
         # D-187: a truncation that really happened says what it cost, and what

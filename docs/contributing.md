@@ -66,6 +66,56 @@ The historical 60-second acceptance criterion covered the initial status comment
 start, not completion of differential verification; the current verification deadline can
 be longer. No final-review-under-60-seconds claim is made.
 
+## Check pairs of inputs without a model
+
+Use the experimental relation check on a **committed Python change**. It needs Git
+history back to the merge base and a working Docker installation. The first image
+build may download project dependencies. Run this on a local repository you trust.
+
+```bash
+attest review --base HEAD^ --relations only
+attest review --base origin/main --relations only --json
+```
+
+For a self-contained demonstration, run `python scripts/probe/relations_demo.py`
+from this checkout after installing the package. The script makes two temporary
+commits and removes its repository and ledger on exit. Pass `--json` to save a copy
+of the record. In this example a formatting fix breaks a previously successful
+floating-point call. A successful run includes this line.
+
+```text
+offsets.py:6  zone(1) vs zone(1.0)  lost_agreement (base: same repr, head: value vs ValueError)  (12 runs)
+```
+
+- `only` skips the model and writes a private `relation_shadow` row to
+  `.attest/ledger.jsonl`. It has no API cost. `shadow` runs a normal review, with
+  its usual model costs, then uses the remaining verification time for the same check.
+  It can run even when discovery proposes nothing. There is no new CI or config default.
+- The check compares the merge base with the HEAD resolved at entry. Uncommitted
+  edits are ignored. It reads up to 40 existing Python files with additions in
+  path order, skips sources over 400,000 bytes and tries at most two pairs in
+  path and definition order. The default verification budget is 600 seconds.
+  Each pair costs up to twelve isolated calls. There is no automatic host fallback.
+- Only existing public top-level functions callable with one positional argument
+  qualify. Compatible annotations suggest a pair such as `1` and `1.0`. A direct
+  operation on the old parameter, such as `s.strip()`, can suggest a pair even
+  without annotations. Methods, new functions, decorated functions and arbitrary
+  argument construction are outside this experiment.
+- Both inputs must return the same normalized Python `repr` on the base. Each
+  input must produce the same observation three times per revision. At least one
+  input whose outcome changes must execute an edited line on every head repeat
+  for `lost_agreement`. A common output shift can preserve `agreement`.
+- `lost_agreement` is a reason to inspect a contract. Output formatting can change
+  deliberately, and `repr` may obscure or exaggerate differences. The ledger keeps
+  calls, digests and coarse outcomes, omitting raw return values and exception messages.
+  It has no authority to certify, rank, label, price or publish a finding.
+- Check `reason`, `deferred`, `skipped_files` and `unattempted` before interpreting
+  an empty result. `no_base_agreement` means the old calls did not establish the
+  relationship. `missed_change` means the trace did not establish coverage of the edit.
+  `unsupported_tree` covers tracked symlinks or submodules. A missing backend or
+  exhausted deadline leaves the comparison unresolved. Exit code zero is not a
+  clean bill of health.
+
 ## Development
 
 Python 3.11 or newer is required. A typical local setup is:

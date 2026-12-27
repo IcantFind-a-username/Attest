@@ -2914,3 +2914,10 @@ Evidence: 34 frozen candidates, six agreed source pairs; all twelve revisions re
 Consequence: minimum 3+3 across two repositories unmet; no product recall/precision claim, no replacement or outcome-dependent retry.
 Reversal requires a separately authorized safe-export qualification protocol; prior studies and this result remain immutable (INV-TRUTH-001, no-unmeasured-claim).
 Files/evidence: docs/acceptance/2026-09-16-remainder-qualification.md; scripts/corpus/remainder_qualification.py and swebench_compatible_build.py; measurement-only, Ruff/diff checks passed, no product tests changed.
+
+### D-284 — 2026-12-27 — Check paired inputs when discovery is silent
+Experimental R-01 follow-up for local, committed Python changes. Supersedes none. D-283's default and release status stand.
+[One fixture and a 76-PR supply diagnostic](docs/acceptance/2026-12-27-relation-shadow.md) motivated keeping the check opt-in. Only 5 PRs supplied pairs.
+Two pairs at most, up to 12 executions each. Lost agreement is a private observation with no ranking, certification, publication or recall authority (INV-CERT-001, INV-TRUTH-001, G-CODE-001).
+Omit `--relations` to disable it. Remove the experiment if usable comparisons remain sparse or consume too much execution time. Promotion requires separate evidence.
+Files under `src/attest/review/{relations,relation_shadow,run}.py`, `src/attest/cli/main.py`, `tests/test_relation*.py`, `scripts/probe/relations_demo.py` and `docs/contributing.md`.

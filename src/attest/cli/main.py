@@ -9,6 +9,7 @@ import math
 import os
 import subprocess
 import sys
+import time
 from contextlib import suppress
 from datetime import datetime
 from pathlib import Path
@@ -41,8 +42,59 @@ def _positive_finite(value: str) -> float:
     return parsed
 
 
+def _relations_only(repo: Path, args: argparse.Namespace) -> int:
+    """An operator's local shadow run. Do not create a model client or a review row."""
+    from attest.review.executor import ExecutorLimits
+    from attest.review.relation_shadow import run_relation_shadow
+    from attest.review.run import make_task_id, resolve_full_sha
+
+    base = resolve_full_sha(repo, args.base)
+    head = resolve_full_sha(repo, "HEAD")
+    if not base or not head:
+        print("error: --relations only needs a committed HEAD and a valid --base", file=sys.stderr)
+        return 2
+    try:
+        row = run_relation_shadow(
+            repo, task_id=make_task_id(f"relations:{base}:{head}"), base_sha=base, head_sha=head,
+            limits=ExecutorLimits(), deadline=time.monotonic() + args.verification_timeout,
+            ledger=Ledger(repo),
+        )
+    except (OSError, ValueError):
+        print("error: could not record the relation shadow run", file=sys.stderr)
+        return 2
+    if args.json:
+        print(dumps(row))
+        return 0
+    print("Relation shadow (diagnostic only, no certification)")
+    if "reason" in row:
+        print(f"Deferred: {row['reason']}")
+    for pair in row["observations"]:
+        calls = " vs ".join(pair["calls"])
+        result = pair.get("reason", pair["outcome"])
+        if result == "lost_agreement":
+            detail = "different repr" if pair["head"] == ["value", "value"] else (
+                " vs ".join(pair["head"])
+            )
+            result += f" (base: same repr, head: {detail})"
+        print(f"{pair['path']}:{pair['line']}  {calls}  {result}  ({pair['runs']} runs)")
+    if row["unattempted"]:
+        print(f"{row['unattempted']} further pair(s) unattempted")
+    print(f"Recorded {row['task_id']} in .attest/ledger.jsonl")
+    return 0
+
+
 def cmd_review(args: argparse.Namespace) -> int:
     repo = Path(args.repo).resolve()
+    relations = getattr(args, "relations", None)
+    if relations:
+        if not args.base or args.base.startswith("-"):
+            print("error: --relations requires --base REF", file=sys.stderr)
+            return 2
+        if not math.isfinite(args.verification_timeout) or args.verification_timeout <= 0:
+            print("error: --verification-timeout must be finite and positive", file=sys.stderr)
+            return 2
+        if relations == "only":
+            return _relations_only(repo, args)
     config = load_config(repo)
     overrides = {
         key: value
@@ -81,6 +133,7 @@ def cmd_review(args: argparse.Namespace) -> int:
         provider,
         verify=True,
         verification_timeout_s=args.verification_timeout,
+        relation_shadow=relations == "shadow",
     )
     if review.notes == ["no diff to review."]:
         print(review.notes[0])
@@ -634,6 +687,11 @@ def main(argv: list[str] | None = None) -> int:
 
     p_review = sub.add_parser("review", help="review the working-tree diff")
     p_review.add_argument("--base", default=None, help="diff base ref (default: HEAD)")
+    p_review.add_argument(
+        "--relations", choices=("only", "shadow"), default=None,
+        help="measure paired calls on committed Python changes (requires --base and Docker). "
+        "only: skip all model calls. shadow: append diagnostics after a normal review.",
+    )
     p_review.add_argument("--alpha", type=float, default=None)
     p_review.add_argument("--budget", type=float, default=None, help="USD cap for this review")
     p_review.add_argument("--model", default=None)
