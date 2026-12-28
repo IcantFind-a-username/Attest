@@ -52,7 +52,9 @@ objection against the sources. Then answer six questions, each true or false:
    one on purpose, separate what any reader of the diff sees being given up (accepted) from what slipped through (not accepted); if
    you cannot tell which it is, answer false.
 6. `harm`: the head result is wrong for the user: an exception, lost or wrong data, a hang, a wrong exit status, broken output. Not
-   merely different wording, order or timing.
+   merely different wording or order, or a run that is slower by a constant factor. Time or memory that grows faster with the size
+   of the input than it did on base, for example quadratic instead of linear, is harm even when the output is right in the end:
+   measure three sizes on both sides, and do not ask whether a script's time limit is reached.
 
 `report` is true exactly when all six are true and the objection fails on the facts. "Rare" or "low priority" is not an objection.
 `impact`: `major` (ordinary use hits it), `minor` (less common but realistic use), `rare`. Give findings that have one root cause the

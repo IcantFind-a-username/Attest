@@ -3170,3 +3170,8 @@ Why: the Python of a Debian or Ubuntu system has no headers, so a project with C
 ### D-336 — 2026-12-28 — Another agent goes on when a finder's session is cut short
 R-01. src/attest/review/investigation.py and tests/test_investigation.py. The findings of the cut session are kept, and the next agent reads the change from the start. The pass is complete when one of its sessions ended whole. A session stopped at its time limit is not repeated.
 Why: 9 of 28 first sessions of development reviews were cut by their service and handed in 5.2 findings on average, whole ones 14.4; 7 of the first 9 reviews of the fixed version were INCOMPLETE for this reason. The effect on recall is not measured. Cost: one more session for each cut one. Reverse: return after the first readable list in `find()`.
+
+### D-337 — 2026-12-28 — Time or memory that grows faster than before is harm
+R-01. src/attest/data/judge.md. Question 6 named only a hang, and excluded "timing". Judges now measure three sizes on both sides; a constant factor is still no harm.
+Why: a known defect of a development change (linear to quadratic time, repaired upstream) was found by both finders and held back by one judge, because the run did end. Judged again with the new wording, both judges report it in the first round.
+Development evidence, one change. Reverse: restore the former question 6.
