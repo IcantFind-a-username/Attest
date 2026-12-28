@@ -2,7 +2,8 @@
 
 Finders search the change with full access to both trees. This process, not a model, replays each
 script three times per side. Two judges who do not see each other then try to break what is left.
-A finding is reported only when the replay is clean and every judge endorses it on every question.
+Where they differ, each judges once more with the other's reasons at hand. A finding is reported
+only when the replay is clean and every judge endorses it on every question.
 
 The result is reproduced and reviewed. It is not certified: it carries no receipt, and nothing in
 this module posts to a pull request.
@@ -62,6 +63,8 @@ class Finding:
     base_failure: str = ""  # only for the kind "new"
     valid: bool = False
     verdicts: list[dict[str, Any]] = field(default_factory=list)
+    # what the judges said before they saw each other's reasons, when they differed
+    blind_verdicts: list[dict[str, Any]] = field(default_factory=list)
     endorsed: bool = False
 
     @property
@@ -282,28 +285,58 @@ class _Runner:
         self.result.problems += problems
         return []
 
-    def judge(self, name: str, agent: Agent, findings: list[Finding]) -> bool:
-        listed = [
-            {
+    def judge(
+        self, name: str, agent: Agent, findings: Sequence[Finding], again: bool
+    ) -> dict[str, dict[str, Any]] | None:
+        task, listed = _prompt("judge.md"), []
+        for f in findings:
+            listed.append({
                 "id": f.id, "kind": f.kind, "title": f.title, "claim": f.claim, "file": f.file,
                 "line": f.line, "trigger": f.trigger, "script": f"{f.id}.py",
                 "head_output": f.failure, "base_output": f.base_failure,
-            }
-            for f in findings
-        ]
-        workspace, run = self.role(name, agent, _prompt("judge.md"), {
+            })
+            if again:
+                listed[-1]["your_verdict"] = next(v for v in f.verdicts if v["judge"] == name)
+                listed[-1]["other_verdicts"] = [v for v in f.verdicts if v["judge"] != name]
+        if again:
+            task += _prompt("judge-again.md")
+        place = f"{name}-again" if again else name
+        workspace, run = self.role(place, agent, task, {
             "findings.json": json.dumps(listed, ensure_ascii=False, indent=1),
             **{f"{f.id}.py": f.script for f in findings},
         })
-        self.result.problems += self.trouble(name, run)
+        self.result.problems += self.trouble(place, run)
         try:
-            verdicts = read_verdicts(workspace, [f.id for f in findings])
+            return read_verdicts(workspace, [f.id for f in findings])
         except (OSError, ValueError) as exc:
-            self.result.problems.append(f"{name}: no usable result: {exc}")
-            return False
+            self.result.problems.append(f"{place}: no usable result: {exc}")
+            return None
+
+    def rule(
+        self, judges: Sequence[Agent], findings: Sequence[Finding], again: bool = False
+    ) -> bool:
+        """Every judge answers on every finding. A finding is endorsed when all of them say yes.
+        A round in which a judge gave no usable result endorses nothing."""
+        names = [f"judge{n}" for n in range(1, len(judges) + 1)]
+        with ThreadPoolExecutor(len(judges)) as pool:
+            answers = dict(zip(names, pool.map(
+                lambda name, agent: self.judge(name, agent, findings, again), names, judges
+            ), strict=True))
+        given = {name: verdicts for name, verdicts in answers.items() if verdicts is not None}
+        whole = len(given) == len(judges)
+        if again and not whole:
+            return False  # the blind verdicts stand
         for finding in findings:
-            finding.verdicts.append({"judge": name, **verdicts[finding.id]})
-        return True
+            blind = {v["judge"]: v for v in finding.verdicts}
+            finding.blind_verdicts = finding.verdicts
+            finding.verdicts = [
+                # group numbers mean something only within one session: the first one's stay
+                {**verdicts[finding.id], "judge": name,
+                 **({"group": blind[name].get("group")} if again else {})}
+                for name, verdicts in given.items()
+            ]
+            finding.endorsed = whole and all(map(endorsed, finding.verdicts))
+        return whole
 
 
 def investigate(
@@ -359,12 +392,11 @@ def investigate(
         valid = [f for f in result.findings if f.valid]
         if valid:
             progress(f"{len(judges)} judges at work on {len(valid)} reproduced finding(s)")
-            with ThreadPoolExecutor(len(judges)) as pool:
-                names = [f"judge{n}" for n in range(1, len(judges) + 1)]
-                answered = list(pool.map(lambda n, a: runner.judge(n, a, valid), names, judges))
-            for finding in valid:
-                finding.verdicts.sort(key=lambda v: str(v["judge"]))
-                finding.endorsed = all(answered) and all(map(endorsed, finding.verdicts))
+            whole = runner.rule(judges, valid)
+            split = [f for f in valid if not f.endorsed and any(map(endorsed, f.verdicts))]
+            if whole and split:
+                progress(f"the judges differ on {len(split)} finding(s) and judge them once more")
+                runner.rule(judges, split, again=True)
         result.alerts = group_alerts([f for f in valid if f.endorsed])
         for number, group in enumerate(result.alerts, 1):
             script = result.finding(group[0]).script

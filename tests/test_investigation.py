@@ -26,7 +26,7 @@ from attest.review.sandbox import Interpreter
 # The scripted agent plays both roles. As a finder it hands in one real regression, one script that
 # fails in the same way on base, one that head passes and one defect in a function that base lacks.
 # In the second pass it hands in the defect that is not in found.json yet.
-# As a judge it answers with what MODEL names.
+# As a judge it answers with what MODEL names; "learns" and "doubts" change it in the second round.
 AGENT = '''\
 #!/usr/bin/python3
 import json, os, pathlib, subprocess, sys
@@ -58,7 +58,8 @@ if "finder" in task.splitlines()[0]:
          "trigger": "half(3)", "severity": "major", "script": name} for name in scripts]))
 else:
     findings = json.loads(pathlib.Path("findings.json").read_text())
-    yes = model != "no"
+    again = "your_verdict" in findings[0]
+    yes = model not in ("no", "doubts" if again else "learns")
     answers = dict.fromkeys(["reproduced", "supported", "expected_right", "caused", "unintended",
                              "harm", "report"], True)
     answers["supported"] = answers["report"] = yes
@@ -144,6 +145,26 @@ def test_one_judge_is_enough_to_hold_a_finding_back(repo: Path, second: str) -> 
     assert result.alerts == []
     assert result.complete is (second == "no")
     assert ("INCOMPLETE REVIEW" in render(result)) is (second != "no")
+
+
+@pytest.mark.parametrize("judges, alerts", [
+    (["yes", "learns"], 2), (["yes", "no"], 0), (["doubts", "learns"], 0),
+    (["learns", "learns"], 0),
+])
+def test_judges_who_differ_judge_once_more_and_must_still_agree(
+    repo: Path, judges: list[str], alerts: int
+) -> None:
+    result = run(repo, ["yes"], judges)
+    assert result.complete and len(result.alerts) == alerts
+    differ = judges != ["learns", "learns"]  # both said no: nothing to settle
+    assert ("judge2-again" in {r["role"] for r in result.roles}) is differ
+    first = result.finding("finder1-1")
+    assert [v["report"] for v in first.blind_verdicts] == ([True, False] if differ else [])
+    if differ:
+        seen = repo / ".attest" / "investigations" / result.task_id / "judge2-again"
+        item = json.loads((seen / "findings.json").read_text())[0]
+        assert item["your_verdict"]["report"] is False
+        assert [v["report"] for v in item["other_verdicts"]] == [True]
 
 
 def test_another_agent_takes_the_place_of_a_finder_that_was_refused(repo: Path) -> None:
