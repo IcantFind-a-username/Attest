@@ -145,6 +145,29 @@ offsets.py:6  zone(1) vs zone(1.0)  lost_agreement (base: same repr, head: value
   exhausted deadline leaves the comparison unresolved. Exit code zero is not a
   clean bill of health.
 
+## Review a commit with agents logged in on this machine
+
+`attest investigate` lets command-line agents search a committed change. It uses the operator's own login, so it needs no API
+key and has no entry in the spend ledger. It needs Linux with `bwrap`; Docker is not used.
+
+```bash
+.venv/bin/attest --repo /path/to/project investigate --base main --python /path/to/project/.venv/bin/python
+```
+
+1. Two finders each read the diff and both trees and hand in findings with a standalone script.
+2. Attest replays every script three times on base and three times on head, without network or secrets. Base must pass every
+   time, head must fail every time.
+3. Two judges who do not see each other answer six questions about each finding that is left. One "no" holds it back.
+4. Findings with one root cause become one alert. Everything stays in `.attest/investigations/<task>/` of the reviewed project.
+
+A role that crashes, runs out of time or skips a finding makes the review `INCOMPLETE` (exit code 3); it never counts as silence.
+Agents and default models are in `src/attest/data/agents.toml`; `--finder` and `--judge` take `AGENT[:MODEL[:EFFORT]]` and can be
+repeated. An agent sees the system libraries, its program, its login file, the change and its own folder. Its shell commands have
+no network, and project code runs only in Attest's sandbox.
+
+The output is reproduced and reviewed, not certified: there is no receipt, and nothing is posted to a pull request. Two judges
+that agree are not independent evidence, and the precision and recall of this command are **not measured yet**.
+
 ## Development
 
 Python 3.11 or newer is required. A typical local setup is:

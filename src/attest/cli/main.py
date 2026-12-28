@@ -687,6 +687,38 @@ def cmd_stats(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_investigate(args: argparse.Namespace) -> int:
+    """A local, opt-in review by the operator's own command-line agents. Posts nothing."""
+    from attest.review import investigation
+    from attest.review.agents import AgentUnavailable, default_roles, load_agent
+    from attest.review.run import resolve_full_sha
+    from attest.review.sandbox import Interpreter, SandboxUnavailable, default_interpreter
+
+    repo = Path(args.repo).resolve()
+    if args.base.startswith("-") or args.head.startswith("-"):
+        print("error: --base and --head take a commit, branch or tag", file=sys.stderr)
+        return 2
+    head = resolve_full_sha(repo, args.head)
+    base = resolve_merge_base(repo, args.base, args.head) if head else None
+    if not base or not head or base == head:
+        print("error: --base and --head must name two different, related commits", file=sys.stderr)
+        return 2
+    try:
+        result = investigation.investigate(
+            repo, base_sha=base, head_sha=head,
+            finders=[load_agent(spec) for spec in args.finder or default_roles("finders")],
+            judges=[load_agent(spec) for spec in args.judge or default_roles("judges")],
+            interpreter=Interpreter.inspect(args.python or default_interpreter(repo)),
+            timeout_s=args.agent_timeout,
+            progress=lambda line: print(line, file=sys.stderr, flush=True),
+        )
+    except (AgentUnavailable, SandboxUnavailable, investigation.InvestigationError) as exc:
+        print(f"error: not reviewed: {exc}", file=sys.stderr)
+        return 2
+    print(dumps(investigation.as_json(result)) if args.json else investigation.render(result))
+    return 0 if result.complete else 3
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="attest",
@@ -739,6 +771,29 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     p_review.set_defaults(func=cmd_review)
+
+    p_inv = sub.add_parser(
+        "investigate",
+        help="review a committed change with command-line agents logged in on this machine "
+        "(local and opt-in: reproduced and reviewed, not certified, posts nothing)",
+    )
+    p_inv.add_argument("--base", required=True, help="the change starts at the merge base with REF")
+    p_inv.add_argument("--head", default="HEAD")
+    p_inv.add_argument(
+        "--python", default=None,
+        help="interpreter with the project's dependencies (default: .venv/bin/python of the repo)",
+    )
+    p_inv.add_argument(
+        "--finder", action="append", metavar="AGENT[:MODEL[:EFFORT]]", help="repeat for several"
+    )
+    p_inv.add_argument(
+        "--judge", action="append", metavar="AGENT[:MODEL[:EFFORT]]", help="at least two"
+    )
+    p_inv.add_argument(
+        "--agent-timeout", type=_positive_finite, default=3600.0, help="seconds per agent"
+    )
+    p_inv.add_argument("--json", action="store_true", help="print the full record")
+    p_inv.set_defaults(func=cmd_investigate)
 
     p_ci = sub.add_parser("ci", help="run a two-stage pull-request review")
     p_ci.add_argument("--event-path", required=True, help="GitHub pull_request event JSON")

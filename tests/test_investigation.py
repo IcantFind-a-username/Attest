@@ -1,0 +1,141 @@
+"""The agent-led review, end to end, with a scripted agent in the place of a model."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from attest.review.agents import Agent
+from attest.review.investigation import (
+    Finding,
+    Investigation,
+    InvestigationError,
+    group_alerts,
+    investigate,
+    render,
+)
+from attest.review.sandbox import Interpreter
+
+# The scripted agent plays both roles. As a finder it hands in one real regression, one script that
+# also fails on base and one that head passes. As a judge it answers with what MODEL names.
+AGENT = '''\
+#!/usr/bin/python3
+import json, os, pathlib, subprocess, sys
+model = sys.argv[1]
+seen = {"home": sorted(os.listdir("/home")), "root": sorted(os.listdir("/"))}
+pathlib.Path("seen.json").write_text(json.dumps(seen))
+task = pathlib.Path("TASK.md").read_text()
+if model == "crash":
+    sys.exit(7)
+if "finder" in task.splitlines()[0]:
+    scripts = {
+        "real.py": "from lib import half\\nassert half(3) == 1.5, half(3)\\n",
+        "both.py": "raise SystemExit(1)\\n",
+        "fine.py": "import lib\\n",
+    }
+    for name, text in scripts.items():
+        pathlib.Path(name).write_text(text)
+    exits = [subprocess.run([sys.executable, "run.py", side, "real.py"]).returncode
+             for side in ("base", "head")]
+    assert exits == [0, 1], exits
+    pathlib.Path("findings.json").write_text(json.dumps([
+        {"title": name, "claim": "half() lost the fraction", "file": "lib.py", "line": 2,
+         "trigger": "half(3)", "severity": "major", "script": name} for name in scripts]))
+else:
+    findings = json.loads(pathlib.Path("findings.json").read_text())
+    yes = model != "no"
+    answers = dict.fromkeys(
+        ["reproduced", "supported", "base_right", "caused", "unintended", "harm", "report"], True)
+    answers["supported"] = answers["report"] = yes
+    verdicts = [{"id": f["id"], **answers, "group": 1, "impact": "major", "objection": "",
+                 "reason": ""} for f in findings]
+    pathlib.Path("verdicts.json").write_text(json.dumps(verdicts if model != "omit" else []))
+print(json.dumps({"usage": {"input_tokens": 5}}))
+'''
+
+
+def git(repo: Path, *args: str) -> str:
+    identity = ["-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+    return subprocess.run(
+        ["git", "-C", str(repo), *identity, *args], check=True, capture_output=True, text=True
+    ).stdout.strip()
+
+
+@pytest.fixture
+def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    if shutil.which("bwrap") is None or subprocess.run(
+        ["bwrap", "--unshare-all", "--ro-bind", "/", "/", "true"], capture_output=True
+    ).returncode:
+        pytest.skip("bwrap cannot create a namespace here")
+    monkeypatch.setenv("ATTEST_WORK_ROOT", str(tmp_path))
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    git(repo, "init", "-q")
+    for body in ("n / 2", "n // 2"):
+        (repo / "lib.py").write_text(f"def half(n):\n    return {body}\n")
+        git(repo, "add", "lib.py")
+        git(repo, "commit", "-qm", f"half is {body}")
+    return repo
+
+
+def agent(tmp_path: Path, model: str) -> Agent:
+    root = tmp_path / "program"
+    root.mkdir(exist_ok=True)
+    (root / "agent").write_text(AGENT)
+    (root / "agent").chmod(0o755)
+    (root / "login").write_text("{}")
+    return Agent("scripted", root / "agent", root, model, "", root / "login", "login", ("{model}",))
+
+
+def run(repo: Path, finders: list[str], judges: list[str]) -> Investigation:
+    return investigate(
+        repo, base_sha=git(repo, "rev-parse", "HEAD^"), head_sha=git(repo, "rev-parse", "HEAD"),
+        finders=[agent(repo.parent, m) for m in finders],
+        judges=[agent(repo.parent, m) for m in judges],
+        interpreter=Interpreter.inspect(sys.executable), timeout_s=120,
+    )
+
+
+def test_only_the_replayed_and_endorsed_finding_is_reported(repo: Path) -> None:
+    result = run(repo, ["yes", "yes"], ["yes", "yes"])
+
+    replays = {f.title: (f.replay, f.valid) for f in result.findings if f.finder == "finder1"}
+    assert replays["real.py"] == ({"base": [0, 0, 0], "head": [1, 1, 1]}, True)
+    assert not replays["both.py"][1] and not replays["fine.py"][1]
+    assert result.alerts == [["finder1-1", "finder2-1"]]  # one cause, one alert
+    assert result.complete and "1. [major] real.py" in render(result)
+
+    record = repo / ".attest" / "investigations" / result.task_id
+    seen = json.loads((record / "finder1" / "seen.json").read_text())
+    assert seen["home"] == ["agent"] and "change" in seen["root"]
+    assert not {"root", "srv", "var"} & set(seen["root"])
+    row = json.loads((repo / ".attest" / "ledger.jsonl").read_text().splitlines()[-1])
+    assert (row["kind"], row["valid"], row["alerts"]) == ("investigation", 2, 1)
+    assert not list(repo.parent.glob("attest-*/**/base"))  # the exported trees are gone
+
+
+@pytest.mark.parametrize("second", ["no", "omit", "crash"])
+def test_one_judge_is_enough_to_hold_a_finding_back(repo: Path, second: str) -> None:
+    result = run(repo, ["yes"], ["yes", second])
+    assert result.alerts == []
+    assert result.complete is (second == "no")
+    assert ("INCOMPLETE REVIEW" in render(result)) is (second != "no")
+
+
+def test_a_review_without_a_working_finder_is_an_error(repo: Path) -> None:
+    with pytest.raises(InvestigationError, match="exit code 7"):
+        run(repo, ["crash"], ["yes", "yes"])
+
+
+def test_a_group_named_by_either_judge_makes_one_alert() -> None:
+    def finding(name: str, *groups: int) -> Finding:
+        verdicts = [{"group": group, "impact": "minor"} for group in groups]
+        return Finding(name, "f", name, "c", "lib.py", 1, "t", "minor", "x", verdicts=verdicts)
+
+    found = [finding("a", 1, 1), finding("b", 1, 2), finding("c", 2, 2), finding("d", 3, 3)]
+    assert group_alerts(found) == [["a", "b", "c"], ["d"]]

@@ -1,0 +1,357 @@
+"""Agent-led review of one committed change: find, replay, judge, report.
+
+Finders search the change with full access to both trees. This process, not a model, replays each
+script three times per side. Two judges who do not see each other then try to break what is left.
+A finding is reported only when the replay is clean and every judge endorses it on every question.
+
+The result is reproduced and reviewed. It is not certified: it carries no receipt, and nothing in
+this module posts to a pull request.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import time
+from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass, field
+from importlib import resources
+from pathlib import Path
+from typing import Any
+
+from attest.review.agents import Agent, AgentRun
+from attest.review.ledger import Ledger
+from attest.review.run import make_task_id
+from attest.review.sandbox import (
+    MAX_SCRIPT_BYTES,
+    Interpreter,
+    RunResult,
+    Sandbox,
+    broker,
+    export_tree,
+)
+from attest.review.workdir import work_root
+
+SCHEMA = "attest.investigation.v1"
+REPLAYS = 3
+MAX_FINDINGS_PER_FINDER = 40
+QUESTIONS = ("reproduced", "supported", "base_right", "caused", "unintended", "harm")
+IMPACTS = ("major", "minor", "rare")
+
+
+class InvestigationError(RuntimeError):
+    """The change could not be reviewed. This is never the same as finding nothing."""
+
+
+@dataclass
+class Finding:
+    id: str
+    finder: str
+    title: str
+    claim: str
+    file: str
+    line: int
+    trigger: str
+    severity: str
+    script: str  # the source text
+    replay: dict[str, list[int]] = field(default_factory=dict)
+    failure: str = ""
+    valid: bool = False
+    verdicts: list[dict[str, Any]] = field(default_factory=list)
+    endorsed: bool = False
+
+    @property
+    def impact(self) -> str:
+        """The lowest impact any judge gave."""
+        given = [IMPACTS.index(v["impact"]) for v in self.verdicts]
+        return IMPACTS[max(given)] if given else self.severity
+
+
+@dataclass
+class Investigation:
+    task_id: str
+    base_sha: str
+    head_sha: str
+    findings: list[Finding] = field(default_factory=list)
+    # finding ids by root cause, the clearest first
+    alerts: list[list[str]] = field(default_factory=list)
+    roles: list[dict[str, Any]] = field(default_factory=list)
+    problems: list[str] = field(default_factory=list)
+    elapsed_s: float = 0.0
+
+    @property
+    def complete(self) -> bool:
+        return not self.problems
+
+    def finding(self, finding_id: str) -> Finding:
+        return next(f for f in self.findings if f.id == finding_id)
+
+
+def _git_text(repo: Path, *args: str) -> str:
+    done = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, check=True)
+    return done.stdout.decode("utf-8", errors="replace")
+
+
+def _prompt(name: str) -> str:
+    return resources.files("attest.data").joinpath(name).read_text(encoding="utf-8")
+
+
+def _load_list(path: Path) -> list[dict[str, Any]]:
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(f"{path.name} is missing")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, list) or not all(isinstance(item, dict) for item in data):
+        raise ValueError(f"{path.name} is not a list of objects")
+    return data
+
+
+def read_findings(workspace: Path, finder: str) -> tuple[list[Finding], list[str]]:
+    """The usable findings a finder handed in, and what was dropped and why."""
+    findings: list[Finding] = []
+    dropped: list[str] = []
+    items = _load_list(workspace / "findings.json")
+    for number, item in enumerate(items, 1):
+        try:
+            if number > MAX_FINDINGS_PER_FINDER:
+                raise ValueError("over the limit of findings")
+            script = workspace / Path(str(item["script"])).name
+            if script.is_symlink() or not script.is_file():
+                raise ValueError("the script is missing")
+            if script.stat().st_size > MAX_SCRIPT_BYTES:
+                raise ValueError("the script is too large")
+            texts = {key: str(item[key]).strip() for key in ("title", "claim", "file", "trigger")}
+            if not all(texts[key] for key in ("title", "claim", "file")):
+                raise ValueError("an empty field")
+            findings.append(Finding(
+                id=f"{finder}-{number}", finder=finder, line=int(item["line"]),
+                severity="major" if item["severity"] == "major" else "minor",
+                script=script.read_text(encoding="utf-8"), title=texts["title"],
+                claim=texts["claim"], file=texts["file"], trigger=texts["trigger"],
+            ))
+        except (KeyError, TypeError, ValueError) as exc:
+            dropped.append(f"{finder}: finding {number} dropped: {type(exc).__name__}: {exc}")
+    return findings, dropped
+
+
+def replay(sandbox: Sandbox, finding: Finding) -> None:
+    """Valid means: base passes every time, head fails every time, and nothing was cut off."""
+    runs: dict[str, list[RunResult]] = {
+        side: [sandbox.script(side, finding.script) for _ in range(REPLAYS)]
+        for side in ("base", "head")
+    }
+    finding.replay = {side: [run.exit_code for run in done] for side, done in runs.items()}
+    finding.failure = runs["head"][0].output[-1500:]
+    finding.valid = (
+        not any(run.timed_out for done in runs.values() for run in done)
+        and all(run.exit_code == 0 for run in runs["base"])
+        and all(run.exit_code != 0 for run in runs["head"])
+    )
+
+
+def read_verdicts(workspace: Path, expected: Sequence[str]) -> dict[str, dict[str, Any]]:
+    """One well-formed verdict per finding, or an error: a judge cannot pass by omission."""
+    verdicts: dict[str, dict[str, Any]] = {}
+    for item in _load_list(workspace / "verdicts.json"):
+        name = str(item.get("id"))
+        if name in verdicts or name not in expected:
+            raise ValueError(f"an unexpected or repeated verdict for {name}")
+        if any(type(item.get(key)) is not bool for key in (*QUESTIONS, "report")):
+            raise ValueError(f"an incomplete verdict for {name}")
+        if item.get("impact") not in IMPACTS:
+            raise ValueError(f"no impact for {name}")
+        verdicts[name] = item
+    if missing := set(expected) - set(verdicts):
+        raise ValueError(f"no verdict for {', '.join(sorted(missing))}")
+    return verdicts
+
+
+def endorsed(verdict: dict[str, Any]) -> bool:
+    return verdict["report"] is True and all(verdict[key] is True for key in QUESTIONS)
+
+
+def group_alerts(findings: Sequence[Finding]) -> list[list[str]]:
+    """One alert per root cause. Findings that any judge put in one group are one alert, which
+    lists all of them, so a wrong grouping hides no finding."""
+    parent = {f.id: f.id for f in findings}
+
+    def root(name: str) -> str:
+        while parent[name] != name:
+            name = parent[name]
+        return name
+
+    seen: dict[tuple[int, str], str] = {}
+    for finding in findings:
+        for judge, verdict in enumerate(finding.verdicts):
+            if verdict.get("group") is None:
+                continue
+            first = seen.setdefault((judge, str(verdict["group"])), finding.id)
+            parent[root(finding.id)] = root(first)
+    groups: dict[str, list[Finding]] = {}
+    for finding in findings:
+        groups.setdefault(root(finding.id), []).append(finding)
+    ranked = [
+        sorted(group, key=lambda f: (IMPACTS.index(f.impact), len(f.script)))
+        for group in groups.values()
+    ]
+    ranked.sort(key=lambda group: IMPACTS.index(group[0].impact))
+    return [[f.id for f in group] for group in ranked]
+
+
+class _Runner:
+    """The shared state of one investigation: trees, records and the roles' workspaces."""
+
+    def __init__(
+        self, result: Investigation, record: Path, change: Path, sandbox: Sandbox, timeout_s: float
+    ) -> None:
+        self.result, self.record, self.change = result, record, change
+        self.sandbox, self.timeout_s = sandbox, timeout_s
+
+    def role(self, name: str, agent: Agent, task: str, files: dict[str, str]) -> Path:
+        workspace = self.record / name
+        workspace.mkdir(parents=True)
+        for file, text in {"TASK.md": _prompt(task), **files}.items():
+            (workspace / file).write_text(text, encoding="utf-8")
+        with broker(workspace, self.sandbox) as queue:
+            run = agent.run(
+                workspace, "Read TASK.md in the current directory and carry it out completely.",
+                {"/change": self.change}, queue, self.record / f"{name}.log", self.timeout_s,
+            )
+        self.note(name, agent, run)
+        return workspace
+
+    def note(self, name: str, agent: Agent, run: AgentRun) -> None:
+        self.result.roles.append({
+            "role": name, "agent": agent.label, "exit": run.exit_code, "tokens": run.tokens,
+            "elapsed_s": round(run.elapsed_s, 1),
+        })
+        if run.timed_out:
+            self.result.problems.append(f"{name}: stopped at the time limit")
+        elif run.exit_code != 0:
+            self.result.problems.append(f"{name}: ended with exit code {run.exit_code}")
+
+    def find(self, name: str, agent: Agent) -> list[Finding]:
+        workspace = self.role(name, agent, "finder.md", {})
+        try:
+            findings, dropped = read_findings(workspace, name)
+        except (OSError, ValueError) as exc:
+            self.result.problems.append(f"{name}: no usable result: {exc}")
+            return []
+        self.result.problems.extend(dropped)
+        return findings
+
+    def judge(self, name: str, agent: Agent, findings: list[Finding]) -> bool:
+        listed = [
+            {
+                "id": f.id, "title": f.title, "claim": f.claim, "file": f.file, "line": f.line,
+                "trigger": f.trigger, "script": f"{f.id}.py", "head_output": f.failure,
+            }
+            for f in findings
+        ]
+        workspace = self.role(name, agent, "judge.md", {
+            "findings.json": json.dumps(listed, ensure_ascii=False, indent=1),
+            **{f"{f.id}.py": f.script for f in findings},
+        })
+        try:
+            verdicts = read_verdicts(workspace, [f.id for f in findings])
+        except (OSError, ValueError) as exc:
+            self.result.problems.append(f"{name}: no usable result: {exc}")
+            return False
+        for finding in findings:
+            finding.verdicts.append({"judge": name, **verdicts[finding.id]})
+        return True
+
+
+def investigate(
+    repo: Path,
+    *,
+    base_sha: str,
+    head_sha: str,
+    finders: Sequence[Agent],
+    judges: Sequence[Agent],
+    interpreter: Interpreter,
+    timeout_s: float,
+    progress: Callable[[str], None] = lambda _: None,
+) -> Investigation:
+    """Review ``base_sha..head_sha``. Raises when no finder produced a result."""
+    if not finders or len(judges) < 2:
+        raise InvestigationError("at least one finder and two judges are needed")
+    started = time.monotonic()
+    result = Investigation(make_task_id(f"{base_sha}:{head_sha}"), base_sha, head_sha)
+    record = repo / ".attest" / "investigations" / result.task_id
+    record.mkdir(parents=True)
+    change = work_root(repo) / "investigation" / result.task_id
+    try:
+        for side, sha in (("base", base_sha), ("head", head_sha)):
+            export_tree(repo, sha, change / side, interpreter.packages)
+        diff = _git_text(repo, "diff", "--no-color", "--no-ext-diff", base_sha, head_sha)
+        title = _git_text(repo, "log", "--reverse", "--format=%B", f"{base_sha}..{head_sha}")
+        (change / "change.diff").write_text(diff, encoding="utf-8")
+        (change / "title.txt").write_text(title, encoding="utf-8")
+        runner = _Runner(result, record, change, Sandbox(change, interpreter), timeout_s)
+
+        progress(f"{len(finders)} finder(s) at work on {len(diff.splitlines())} diff lines")
+        with ThreadPoolExecutor(len(finders)) as pool:
+            names = [f"finder{n}" for n in range(1, len(finders) + 1)]
+            for found in pool.map(runner.find, names, finders):
+                result.findings.extend(found)
+        lost = {p.split(":")[0] for p in result.problems if ": no usable result" in p}
+        if lost == set(names):
+            raise InvestigationError("; ".join(result.problems))
+
+        progress(f"replaying {len(result.findings)} finding(s), {REPLAYS} times on each side")
+        with ThreadPoolExecutor(3) as pool:
+            list(pool.map(lambda f: replay(runner.sandbox, f), result.findings))
+        valid = [f for f in result.findings if f.valid]
+        if valid:
+            progress(f"{len(judges)} judges at work on {len(valid)} reproduced finding(s)")
+            with ThreadPoolExecutor(len(judges)) as pool:
+                names = [f"judge{n}" for n in range(1, len(judges) + 1)]
+                answered = list(pool.map(lambda n, a: runner.judge(n, a, valid), names, judges))
+            for finding in valid:
+                finding.verdicts.sort(key=lambda v: str(v["judge"]))
+                finding.endorsed = all(answered) and all(map(endorsed, finding.verdicts))
+        result.alerts = group_alerts([f for f in valid if f.endorsed])
+        return result
+    finally:
+        shutil.rmtree(change, ignore_errors=True)
+        result.elapsed_s = round(time.monotonic() - started, 1)
+        (record / "investigation.json").write_text(
+            json.dumps(as_json(result), ensure_ascii=False, indent=1), encoding="utf-8"
+        )
+        Ledger(repo).append({
+            "kind": "investigation", "schema": SCHEMA, "task_id": result.task_id,
+            "base_sha": base_sha, "head_sha": head_sha, "elapsed_s": result.elapsed_s,
+            "findings": len(result.findings), "valid": sum(f.valid for f in result.findings),
+            "alerts": len(result.alerts), "roles": result.roles, "problems": result.problems,
+        })
+
+
+def as_json(result: Investigation) -> dict[str, Any]:
+    return {"schema": SCHEMA, **asdict(result), "complete": result.complete}
+
+
+def render(result: Investigation) -> str:
+    lines = []
+    for number, group in enumerate(result.alerts, 1):
+        first, *others = [result.finding(name) for name in group]
+        lines += [
+            f"{number}. [{first.impact}] {first.title}",
+            f"   {first.file}:{first.line}",
+            f"   {first.claim}",
+            f"   Trigger: {first.trigger}",
+            f"   Reproduce: .attest/investigations/{result.task_id}/{first.finder}/ ({first.id})",
+            *(f"   Same cause: {other.title}" for other in others),
+            "",
+        ]
+    invalid = sum(not f.valid for f in result.findings)
+    held = sum(f.valid and not f.endorsed for f in result.findings)
+    lines += [
+        f"{len(result.alerts)} alert(s) from {len(result.findings)} finding(s): {invalid} did not "
+        f"replay, {held} held back by a judge. {result.elapsed_s / 60:.1f} min.",
+        "Reproduced on base and head and endorsed by every judge; not certified.",
+    ]
+    if not result.complete:
+        lines += ["INCOMPLETE REVIEW:", *(f"  {problem}" for problem in result.problems)]
+    return "\n".join(lines)

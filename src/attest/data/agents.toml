@@ -1,0 +1,26 @@
+# Command-line agents that `attest investigate` can drive with the operator's own login.
+#
+# Every agent runs inside an outer namespace that holds the system libraries, the agent's
+# program directory, its login file and one workspace. `{model}`, `{effort}` and `{prompt}`
+# are substituted. The program must refuse network and escalation to the shell commands the
+# model issues: the outer namespace keeps the network for the agent's own service calls.
+
+# Two finders widen the search; both judges must endorse a finding before it is reported.
+[roles]
+finders = ["codex", "codex"]
+judges = ["codex", "codex"]
+
+[agents.codex]
+program = "codex"
+search = ["~/.codex/packages/app-server-daemon/current/bin/codex"]
+program_root_levels = 2
+model = "gpt-6.3-astra"
+effort = "high"
+login = "~/.codex/auth.json"
+login_target = ".codex/auth.json"
+argv = [
+    "exec", "--ignore-user-config", "--ignore-rules", "--ephemeral", "--skip-git-repo-check",
+    "--no-subagents", "--web-search", "disabled", "--sandbox", "workspace-write",
+    "-c", "approval_policy=\"never\"", "--color", "never", "--json",
+    "--model", "{model}", "--effort", "{effort}", "{prompt}",
+]

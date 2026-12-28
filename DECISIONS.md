@@ -3106,3 +3106,8 @@ No receipt, new policy, actual delivery or independent accuracy claim. D-311 off
 R-01. [Study](docs/acceptance/2026-12-28-generator-pairs.md). src/attest/review/{generator_pairs,usage_traces,relation_shadow}.py, src/attest/cli/main.py, tests/test_{generator_pairs,relation_shadow}.py and scripts/corpus/generator_pair_audit.py.
 First three deferred for incomplete markers. Digest the full type and text prefix inside the isolated call. New full run produced three agreements. Preserve the refusals. 226 focused, 143 adjacent, 3,039 across six shards. No execution, policy, publishing or default change.
 Disable by omitting the option. Prefix behavior is private and supplies no performance estimate.
+
+### D-323 — 2026-12-28 — Add an opt-in agent-led review that certifies and posts nothing
+R-01. [Usage](docs/contributing.md). src/attest/review/{sandbox,agents,investigation}.py, src/attest/data/{agents.toml,finder.md,judge.md}, src/attest/cli/main.py and tests/test_investigation.py.
+Finders with full access to both trees, replay by Attest (three runs per side), two blind judges who must both agree. Local login, no paid API call. No receipt, gate, default or Action change.
+Why: the fixed pipeline hits 2 of 18 known introductions (D-311). Recall and precision of this command are not measured. Posting its alerts needs an owner decision, because judges are not a certificate. Reverse: remove the command.
