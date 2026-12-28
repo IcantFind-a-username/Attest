@@ -160,6 +160,8 @@ without network. A package without a wheel is left out and named. If the build f
 so and is `INCOMPLETE`. System libraries that a package needs must be on the machine.
 
 1. Two finders each read the diff and both trees and hand in findings with a standalone script.
+   When a service ends a finder without a result, for example because it takes the change for an attack, the other agent takes
+   its place.
 2. Attest replays every script three times on base and three times on head, without network or secrets. Base must pass every
    time, head must fail every time.
 3. Two judges who do not see each other answer six questions about each finding that is left. One "no" holds it back.

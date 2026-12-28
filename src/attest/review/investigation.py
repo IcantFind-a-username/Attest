@@ -203,44 +203,60 @@ class _Runner:
     """The shared state of one investigation: trees, records and the roles' workspaces."""
 
     def __init__(
-        self, result: Investigation, record: Path, change: Path, sandbox: Sandbox, timeout_s: float
+        self, result: Investigation, record: Path, change: Path, sandbox: Sandbox,
+        timeout_s: float, progress: Callable[[str], None],
     ) -> None:
         self.result, self.record, self.change = result, record, change
-        self.sandbox, self.timeout_s = sandbox, timeout_s
+        self.sandbox, self.timeout_s, self.progress = sandbox, timeout_s, progress
 
-    def role(self, name: str, agent: Agent, task: str, files: dict[str, str]) -> Path:
+    def role(
+        self, name: str, agent: Agent, task: str, files: dict[str, str]
+    ) -> tuple[Path, AgentRun]:
         workspace = self.record / name
         workspace.mkdir(parents=True)
         for file, text in {"TASK.md": _prompt(task), **files}.items():
             (workspace / file).write_text(text, encoding="utf-8")
         with broker(workspace, self.sandbox) as queue:
             run = agent.run(
-                workspace, "Read TASK.md in the current directory and carry it out completely.",
+                workspace,
+                "Read TASK.md in the current directory and carry it out completely. "
+                f"You are stopped after {self.timeout_s / 60:.0f} minutes.",
                 {"/change": self.change}, queue, self.record / f"{name}.log", self.timeout_s,
             )
-        self.note(name, agent, run)
-        return workspace
-
-    def note(self, name: str, agent: Agent, run: AgentRun) -> None:
         self.result.roles.append({
             "role": name, "agent": agent.label, "exit": run.exit_code, "tokens": run.tokens,
-            "elapsed_s": round(run.elapsed_s, 1),
+            "elapsed_s": round(run.elapsed_s, 1), "error": run.error,
         })
-        if run.timed_out:
-            self.result.problems.append(f"{name}: stopped at the time limit")
-        elif run.exit_code != 0:
-            reason = f": {run.error}" if run.error else ""
-            self.result.problems.append(f"{name}: ended with exit code {run.exit_code}{reason}")
+        return workspace, run
 
-    def find(self, name: str, agent: Agent) -> list[Finding]:
-        workspace = self.role(name, agent, "finder.md", {})
-        try:
-            findings, dropped = read_findings(workspace, name)
-        except (OSError, ValueError) as exc:
-            self.result.problems.append(f"{name}: no usable result: {exc}")
-            return []
-        self.result.problems.extend(dropped)
-        return findings
+    @staticmethod
+    def trouble(name: str, run: AgentRun) -> list[str]:
+        if run.timed_out:
+            return [f"{name}: stopped at the time limit"]
+        if run.exit_code != 0:
+            reason = f": {run.error}" if run.error else ""
+            return [f"{name}: ended with exit code {run.exit_code}{reason}"]
+        return []
+
+    def find(self, name: str, agents: Sequence[Agent]) -> list[Finding]:
+        """What the first agent hands in. When its service ends the session without a result, for
+        example because it takes the change for an attack, the next agent reads the change."""
+        problems: list[str] = []
+        for number, agent in enumerate(agents, 1):
+            place = name if number == 1 else f"{name}-{number}"
+            workspace, run = self.role(place, agent, "finder.md", {})
+            try:
+                findings, dropped = read_findings(workspace, name)
+            except (OSError, ValueError) as exc:
+                problems += [*self.trouble(name, run), f"{name}: no usable result: {exc}"]
+                if run.timed_out:
+                    break
+                self.progress(f"{name}: {agent.label} gave no result")
+                continue
+            self.result.problems += [*self.trouble(name, run), *dropped]
+            return findings
+        self.result.problems += problems
+        return []
 
     def judge(self, name: str, agent: Agent, findings: list[Finding]) -> bool:
         listed = [
@@ -250,10 +266,11 @@ class _Runner:
             }
             for f in findings
         ]
-        workspace = self.role(name, agent, "judge.md", {
+        workspace, run = self.role(name, agent, "judge.md", {
             "findings.json": json.dumps(listed, ensure_ascii=False, indent=1),
             **{f"{f.id}.py": f.script for f in findings},
         })
+        self.result.problems += self.trouble(name, run)
         try:
             verdicts = read_verdicts(workspace, [f.id for f in findings])
         except (OSError, ValueError) as exc:
@@ -292,12 +309,14 @@ def investigate(
         title = _git_text(repo, "log", "--reverse", "--format=%B", f"{base_sha}..{head_sha}")
         (change / "change.diff").write_text(diff, encoding="utf-8")
         (change / "title.txt").write_text(title, encoding="utf-8")
-        runner = _Runner(result, record, change, Sandbox(change, interpreter), timeout_s)
+        sandbox = Sandbox(change, interpreter)
+        runner = _Runner(result, record, change, sandbox, timeout_s, progress)
 
         progress(f"{len(finders)} finder(s) at work on {len(diff.splitlines())} diff lines")
         with ThreadPoolExecutor(len(finders)) as pool:
             names = [f"finder{n}" for n in range(1, len(finders) + 1)]
-            for found in pool.map(runner.find, names, finders):
+            agents = [[a, *[b for b in finders if b.label != a.label][:1]] for a in finders]
+            for found in pool.map(runner.find, names, agents):
                 result.findings.extend(found)
         lost = {p.split(":")[0] for p in result.problems if ": no usable result" in p}
         if lost == set(names):

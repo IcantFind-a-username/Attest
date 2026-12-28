@@ -3116,3 +3116,8 @@ Why: the fixed pipeline hits 2 of 18 known introductions (D-311). Recall and pre
 R-01. [Usage](docs/contributing.md). src/attest/review/{environment,sandbox,investigation}.py, src/attest/cli/main.py and tests/test_environment.py.
 `uv` in three sandbox steps: fetch build tools (network, no code), build (code, no network), fetch dependencies as wheels (network, no code). The repository's own modules are removed from the result.
 Why: a review needed a hand-made interpreter, so no unknown project could be reviewed. A left-over installed copy would answer for base and head alike and hide each difference. Reverse: require `--python`.
+
+### D-325 — 2026-12-28 — Another agent takes the place of a refused finder
+R-01. src/attest/review/investigation.py, src/attest/data/finder.md and tests/test_investigation.py.
+The replacement gets the unchanged task. A finder that ran out of time is not replaced, and judges are never replaced: two makers must agree on an alert. Finders know their time limit and write each finding at once.
+Why: one service refused 4 of 16 finder sessions on ordinary changes; the review then went on with one reader. Reverse: drop the second entry of `agents` in `investigate`.

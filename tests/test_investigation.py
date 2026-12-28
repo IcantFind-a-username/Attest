@@ -132,6 +132,13 @@ def test_one_judge_is_enough_to_hold_a_finding_back(repo: Path, second: str) -> 
     assert ("INCOMPLETE REVIEW" in render(result)) is (second != "no")
 
 
+def test_another_agent_takes_the_place_of_a_finder_that_was_refused(repo: Path) -> None:
+    result = run(repo, ["yes", "crash"], ["yes", "yes"])
+    assert result.alerts == [["finder1-1", "finder2-1"]] and result.complete
+    ends = {r["role"]: (r["exit"], r["error"]) for r in result.roles}
+    assert ends["finder2"] == (7, "refused by the service") and ends["finder2-2"] == (0, "")
+
+
 def test_a_review_without_a_working_finder_is_an_error(repo: Path) -> None:
     with pytest.raises(InvestigationError, match="exit code 7: refused by the service"):
         run(repo, ["crash"], ["yes", "yes"])

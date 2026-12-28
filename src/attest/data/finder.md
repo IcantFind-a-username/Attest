@@ -33,5 +33,6 @@ Large diffs hide more: do not stop at the first finding, and do not leave a chan
 `findings.json` in the current directory: a list of
 `{"title","claim","file","line","trigger","severity":"major|minor","script"}`. `line` is a line number in `/change/head/<file>`
 (for removed code, the nearest remaining line) and `script` a file name in the current directory. `claim` says in at most three
-sentences what base did, what head does and why. Check that the file parses. Reply only with the number of findings and
+sentences what base did, what head does and why. Check that the file parses. Write the file as soon as one finding is
+reproduced and again after each further one: when your time is over, only this file counts. Reply only with the number of findings and
 anything that prevented a review.
