@@ -82,6 +82,8 @@ class Investigation:
     findings: list[Finding] = field(default_factory=list)
     # finding ids by root cause, the clearest first
     alerts: list[list[str]] = field(default_factory=list)
+    # endorsed as well, but with too little behind them for an alert
+    unsure: list[list[str]] = field(default_factory=list)
     roles: list[dict[str, Any]] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
     elapsed_s: float = 0.0
@@ -218,6 +220,13 @@ def group_alerts(findings: Sequence[Finding]) -> list[list[str]]:
     return [[f.id for f in group] for group in ranked]
 
 
+def alarming(group: Sequence[Finding]) -> bool:
+    """Whether an endorsed group is worth an alert: what every judge calls rare must have been
+    found by both finders."""
+    all_rare = all(v["impact"] == "rare" for f in group for v in f.verdicts)
+    return not all_rare or len({f.finder.split("-")[0] for f in group}) > 1
+
+
 class _Runner:
     """The shared state of one investigation: trees, records and the roles' workspaces."""
 
@@ -258,25 +267,15 @@ class _Runner:
             return [f"{name}: ended with exit code {run.exit_code}{reason}"]
         return []
 
-    def find(
-        self, name: str, agents: Sequence[Agent], known: Sequence[Finding] | None = None
-    ) -> list[Finding] | None:
-        """What the first agent hands in. With ``known`` it looks for what those findings miss.
-        When its service ends the session, for example because it takes the change for an attack,
-        the next agent reads the change as well, and what the first one had handed in is kept.
-        None means that no agent handed in a list."""
+    def find(self, name: str, agents: Sequence[Agent]) -> list[Finding] | None:
+        """What the first agent hands in. When its service ends the session, for example because it
+        takes the change for an attack, the next agent reads the change as well, and what the first
+        one had handed in is kept. None means that no agent handed in a list."""
         problems: list[str] = []
         found: list[Finding] | None = None
-        task, files = _prompt("finder.md"), {}
-        if known is not None:
-            task += _prompt("finder-again.md")
-            files["found.json"] = json.dumps([
-                {"number": n, "title": f.title, "claim": f.claim, "file": f.file, "line": f.line,
-                 "trigger": f.trigger} for n, f in enumerate(known, 1)
-            ], ensure_ascii=False, indent=1)
         for number, agent in enumerate(agents, 1):
             place = name if number == 1 else f"{name}-{number}"
-            workspace, run = self.role(place, agent, task, files)
+            workspace, run = self.role(place, agent, _prompt("finder.md"), {})
             trouble = self.trouble(place, run)
             try:
                 findings, dropped = read_findings(workspace, place)
@@ -387,12 +386,6 @@ def investigate(
         if all(found is None for found in lists):
             raise InvestigationError("; ".join(result.problems))
         result.findings.extend(f for found in lists for f in found or [])
-        progress(f"{len(finders)} finder(s) look for what {len(result.findings)} finding(s) miss")
-        known = list(result.findings)
-        with ThreadPoolExecutor(len(finders)) as pool:
-            again = [f"{name}-again" for name in names]
-            for found in pool.map(lambda n, a: runner.find(n, a, known), again, agents):
-                result.findings.extend(found or [])
 
         progress(f"replaying {len(result.findings)} finding(s), {REPLAYS} times on each side")
         with ThreadPoolExecutor(3) as pool:
@@ -409,7 +402,9 @@ def investigate(
             if whole and split:
                 progress(f"the judges differ on {len(split)} finding(s) and judge them once more")
                 runner.rule(judges, split, again=True)
-        result.alerts = group_alerts([f for f in valid if f.endorsed])
+        for group in group_alerts([f for f in valid if f.endorsed]):
+            sure = alarming([result.finding(name) for name in group])
+            (result.alerts if sure else result.unsure).append(group)
         for number, group in enumerate(result.alerts, 1):
             script = result.finding(group[0]).script
             (record / f"alert-{number}.py").write_text(script, encoding="utf-8")
@@ -424,7 +419,8 @@ def investigate(
             "kind": "investigation", "schema": SCHEMA, "task_id": result.task_id,
             "base_sha": base_sha, "head_sha": head_sha, "elapsed_s": result.elapsed_s,
             "findings": len(result.findings), "valid": sum(f.valid for f in result.findings),
-            "alerts": len(result.alerts), "roles": result.roles, "problems": result.problems,
+            "alerts": len(result.alerts), "unsure": len(result.unsure),
+            "roles": result.roles, "problems": result.problems,
         })
 
 
@@ -447,6 +443,12 @@ def render(result: Investigation) -> str:
             *(f"   Same cause: {other.title}" for other in others),
             "",
         ]
+    if result.unsure:
+        lines += ["Not alerts: every judge calls them rare, and only one finder came upon them:"]
+        lines += [
+            f"  [{f.impact}, {f.kind}] {f.file}:{f.line} {f.title} ({f.id})"
+            for f in (result.finding(group[0]) for group in result.unsure)
+        ] + [""]
     invalid = sum(not f.valid for f in result.findings)
     held = sum(f.valid and not f.endorsed for f in result.findings)
     lines += [

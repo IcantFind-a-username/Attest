@@ -20,6 +20,7 @@ from attest.review.investigation import (
     Finding,
     Investigation,
     InvestigationError,
+    alarming,
     group_alerts,
     investigate,
     render,
@@ -28,7 +29,6 @@ from attest.review.sandbox import Interpreter, Sandbox
 
 # The scripted agent plays both roles. As a finder it hands in one real regression, one script that
 # fails in the same way on base, one that head passes and one defect in a function that base lacks.
-# In the second pass it hands in the defect that is not in found.json yet.
 # As a judge it answers with what MODEL names; "learns" and "doubts" change it in the second round.
 AGENT = '''\
 #!/usr/bin/python3
@@ -47,10 +47,6 @@ if "finder" in task.splitlines()[0]:
         "fine.py": "import lib\\n",
         "new.py": "from lib import third\\nassert third(6) == 2\\nassert third(4) > 1, third(4)\\n",
     }
-    if "Second pass" in task:
-        known = [f["title"] for f in json.loads(pathlib.Path("found.json").read_text())]
-        assert {*scripts} <= {*known}, known
-        scripts = {"late.py": "from lib import half\\nassert half(-1) == -0.5, half(-1)\\n"}
     if model == "slow":
         scripts["slow.py"] = "import time\\ntime.sleep(60)\\n"
     for name, text in scripts.items():
@@ -68,7 +64,8 @@ else:
     answers = dict.fromkeys(["reproduced", "supported", "expected_right", "caused", "unintended",
                              "harm", "report"], True)
     answers["supported"] = answers["report"] = yes
-    verdicts = [{"id": f["id"], **answers, "group": f["kind"], "impact": "major", "objection": "",
+    verdicts = [{"id": f["id"], **answers, "group": f["kind"], "objection": "",
+                 "impact": "rare" if model == "rare" else "major",
                  "correction": "only odd numbers", "reason": ""} for f in findings]
     pathlib.Path("verdicts.json").write_text(json.dumps(verdicts if model != "omit" else []))
 print(json.dumps({"usage": {"input_tokens": 5}}))
@@ -131,9 +128,7 @@ def test_only_the_replayed_and_endorsed_finding_is_reported(repo: Path) -> None:
     new = result.finding("finder1-4")
     assert (new.kind, new.failure.splitlines()[-1]) == ("new", "AssertionError: 1")
     assert "cannot import name 'third'" in new.base_failure
-    # one cause, one alert; the second pass knows the first and adds what it missed
-    late = ["finder1-again-1", "finder2-again-1"]
-    assert result.alerts == [["finder1-1", "finder2-1", *late], ["finder1-4", "finder2-4"]]
+    assert result.alerts == [["finder1-1", "finder2-1"], ["finder1-4", "finder2-4"]]
     assert result.complete and "1. [major, regression] real.py" in render(result)
 
     record = repo / ".attest" / "investigations" / result.task_id
@@ -144,7 +139,7 @@ def test_only_the_replayed_and_endorsed_finding_is_reported(repo: Path) -> None:
     assert seen["home"] == ["agent"] and "change" in seen["root"]
     assert not {"root", "srv", "var"} & set(seen["root"])
     row = json.loads((repo / ".attest" / "ledger.jsonl").read_text().splitlines()[-1])
-    assert (row["kind"], row["valid"], row["alerts"]) == ("investigation", 6, 2)
+    assert (row["kind"], row["valid"], row["alerts"]) == ("investigation", 4, 2)
     assert not list(repo.parent.glob("attest-*/**/base"))  # the exported trees are gone
 
 
@@ -182,7 +177,7 @@ def test_a_replay_that_is_cut_off_is_a_gap_and_not_silence(
     monkeypatch.setattr(investigation, "Sandbox", partial(Sandbox, timeout_s=4))
     result = run(repo, ["slow"], ["yes", "yes"])
     slow = [f for f in result.findings if f.title == "slow.py"]
-    assert [f.replay for f in slow] == [{"base": [124]}] * 2  # not tried again after the first cut
+    assert [f.replay for f in slow] == [{"base": [124]}]  # not tried again after the first cut
     assert [p.split(":")[0] for p in result.problems] == [f.id for f in slow]
     assert result.alerts and not result.complete
 
@@ -197,8 +192,7 @@ def test_another_agent_takes_the_place_of_a_finder_that_was_refused(repo: Path) 
 def test_another_agent_goes_on_when_a_finder_is_cut_short_and_its_list_is_kept(repo: Path) -> None:
     result = run(repo, ["cut", "yes"], ["yes", "yes"])
     names = {f.id.rsplit("-", 1)[0] for f in result.findings}
-    assert names == {"finder1", "finder1-2", "finder2",
-                     "finder1-again", "finder1-again-2", "finder2-again"}
+    assert names == {"finder1", "finder1-2", "finder2"}
     assert result.complete and len({f.id for f in result.findings}) == len(result.findings)
     result = run(repo, ["cut", "crash"], ["yes", "yes"])  # nobody finishes: found, but not whole
     assert len(result.alerts) == 2 and not result.complete
@@ -216,6 +210,28 @@ def test_a_group_named_by_either_judge_makes_one_alert() -> None:
 
     found = [finding("a", 1, 1), finding("b", 1, 2), finding("c", 2, 2), finding("d", 3, 3)]
     assert group_alerts(found) == [["a", "b", "c"], ["d"]]
+
+
+@pytest.mark.parametrize("finders, impacts, alert", [
+    (["finder1"], ("rare", "minor"), True),
+    (["finder1"], ("rare", "rare"), False),
+    (["finder1", "finder1-2"], ("rare", "rare"), False),
+    (["finder1", "finder2-2"], ("rare", "rare"), True),
+])
+def test_what_every_judge_calls_rare_needs_both_finders(
+    finders: list[str], impacts: tuple[str, str], alert: bool
+) -> None:
+    assert alarming([
+        Finding(f"{name}-1", name, "t", "c", "lib.py", 1, "t", "minor", "x",
+                verdicts=[{"impact": impact} for impact in impacts]) for name in finders
+    ]) is alert
+
+
+def test_a_rare_finding_of_one_finder_is_listed_and_is_no_alert(repo: Path) -> None:
+    result = run(repo, ["yes"], ["rare", "rare"])
+    assert (result.alerts, result.unsure) == ([], [["finder1-1"], ["finder1-4"]])
+    text = render(result)
+    assert "0 alert(s) from" in text and text.index("Not alerts") < text.index("real.py")
 
 
 def token_agent(tmp_path: Path, minutes: float) -> Agent:

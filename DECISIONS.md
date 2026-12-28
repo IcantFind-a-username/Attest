@@ -3175,3 +3175,13 @@ Why: 9 of 28 first sessions of development reviews were cut by their service and
 R-01. src/attest/data/judge.md. Question 6 named only a hang, and excluded "timing". Judges now measure three sizes on both sides; a constant factor is still no harm.
 Why: a known defect of a development change (linear to quadratic time, repaired upstream) was found by both finders and held back by one judge, because the run did end. Judged again with the new wording, both judges report it in the first round.
 Development evidence, one change. Reverse: restore the former question 6.
+
+### D-338 — 2026-12-28 — The finders look only once
+R-01. Replaces D-329. src/attest/review/investigation.py, src/attest/data/finder-again.md (removed) and tests/test_investigation.py.
+Why: in 10 stored reviews of development changes the second pass adds 1 of 33 alerts under D-339, and it took 10 to 17 minutes in the 5 reviews where it was timed. The first pass had come upon every known defect that the second one named; in one review only through the same crash on the same input, while the script that proves it came from the second pass.
+Development evidence only. The defect that D-329 was made for would be missed again. Reverse: restore the second loop in `investigate()` and the prompt.
+
+### D-339 — 2026-12-28 — A rare finding of one finder is listed and is no alert
+R-01. src/attest/review/investigation.py and tests/test_investigation.py. When every judge calls an endorsed finding rare, both finders must have come upon it. The others stay visible under "Not alerts" and in the record.
+Why: 10 reviews of development changes, every alert read by someone who did not know which were alerts. Before D-338 and this rule: 56 alerts, 45 right, 2 wrong, 9 unclear. After: 32 alerts, 31 right, 1 unclear. All 11 alerts for known defects stay; 14 right ones are no longer alerts.
+The rule was chosen on the same reviews, so this is no estimate of precision. Reverse: make every endorsed group an alert.
