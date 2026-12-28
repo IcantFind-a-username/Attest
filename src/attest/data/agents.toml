@@ -5,10 +5,11 @@
 # are substituted. The program must refuse network and escalation to the shell commands the
 # model issues: the outer namespace keeps the network for the agent's own service calls.
 
-# Two finders widen the search; both judges must endorse a finding before it is reported.
+# Two finders widen the search; both judges must endorse a finding before it is reported. Models
+# from different makers miss different things and rarely share a wrong belief.
 [roles]
-finders = ["codex", "codex"]
-judges = ["codex", "codex"]
+finders = ["claude", "codex"]
+judges = ["claude", "codex"]
 
 [agents.codex]
 program = "codex"
