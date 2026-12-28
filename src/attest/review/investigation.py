@@ -221,10 +221,10 @@ def group_alerts(findings: Sequence[Finding]) -> list[list[str]]:
 
 
 def alarming(group: Sequence[Finding]) -> bool:
-    """Whether an endorsed group is worth an alert: what every judge calls rare must have been
-    found by both finders."""
-    all_rare = all(v["impact"] == "rare" for f in group for v in f.verdicts)
-    return not all_rare or len({f.finder.split("-")[0] for f in group}) > 1
+    """Whether an endorsed group is worth an alert: both finders came upon it, or no judge calls
+    the finding rare."""
+    realistic = any(all(v["impact"] != "rare" for v in f.verdicts) for f in group)
+    return realistic or len({f.finder.split("-")[0] for f in group}) > 1
 
 
 class _Runner:
@@ -444,7 +444,7 @@ def render(result: Investigation) -> str:
             "",
         ]
     if result.unsure:
-        lines += ["Not alerts: every judge calls them rare, and only one finder came upon them:"]
+        lines += ["Not alerts: only one finder came upon them, and a judge calls them rare:"]
         lines += [
             f"  [{f.impact}, {f.kind}] {f.file}:{f.line} {f.title} ({f.id})"
             for f in (result.finding(group[0]) for group in result.unsure)

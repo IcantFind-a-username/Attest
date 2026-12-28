@@ -3185,3 +3185,9 @@ Development evidence only. The defect that D-329 was made for would be missed ag
 R-01. src/attest/review/investigation.py and tests/test_investigation.py. When every judge calls an endorsed finding rare, both finders must have come upon it. The others stay visible under "Not alerts" and in the record.
 Why: 10 reviews of development changes, every alert read by someone who did not know which were alerts. Before D-338 and this rule: 56 alerts, 45 right, 2 wrong, 9 unclear. After: 32 alerts, 31 right, 1 unclear. All 11 alerts for known defects stay; 14 right ones are no longer alerts.
 The rule was chosen on the same reviews, so this is no estimate of precision. Reverse: make every endorsed group an alert.
+
+### D-340 — 2026-12-28 — One judge who calls a finding rare is enough to ask for both finders
+R-01. Sharpens D-339. src/attest/review/investigation.py and tests/test_investigation.py.
+Why: the first 3 reviews after D-339 was chosen had 14 alerts, 11 right, 1 wrong, 2 unclear. In all 13 development reviews the alerts of one finder that one judge called rare were 2 right, 1 wrong, 2 unclear; the others 40 right, 1 unclear.
+After: 41 alerts, 40 right, 1 unclear. No alert for a known defect is lost. Chosen on the same 13 reviews, before the next ones were read, so this is no estimate of precision.
+Reverse: ask for both finders only when every judge says rare.

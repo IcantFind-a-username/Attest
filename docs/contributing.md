@@ -168,7 +168,7 @@ so and is `INCOMPLETE`. System libraries that a package needs must be on the mac
    hits the time limit is named as a gap.
 3. Two judges who do not see each other answer six questions about each finding that is left. Where exactly one of them would
    report it, both judge it once more with the other's reasons at hand. One "no" that remains holds it back.
-4. Findings with one root cause become one alert. What every judge calls rare and only one finder came upon is listed apart
+4. Findings with one root cause become one alert. What a judge calls rare and only one finder came upon is listed apart
    and is no alert. Everything stays in `.attest/investigations/<task>/` of the reviewed project.
 
 A role that crashes, runs out of time or skips a finding makes the review `INCOMPLETE` (exit code 3); it never counts as silence.
