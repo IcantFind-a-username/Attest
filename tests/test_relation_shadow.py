@@ -372,3 +372,291 @@ def test_marker_requires_a_complete_run_and_a_usable_junit_value() -> None:
     ):
         with pytest.raises(Unobserved):
             _read(bad, range(6, 9), "a" * 64)
+
+
+def test_documented_multi_argument_iterator_regression_stays_private(tmp_path: Path) -> None:
+    old = '''def score(offset, rows):
+    """>>> score(2, ['kiwi', 'apple'])"""
+    return offset + sum(map(len, rows))
+'''
+    new = old.replace("return offset", "if len(rows) == 0: return offset\n    return offset")
+    base, head = revisions(tmp_path, old, new)
+    row = shadow(tmp_path, base, head)
+    (pair,) = row["observations"]
+    assert pair["outcome"] == "lost_agreement"
+    assert pair["base"] == ["value", "value"]
+    assert pair["head"] == ["value", "TypeError"]
+    assert pair["basis"] == "base_example" and pair["runs"] == 12
+    assert len(pair["test_digests"]) == 2 and "kiwi" not in json.dumps(row)
+    assert pair["calls"] == [] and not (tmp_path / ".attest/evidence").exists()
+
+
+def test_variadic_pair_detects_consuming_an_input_twice(tmp_path: Path) -> None:
+    old = """def draw(*pools, copies=1):
+    rows = list(map(tuple, pools)) * copies
+    return tuple(row[0] for row in rows)
+"""
+    new = old.replace("list(map(tuple, pools)) * copies", "list(map(tuple, pools * copies))")
+    base, head = revisions(tmp_path, old, new)
+    row = shadow(tmp_path, base, head)
+    (pair,) = row["observations"]
+    assert pair["outcome"] == "lost_agreement"
+    assert pair["head"] == ["value", "IndexError"]
+    assert pair["basis"] == "base_repetition" and pair["runs"] == 12
+
+
+def test_cli_identifies_redacted_examples_without_exposing_arguments(
+    tmp_path: Path, capsys, monkeypatch
+) -> None:
+    from attest.cli.main import main
+    from attest.execution.backends import BackendSelection
+    from attest.review import relation_shadow
+
+    old = '''def count(rows):
+    """>>> count(['private123'])"""
+    return len(list(rows))
+'''
+    base, _ = revisions(tmp_path, old, old.replace("len(list(rows))", "len(rows)"))
+    adapter = LocalDevelopmentAdapter()
+    monkeypatch.setattr(
+        relation_shadow,
+        "select_backend",
+        lambda *a, **kw: BackendSelection(adapter, adapter.profile, "trusted local fixture"),
+    )
+    assert main(["--repo", str(tmp_path), "review", "--base", base, "--relations", "only"]) == 0
+    text = capsys.readouterr().out
+    assert "count: sequence vs single-pass iterator" in text
+    assert "lost_agreement" in text and "TypeError" in text
+    assert "private123" not in text
+
+
+def test_committed_base_client_exercises_two_argument_api_without_leaking_literals(
+    tmp_path: Path,
+) -> None:
+    git(tmp_path, "init", "-b", "main")
+    old = "def label(values, prefix):\n    return prefix + str(sum(values))\n"
+    new = old.replace("sum(values)", "sum(values) if len(values) else 0")
+    case = """from clockwork import label as make
+def test_display():
+    assert make([2, 4], prefix='privateMark') == 'expected'
+"""
+    for rev, source, tests in (("base", old, case), ("head", new, "")):
+        (tmp_path / "clockwork.py").write_text(source)
+        (tmp_path / "test_old.py").write_text(tests)
+        git(tmp_path, "add", ".")
+        git(tmp_path, "commit", "-m", rev)
+    (tmp_path / "test_old.py").write_text(case.replace("privateMark", "dirty"))
+    row = shadow(tmp_path, git(tmp_path, "rev-parse", "HEAD^"), git(tmp_path, "rev-parse", "HEAD"))
+    assert row["eligible_pairs"] == 1
+    (pair,) = row["observations"]
+    assert pair["basis"] == "base_client" and pair["calls"] == []
+    assert pair["runs"] == 12 and pair["outcome"] == "lost_agreement"
+    assert pair["head"] == ["value", "TypeError"]
+    assert not any(x in json.dumps(row) for x in ["privateMark", "expected", "dirty"])
+    assert git(tmp_path, "worktree", "list", "--porcelain").count("worktree ") == 1
+
+
+def test_position_pair_materializes_old_test_without_copying_secret(
+    tmp_path: Path, monkeypatch, capsys
+) -> None:
+    from attest.cli.main import main
+    from attest.execution.backends import BackendSelection
+    from attest.review import relation_shadow
+
+    adapter = LocalDevelopmentAdapter()
+
+    def trusted_fixture(tree, *, production, remaining_s):
+        assert production
+        return BackendSelection(adapter, adapter.profile, "trusted test fixture")
+
+    monkeypatch.setattr(relation_shadow, "select_backend", trusted_fixture)
+    git(tmp_path, "init", "-b", "main")
+    old = "def render(value, suffix=''):\n    yield value + suffix\n"
+    new = (
+        "def render(value, mode='raw', suffix=''):\n"
+        "    yield value + suffix if mode=='raw' else value\n"
+    )
+    case = """from clockwork import render as show
+def test_old():
+    assert list(show("ClientText", "PrivateSuffix")) == ["old answer"]
+"""
+    for rev, source, tests in (("base", old, case), ("head", new, "")):
+        (tmp_path / "clockwork.py").write_text(source)
+        (tmp_path / "test_old.py").write_text(tests)
+        git(tmp_path, "add", ".")
+        git(tmp_path, "commit", "-m", rev)
+    (tmp_path / "test_old.py").write_text(case.replace("PrivateSuffix", "DirtyInput"))
+    assert main(["--repo", str(tmp_path), "review", "--base", "HEAD^", "--relations", "only"]) == 0
+    output = capsys.readouterr().out
+    assert "render: positional vs keyword arguments" in output
+    assert "lost_agreement" in output and "(12 runs)" in output
+    (row,) = Ledger(tmp_path).entries()
+    assert row["eligible_pairs"] == 1
+    (pair,) = row["observations"]
+    assert pair["basis"] == "base_position" and pair["calls"] == []
+    assert pair["runs"] == 12 and pair["outcome"] == "lost_agreement"
+    assert pair["head"] == ["value", "value"] and pair["executed_change"] == [True, True]
+    recorded = json.dumps(list(Ledger(tmp_path).entries()))
+    assert all(
+        s not in recorded and s not in output
+        for s in ("ClientText", "PrivateSuffix", "DirtyInput", "old answer")
+    )
+
+
+def test_callback_consumed_twice_is_visible_only_in_private_pair(
+    tmp_path: Path, monkeypatch, capsys
+) -> None:
+    from attest.cli.main import main
+    from attest.execution.backends import BackendSelection
+    from attest.review import relation_shadow
+
+    adapter = LocalDevelopmentAdapter()
+
+    def backend(tree, *, production, remaining_s):
+        assert production
+        return BackendSelection(adapter, adapter.profile, "synthetic callback")
+
+    monkeypatch.setattr(relation_shadow, "select_backend", backend)
+    git(tmp_path, "init", "-b", "main")
+    before = """def _build(cls, convert):
+    fields = list(cls.__annotations__)
+    for field in fields:
+        assert field
+    if convert:
+        fields = convert(cls, fields)
+    fields = [field for field in fields]
+    def create(**kwargs):
+        return type('Result', (), {k: kwargs[k] for k in fields})()
+    return create
+
+def records(*, convert):
+    return lambda c: _build(c, convert)
+"""
+    loop = "    for field in fields:\n        assert field\n"
+    after = before.replace(loop, "").replace("    fields = [field", loop + "    fields = [field")
+    client = """import clockwork as api
+def test_example():
+    @api.records(convert=lambda cls, personal: list(personal))
+    class PrivateClient:
+        client_field: int
+    assert False, "external example"
+"""
+    for rev, source, tests in (("base", before, client), ("head", after, "")):
+        (tmp_path / "clockwork.py").write_text(source)
+        (tmp_path / "test_old.py").write_text(tests)
+        git(tmp_path, "add", ".")
+        git(tmp_path, "commit", "-m", rev)
+    (tmp_path / "test_old.py").write_text(client.replace("client_field", "dirty"))
+    assert main(["--repo", str(tmp_path), "review", "--base", "HEAD^", "--relations", "only"]) == 0
+    text = capsys.readouterr().out
+    (entry,) = Ledger(tmp_path).entries()
+    assert entry["kind"] == "relation_shadow"
+    assert entry["lost_agreement"] == 1
+    (pair,) = entry["observations"]
+    assert pair["basis"] == "base_callback" and not pair["calls"]
+    assert pair["runs"] == 12 and pair["head"] == ["value", "AttributeError"]
+    assert pair["executed_change"] == [True, True]
+    assert "callback" in text and "lost_agreement" in text
+    for literal in ("personal", "client_field", "PrivateClient", "external example", "dirty"):
+        assert literal not in text and literal not in json.dumps(entry)
+
+
+def test_copy_uses_a_committed_setting_and_keeps_its_input_private(
+    tmp_path: Path, monkeypatch, capsys
+) -> None:
+    from attest.cli.main import main
+    from attest.execution.backends import BackendSelection
+    from attest.review import relation_shadow
+
+    adapter = LocalDevelopmentAdapter()
+
+    def backend(tree, *, production, remaining_s):
+        assert production
+        return BackendSelection(adapter, adapter.profile, "synthetic copy")
+
+    monkeypatch.setattr(relation_shadow, "select_backend", backend)
+    git(tmp_path, "init", "-b", "main")
+    package = tmp_path / "layout"
+    package.mkdir()
+    (package / "__init__.py").write_text("")
+    (package / "options.py").write_text("""class Flags:
+    def __init__(self, key):
+        self.key = key
+        self._enabled = None
+
+    @property
+    def enabled(self):
+        return self._enabled
+
+    @enabled.setter
+    def enabled(self, value: bool):
+        self._enabled = value
+""")
+    before = """from .options import Flags
+class Sheet:
+    def __init__(self, key):
+        self.options = Flags(key)
+"""
+    after = (
+        before
+        + """
+    def __getstate__(self):
+        return self.options.key
+
+    def __setstate__(self, key):
+        self.options = Flags(key)
+"""
+    )
+    example = """from layout.document import Sheet
+from layout.options import Flags as F
+def test_construct():
+    assert Sheet("PrivateClientInput")
+def test_flag():
+    option = F("DoNotCopy")
+    option.enabled = False
+    assert False, "test answer"
+"""
+    for rev, source, examples in [("base", before, example), ("head", after, "")]:
+        (package / "document.py").write_text(source)
+        (tmp_path / "test_doc.py").write_text(examples)
+        git(tmp_path, "add", ".")
+        git(tmp_path, "commit", "-m", rev)
+    (tmp_path / "test_doc.py").write_text(example.replace("PrivateClientInput", "Uncommitted"))
+    assert main(["--repo", str(tmp_path), "review", "--base", "HEAD^", "--relations", "only"]) == 0
+    (entry,) = Ledger(tmp_path).entries()
+    assert entry["lost_agreement"] == 1
+    (result,) = entry["observations"]
+    assert result["executed_change"] == [False, True]
+    assert result["calls"] == [] and result["basis"] == "base_copy"
+    assert result["runs"] == 12 and result["outcome"] == "lost_agreement"
+    text = capsys.readouterr().out
+    assert "deep copy" in text
+    for value in ("PrivateClientInput", "DoNotCopy", "test answer", "Uncommitted"):
+        assert value not in text and value not in json.dumps(entry)
+
+
+def test_generator_checks_a_real_call_without_exposing_arguments(tmp_path: Path) -> None:
+    git(tmp_path, "init", "-b", "main")
+    original = (
+        "from typing import Iterable\n"
+        "def records(data: Iterable[str]):\n"
+        "    yield 'x' * 2000\n"
+        "    yield from data\n"
+    )
+    changed = original.replace("yield from data", "list(data)\n    yield from data")
+    example = (
+        "from clockwork import records\n"
+        "def test_data():\n"
+        "    assert list(records(['privateMark'])) == ['privateMark']\n"
+    )
+    for label, code, test in [("old", original, example), ("new", changed, "")]:
+        (tmp_path / "clockwork.py").write_text(code)
+        (tmp_path / "test_use.py").write_text(test)
+        git(tmp_path, "add", ".")
+        git(tmp_path, "commit", "-m", label)
+    row = shadow(tmp_path, git(tmp_path, "rev-parse", "HEAD^"), git(tmp_path, "rev-parse", "HEAD"))
+    assert row["lost_agreement"] == 1
+    (trial,) = row["observations"]
+    assert trial["runs"] == 12 and trial["basis"] == "base_generator"
+    assert not trial["calls"] and "privateMark" not in json.dumps(row)
+    assert trial["head"] == ["value", "value"] and trial["executed_change"] == [True, True]

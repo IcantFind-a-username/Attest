@@ -2,7 +2,7 @@
 
 The annotation only licenses an experiment. Even agreement on the base revision
 does not imply that the author promised the two representations are equivalent.
-Nothing from the tree is evaluated or interpolated as an argument.
+Base examples are parsed through a bounded grammar. Discovery never executes the tree.
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ from bisect import bisect_left
 from collections.abc import Iterator, Set
 from dataclasses import dataclass
 
+from attest.review.iterable_examples import iterator_example
 from attest.review.probe import ProbeSpec
 
 # One deterministic representative per family. Do not search for a more
@@ -231,6 +232,7 @@ def pairs_for_change(
     if not module or not added:
         return ()
     pairs = []
+    examples = []
     lines = sorted(added)
     try:
         old = _functions(base)
@@ -256,6 +258,22 @@ def pairs_for_change(
                         changed,
                     )
                 )
+            example = iterator_example(previous, current)
+            if example:
+                basis, first, second = example
+                examples.append(
+                    CallPair(
+                        path,
+                        module,
+                        name,
+                        "iterator",
+                        basis,
+                        (f"{name}({first})", f"{name}({second})"),
+                        _body(previous),
+                        body,
+                        changed,
+                    )
+                )
     except (SyntaxError, ValueError, RecursionError):
         return ()
-    return tuple(pairs)
+    return tuple(pairs + examples)

@@ -93,21 +93,50 @@ offsets.py:6  zone(1) vs zone(1.0)  lost_agreement (base: same repr, head: value
   It can run even when discovery proposes nothing. There is no new CI or config default.
 - The check compares the merge base with the HEAD resolved at entry. Uncommitted
   edits are ignored. It reads up to 40 existing Python files with additions in
-  path order, skips sources over 400,000 bytes and tries at most two pairs in
-  path and definition order. The default verification budget is 600 seconds.
+  path order, skips sources over 400,000 bytes and tries at most two pairs.
+  Existing one-argument, repetition and docstring pairs keep priority.
+  The default verification budget is 600 seconds.
   Each pair costs up to twelve isolated calls. There is no automatic host fallback.
-- Only existing public top-level functions callable with one positional argument
-  qualify. Compatible annotations suggest a pair such as `1` and `1.0`. A direct
-  operation on the old parameter, such as `s.strip()`, can suggest a pair even
-  without annotations. Methods, new functions, decorated functions and arbitrary
-  argument construction are outside this experiment.
+- The check targets existing public top-level functions. Compatible annotations
+  suggest a pair such as `1` and `1.0`. A direct operation on the old parameter,
+  such as `s.strip()`, can suggest a pair even without annotations.
+- For multi-argument functions, a single-line example in the old docstring can
+  supply arguments. Given `>>> cost(3, [2, 4], scale=2)`, the second call passes
+  `iter([2, 4])` with the same other inputs. Both signatures must bind the call.
+  Only small literal sequences and bounded integer ranges are transformed.
+  Examples with arbitrary expressions or directives are skipped. The planner
+  never executes the docstring or uses its stated answer.
+- A second rule recognizes functions that materialize variadic inputs before
+  repeating the resulting pools. Two singleton pools allow comparison with a
+  single-pass input, even when the function chooses an element at random.
+  A new requirement to read the same iterator twice can then become visible.
+- If a slot remains, the planner also looks for direct calls to an edited
+  function in the merge base's `test_*.py` and `*_test.py` files. For example,
+  `cost(3, [2, 4], scale=2)` can supply both the list and a one-pass variant.
+  The planner can resolve simple imports and literal parameter rows. It reads
+  syntax only and discards assertion answers. The scan has a 4 MB source budget
+  and considers up to six candidate calls. A test added on the head cannot
+  supply an argument. Check `client_clipped` and `client_unreadable` for limits
+  on this optional scan.
+- If an argument changes position and a slot is still free, a second scan
+  of up to 4 MB looks for a literal positional call in the old tests.
+  For example, when a parameter is inserted before `suffix`, the old
+  `render("a", "!")` can be compared to `render(value="a", suffix="!")`.
+  Both must bind to both signatures. A direct `list` or `tuple` around the
+  test call is retained to observe the returned items. Variadic signatures
+  and dynamic arguments are excluded. The two scans share the same pair
+  limit, clipping flag and unreadable count.
 - Both inputs must return the same normalized Python `repr` on the base. Each
   input must produce the same observation three times per revision. At least one
   input whose outcome changes must execute an edited line on every head repeat
   for `lost_agreement`. A common output shift can preserve `agreement`.
 - `lost_agreement` is a reason to inspect a contract. Output formatting can change
   deliberately, and `repr` may obscure or exaggerate differences. The ledger keeps
-  calls, digests and coarse outcomes, omitting raw return values and exception messages.
+  digests and coarse outcomes, omitting raw return values and exception messages.
+  For docstring and test pairs it also omits the original arguments. The CLI
+  prints the function name and comparison. JSON carries `calls=[]` with
+  `basis=base_example` for docstrings, `basis=base_client` for test sequence
+  pairs and `basis=base_position` for positional comparisons.
   It has no authority to certify, rank, label, price or publish a finding.
 - Check `reason`, `deferred`, `skipped_files` and `unattempted` before interpreting
   an empty result. `no_base_agreement` means the old calls did not establish the

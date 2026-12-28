@@ -70,6 +70,16 @@ def _relations_only(repo: Path, args: argparse.Namespace) -> int:
         print(f"Deferred: {row['reason']}")
     for pair in row["observations"]:
         calls = " vs ".join(pair["calls"])
+        if not calls and pair["basis"] in {"base_example","base_client"}:
+            calls = f"{pair['symbol']}: sequence vs single-pass iterator"
+        if not calls and pair["basis"] == "base_generator":
+            calls = f"{pair['symbol']}: first 16 items from sequence vs iterator (type and text)"
+        if not calls and pair["basis"] == "base_copy":
+            calls = f"{pair['symbol']}: original vs deep copy"
+        if not calls and pair["basis"] == "base_callback":
+            calls = f"{pair['symbol']}: callback returning a sequence vs an iterator"
+        if not calls and pair["basis"] == "base_position":
+            calls = f"{pair['symbol']}: positional vs keyword arguments"
         result = pair.get("reason", pair["outcome"])
         if result == "lost_agreement":
             detail = "different repr" if pair["head"] == ["value", "value"] else (

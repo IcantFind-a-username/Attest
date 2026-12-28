@@ -20,7 +20,9 @@ from typing import Any
 
 from attest.execution.backends import select_backend
 from attest.execution.controller import ExecutorAdapter
+from attest.review.callback_pairs import Callback, callback_pairs, callback_sites
 from attest.review.candidates import StoredCandidate
+from attest.review.client_pairs import Window, from_clients, windows
 from attest.review.config import resolve_review_policy
 from attest.review.diffs import parse_diff, resolve_merge_base
 from attest.review.executor import (
@@ -31,7 +33,9 @@ from attest.review.executor import (
     ReproSpec,
     execute_repro,
 )
+from attest.review.generator_pairs import generator_pairs
 from attest.review.ledger import Ledger, redact_known_secrets
+from attest.review.position_pairs import position_pairs
 from attest.review.probe import (
     MARKER,
     PROBE_TEST_NAME,
@@ -41,6 +45,7 @@ from attest.review.probe import (
 )
 from attest.review.relations import CallPair, pairs_for_change
 from attest.review.schema import Finding
+from attest.review.state_pairs import StatePair, StateSite, state_pairs, state_sites
 from attest.review.workdir import work_root
 
 SCHEMA = "attest.relation-shadow.v1"
@@ -83,7 +88,15 @@ def _revision(repo: Path, sha: str) -> Iterator[Path]:
             _git(repo, "worktree", "remove", "--force", str(tree))
 
 
-def _plan(repo: Path, base: str, head: str) -> tuple[list[CallPair], int, int]:
+def _plan(
+    repo: Path,
+    base: str,
+    head: str,
+    *,
+    clients: list[Window] | None = None,
+    callbacks: list[Callback] | None = None,
+    states: list[StateSite] | None = None,
+) -> tuple[list[CallPair], int, int]:
     text = _git(
         repo,
         "diff",
@@ -108,6 +121,14 @@ def _plan(repo: Path, base: str, head: str) -> tuple[list[CallPair], int, int]:
             continue
         previous, current = (source.decode("utf-8", "replace") for source in sources)
         pairs.extend(pairs_for_change(path, previous, current, diff.added_lines[path]))
+        if clients is not None:
+            clients.extend(windows(path, previous, current, diff.added_lines[path]))
+        if callbacks is not None:
+            callbacks.extend(callback_sites(path, previous, current, diff.added_lines[path]))
+        if states is not None:
+            states.extend(state_sites(path, previous, current, diff.added_lines[path]))
+    # New examples must not displace an existing experiment under MAX_PAIRS.
+    pairs.sort(key=lambda p: p.family == "iterator")
     return pairs, len(paths), skipped
 
 
@@ -228,7 +249,18 @@ class _Experiment:
             "line": pair.changed[0],
             "family": pair.family,
             "basis": pair.basis,
-            "calls": list(pair.calls),
+            # Repository examples may contain private literals. Persist only test digests.
+            "calls": []
+            if pair.basis
+            in {
+                "base_example",
+                "base_client",
+                "base_position",
+                "base_callback",
+                "base_copy",
+                "base_generator",
+            }
+            else list(pair.calls),
             "runs": 0,
             "test_digests": [hashlib.sha256(s.test_body.encode()).hexdigest() for s in specs],
         }
@@ -245,6 +277,8 @@ class _Experiment:
                 ]
                 row[side] = [_label(item) for item, _ in inputs]
                 (left, _), (right, _) = inputs
+                if isinstance(pair, StatePair) and left != Observation("value", repr(pair.flag)):
+                    raise Unobserved("option_not_observed")
                 if side == "base":
                     if left.kind != "value" or left != right:
                         raise Unobserved("no_base_agreement")
@@ -302,24 +336,68 @@ def run_relation_shadow(
             raise Unobserved("deadline")
         if not resolve_review_policy(repo, base, None).config.enabled:
             raise Unobserved("disabled")
-        pairs, files, skipped = _plan(repo, base, head_sha)
+        clients: list[Window] = []
+        callbacks: list[Callback] = []
+        states: list[StateSite] = []
+        pairs, files, skipped = _plan(
+            repo, base, head_sha, clients=clients, callbacks=callbacks, states=states
+        )
         record.update(eligible_pairs=len(pairs), files=files, skipped_files=skipped)
-        if not pairs:
+        if not pairs and not clients and not callbacks and not states:
             raise Unobserved("no_supported_pair")
-        with _revision(repo, base) as old, _revision(repo, head_sha) as new:
-            if adapter is None:
-                # Never fall back to running a newly discovered call on the host.
-                adapter = select_backend(
-                    new,
-                    production=True,
-                    remaining_s=max(0.0, deadline - clock()),
-                ).adapter
-            if adapter is None:
-                raise Unobserved("backend_unavailable")
-            record["executor_profile"] = adapter.profile
-            experiment = _Experiment(repo, task_id, adapter, limits, deadline, clock)
-            for pair in pairs[:MAX_PAIRS]:
-                observations.append(experiment.measure(pair, ((base, old), (head_sha, new))))
+        with _revision(repo, base) as old:
+            if clients and len(pairs) < MAX_PAIRS:
+                more, clipped, unreadable = from_clients(old, clients, pairs)
+                pairs.extend(more)
+                if len(pairs) < MAX_PAIRS:
+                    extra, limited, missed = position_pairs(old, clients, MAX_PAIRS - len(pairs))
+                    pairs.extend(extra)
+                    clipped |= limited
+                    unreadable += missed
+                record.update(
+                    eligible_pairs=len(pairs), client_clipped=clipped, client_unreadable=unreadable
+                )
+            if callbacks and len(pairs) < MAX_PAIRS:
+                callback, clipped, unreadable = callback_pairs(old, callbacks)
+                pairs.extend(callback)
+                record.update(
+                    eligible_pairs=len(pairs),
+                    callback_clipped=clipped,
+                    callback_unreadable=unreadable,
+                )
+            if states and len(pairs) < MAX_PAIRS:
+                copies, clipped, unreadable = state_pairs(old, states)
+                pairs.extend(copies)
+                record.update(
+                    eligible_pairs=len(pairs), copy_clipped=clipped, copy_unreadable=unreadable
+                )
+            if clients and len(pairs) < MAX_PAIRS:
+                lazy, clipped, unreadable = generator_pairs(old, clients, MAX_PAIRS - len(pairs))
+                if lazy or clipped or unreadable:
+                    pairs.extend(lazy)
+                    record.update(
+                        eligible_pairs=len(pairs),
+                        generator_clipped=clipped,
+                        generator_unreadable=unreadable,
+                    )
+            if not pairs:
+                raise Unobserved("no_supported_pair")
+            if clock() >= deadline:
+                raise Unobserved("deadline")
+            with _revision(repo, head_sha) as new:
+                if adapter is None:
+                    # Never fall back to running a newly discovered call on the host.
+                    adapter = select_backend(
+                        new,
+                        production=True,
+                        remaining_s=max(0.0, deadline - clock()),
+                    ).adapter
+                if adapter is None:
+                    raise Unobserved("backend_unavailable")
+                record["executor_profile"] = adapter.profile
+                experiment = _Experiment(repo, task_id, adapter, limits, deadline, clock)
+                for pair in pairs[:MAX_PAIRS]:
+                    observations.append(experiment.measure(pair, ((base, old), (head_sha, new))))
     except Unobserved as exc:
         record["reason"] = str(exc)
     except (OSError, subprocess.SubprocessError, RuntimeError, ValueError):
