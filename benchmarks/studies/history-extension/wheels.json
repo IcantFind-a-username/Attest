@@ -1,0 +1,142 @@
+[
+  {
+    "filename": "six-1.17.0-py2.py3-none-any.whl",
+    "name": "six",
+    "sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274",
+    "status": "pinned",
+    "version": "1.17.0"
+  },
+  {
+    "filename": "wcwidth-0.2.13-py2.py3-none-any.whl",
+    "name": "wcwidth",
+    "sha256": "3da69048e4540d84af32131829ff948f1e022c1c6bdb8d6102117aac784f6859",
+    "status": "pinned",
+    "version": "0.2.13"
+  },
+  {
+    "filename": "pyparsing-3.2.3-py3-none-any.whl",
+    "name": "pyparsing",
+    "sha256": "a749938e02d6fd0b59b356ca504a24982314bb090c383e3cf201c95ef7e2bfcf",
+    "status": "pinned",
+    "version": "3.2.3"
+  },
+  {
+    "filename": "coverage-7.10.6-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+    "name": "coverage",
+    "sha256": "db4a1d897bbbe7339946ffa2fe60c10cc81c43fab8b062d3fcb84188688174a4",
+    "status": "pinned",
+    "version": "7.10.6"
+  },
+  {
+    "filename": "termcolor-3.1.0-py3-none-any.whl",
+    "name": "termcolor",
+    "sha256": "591dd26b5c2ce03b9e43f391264626557873ce1d379019786f99b0c2bee140aa",
+    "status": "pinned",
+    "version": "3.1.0"
+  },
+  {
+    "filename": "sqlite_fts4-1.0.3-py3-none-any.whl",
+    "name": "sqlite-fts4",
+    "sha256": "0359edd8dea6fd73c848989e1e2b1f31a50fe5f9d7272299ff0e8dbaa62d035f",
+    "status": "pinned",
+    "version": "1.0.3"
+  },
+  {
+    "filename": "more_itertools-10.7.0-py3-none-any.whl",
+    "name": "more-itertools",
+    "sha256": "d43980384673cb07d2f7d2d918c616b30c659c089ee23953f601d6609c67510e",
+    "status": "pinned",
+    "version": "10.7.0"
+  },
+  {
+    "filename": "ply-3.11-py2.py3-none-any.whl",
+    "name": "ply",
+    "sha256": "096f9b8350b65ebd2fd1346b12452efe5b9607f7482813ffca50c22722a807ce",
+    "status": "pinned",
+    "version": "3.11"
+  },
+  {
+    "filename": "lml-0.2.0-py2.py3-none-any.whl",
+    "name": "lml",
+    "sha256": "20c80728189e46e8d986f5d0cdf6d83c493471fc25b1c31a8cb3fa96e80b58f8",
+    "status": "pinned",
+    "version": "0.2.0"
+  },
+  {
+    "filename": "pytz-2025.2-py2.py3-none-any.whl",
+    "name": "pytz",
+    "sha256": "5ddf76296dd8c44c26eb8f4b6f35488f3ccbf6fbbd7adee0b7262d43f0ec2f00",
+    "status": "pinned",
+    "version": "2025.2"
+  },
+  {
+    "filename": "pylev-1.4.0-py2.py3-none-any.whl",
+    "name": "pylev",
+    "sha256": "7b2e2aa7b00e05bb3f7650eb506fc89f474f70493271a35c242d9a92188ad3dd",
+    "status": "pinned",
+    "version": "1.4.0"
+  },
+  {
+    "filename": "pytest_asyncio-1.1.0-py3-none-any.whl",
+    "name": "pytest-asyncio",
+    "sha256": "5fe2d69607b0bd75c656d1211f969cadba035030156745ee09e7d71740e58ecf",
+    "status": "pinned",
+    "version": "1.1.0"
+  },
+  {
+    "filename": "typeguard-4.4.4-py3-none-any.whl",
+    "name": "typeguard",
+    "sha256": "b5f562281b6bfa1f5492470464730ef001646128b180769880468bd84b68b09e",
+    "status": "pinned",
+    "version": "4.4.4"
+  },
+  {
+    "filename": "mock-5.2.0-py3-none-any.whl",
+    "name": "mock",
+    "sha256": "7ba87f72ca0e915175596069dbbcc7c75af7b5e9b9bc107ad6349ede0819982f",
+    "status": "pinned",
+    "version": "5.2.0"
+  },
+  {
+    "filename": "setuptools-75.8.0-py3-none-any.whl",
+    "name": "setuptools",
+    "sha256": "e3982f444617239225d675215d51f6ba05f845d4eec313da4418fdbb56fb27e3",
+    "status": "pinned",
+    "version": "75.8.0"
+  },
+  {
+    "filename": "rapidfuzz-3.13.0-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+    "name": "RapidFuzz",
+    "sha256": "0da54aa8547b3c2c188db3d1c7eb4d1bb6dd80baa8cdaeaec3d1da3346ec9caa",
+    "status": "pinned",
+    "version": "3.13.0"
+  },
+  {
+    "filename": "PyYAML-6.0.2-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+    "name": "PyYAML",
+    "sha256": "0ffe8360bab4910ef1b9e87fb812d8bc0a308b0d0eef8c8f44e0254ab3b07133",
+    "status": "pinned",
+    "version": "6.0.2"
+  },
+  {
+    "filename": "markdown-3.8.2-py3-none-any.whl",
+    "name": "Markdown",
+    "sha256": "5c83764dbd4e00bdd94d85a19b8d55ccca20fe35b2e678a1422b380324dd5f24",
+    "status": "pinned",
+    "version": "3.8.2"
+  },
+  {
+    "filename": "pytest_lazy_fixtures-1.4.0-py3-none-any.whl",
+    "name": "pytest-lazy-fixtures",
+    "sha256": "c5db4506fa0ade5887189d1a18857fec4c329b4f49043fef6732c67c9553389a",
+    "status": "pinned",
+    "version": "1.4.0"
+  },
+  {
+    "filename": "mdurl-0.1.2-py3-none-any.whl",
+    "name": "mdurl",
+    "sha256": "84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8",
+    "status": "pinned",
+    "version": "0.1.2"
+  }
+]

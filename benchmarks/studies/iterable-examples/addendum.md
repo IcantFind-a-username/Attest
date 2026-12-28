@@ -1,0 +1,5 @@
+2026-12-28. Secondary, unlabelled stress measurement for the same unchanged iterator rules. Keep every unresolved D-135 row whose named open-source library belongs to D-286's eight, except the prior 92 heads, de-duplicate by repo and full SHA. Use only the recorded commit as head and its first parent as base. Do not read the subject or later outcomes. Include inaccessible revisions as missing. Freeze before any new executions. For each library take the first 8 in lexicographic SHA order that would actually schedule a new iterator probe under the two-pair limit. Run private shadow and certify the predetermined variant separately regardless of the lost-agreement signal. No paid activity. No estimate of recall or precision on this unlabelled group. Quarantine any new receipts for independent semantic review.
+
+Source preparation check before executing any secondary pair. Batched shallow fetches mark 176 heads
+shallow even though all 176 parents exist. Retain the first inventory and resolve all first-parent
+links, then freeze the exact same eligibility rule over the same IDs. No outcome-based selections.

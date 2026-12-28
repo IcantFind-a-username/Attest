@@ -1,0 +1,322 @@
+[
+  {
+    "base": "4278b2df3914c4fb25dd920435a24a685e9d8161",
+    "head": "046beaaaaa0e4282214568efeb5418994ab46a79",
+    "library": "attrs"
+  },
+  {
+    "base": "d6ba983edb43ef04d1074109301901a1b8147a9d",
+    "head": "05e930c36f5e16fe579c7b49ca1667821d9ffd1e",
+    "library": "attrs"
+  },
+  {
+    "base": "6a07b035b77ea8756408d65a36160f8670c66933",
+    "head": "068cd0ba4c43a662bfd8eb2289ffcf9e4d122424",
+    "library": "attrs"
+  },
+  {
+    "base": "908cb018f21beb4c139160c3d8a85db330e87cee",
+    "head": "0693f47b8265576255776f46bc1f3813c83f0574",
+    "library": "attrs"
+  },
+  {
+    "base": "76a21a5a9a12791c178a93f955bcd8de36f5fbc6",
+    "head": "07366e18c18ff75f21362a11421de2033b37fe4f",
+    "library": "attrs"
+  },
+  {
+    "base": "4bd682709134155ec79c5077a748a8bd3ade39d9",
+    "head": "07810aec7b98198944a98d26fe7e809dbcfb0068",
+    "library": "attrs"
+  },
+  {
+    "base": "ea1037cc144aaf41a4256e6eb391fc76c775d82c",
+    "head": "079954ef405919968fb020921232509df3b0bcc9",
+    "library": "attrs"
+  },
+  {
+    "base": "f84f451557bd816b1ba525d98a431709449fdf1e",
+    "head": "08b15877c77eab4e2c0785e71f0442653b39bfe9",
+    "library": "attrs"
+  },
+  {
+    "base": "c943271a269e6941fcc51e3506ead074b9dda6be",
+    "head": "0f71fe771ceefd5715b3b375c9b2e3a701c0648e",
+    "library": "click"
+  },
+  {
+    "base": "77cb2574cb98e0afb9bf294b086425501cc051ce",
+    "head": "11c286a37d55357b82c7e5db7237544cd79fe25a",
+    "library": "click"
+  },
+  {
+    "base": "02046e7a19480f85fff7e4577486518abe47e401",
+    "head": "1a4d8c1bb1e8f8e214ede7223bd2c05dc2ce006a",
+    "library": "click"
+  },
+  {
+    "base": "6a1c0d077311f180b356965914e2de5b9e0fdb44",
+    "head": "1c20dc6e724cd5625faaa17b715ba928d44c08bf",
+    "library": "click"
+  },
+  {
+    "base": "150d1071d69c5cdad7de78590013ffe56cf9e3bb",
+    "head": "1f9cd54f686eb343cec714230ad825ce972739ab",
+    "library": "click"
+  },
+  {
+    "base": "679a7a0eccbdded7a6e85680bdaaf08003765e01",
+    "head": "27b3ee2633f80aeb04d6e15c2fb3c91542efa32b",
+    "library": "click"
+  },
+  {
+    "base": "961a441af08dd24ff539e4640b6e6261a4006d22",
+    "head": "2bc3b2c12c6deb68164313386a036dc7543461fa",
+    "library": "click"
+  },
+  {
+    "base": "8a4ce842564ae94ab050062db8525196ad476c19",
+    "head": "3495fba163dd61dea837cd557095df6c21515ac8",
+    "library": "click"
+  },
+  {
+    "base": "117218e006641644a038772e557a3ae6cb1448a1",
+    "head": "7edfa12ed562c5d5e9d6faa06812e42f02efb0e0",
+    "library": "itsdangerous"
+  },
+  {
+    "base": "a04a4bc3ab9d3ff9c92e620899e223377c13b96c",
+    "head": "93124678292c819f0a07fa40fe4b1e0a75f7bcf4",
+    "library": "itsdangerous"
+  },
+  {
+    "base": "7c6286ed2125c87662eeb102b32fb3d68611a5d6",
+    "head": "9a25d989cd65c4991c2c8ac46ef55e0e8dfe49ab",
+    "library": "itsdangerous"
+  },
+  {
+    "base": "ccc67a137fb912eb65c6959107d0d5bc69db3890",
+    "head": "a8c7d1b9737fda3b3092d5950a021398f06955b5",
+    "library": "itsdangerous"
+  },
+  {
+    "base": "b2ac67e17e82657b38a7cd8fdcea093977bcaafc",
+    "head": "aed5b260111c19e91af839c2c64d771c794250a0",
+    "library": "itsdangerous"
+  },
+  {
+    "base": "1a9b8d1f9968eb248bda69f39d373a6330b692ba",
+    "head": "c30678d19e37011890e2374cca04f7789e101793",
+    "library": "itsdangerous"
+  },
+  {
+    "base": "ef8fd9894efab262761d2dcf24671592a8fc8bbf",
+    "head": "d79c74ac6b56e7802f3e3ead948cd3454f55ab95",
+    "library": "itsdangerous"
+  },
+  {
+    "base": "c30eec084aee113614bc8d933868fc085411d0f0",
+    "head": "e569397e31892d7ddadfaa16997b732cddb79e2b",
+    "library": "itsdangerous"
+  },
+  {
+    "base": "1df67cf172b5d875571a51a41c688a7db9956959",
+    "head": "043c954c26fa7bf1c36c53642ed12e57912ff254",
+    "library": "jinja"
+  },
+  {
+    "base": "462b7868a2f83e1660291e47a8da5452e1d1fd19",
+    "head": "04b30cdd5c97c35825e8a5b1727382d8569d8347",
+    "library": "jinja"
+  },
+  {
+    "base": "d177eeb295e2552227bf569d703ca32bb509a628",
+    "head": "04c8787155137206d58d6ee147d06482c1a8b598",
+    "library": "jinja"
+  },
+  {
+    "base": "37f5b058ee4aaa01994ae4d378fc015bde484933",
+    "head": "051df10c7b95b735ee53eeb1e9c8de1eb48ead14",
+    "library": "jinja"
+  },
+  {
+    "base": "bd32b37dd35588f0ff8fca5532e76239f13c5273",
+    "head": "058bc8a98d1c54df0d3523fdb6358608b5a9c950",
+    "library": "jinja"
+  },
+  {
+    "base": "6ce170c496157ca994ceb90790067a6b845274a3",
+    "head": "0611e49bb983fcefc3defd360c962f18ddb8b84f",
+    "library": "jinja"
+  },
+  {
+    "base": "033c20015c7ca899ab52eb921bb0f08e6d3dd145",
+    "head": "065334d1ee5b7210e1a0a93c37238c86858f2af7",
+    "library": "jinja"
+  },
+  {
+    "base": "9f5db9a6d904a26f1dab777427b904a85d418e7a",
+    "head": "06c646df2d7bde401c5a4bfc73794e74d612beab",
+    "library": "jinja"
+  },
+  {
+    "base": "10b69b34b6619876c835559312a7b5346ccfcd86",
+    "head": "0841e578490098b21497782f7063f9350164d114",
+    "library": "more-itertools"
+  },
+  {
+    "base": "20c7517055a5eac309f9c0e10b4295ff9aada2c2",
+    "head": "086c54045678590da373ab327ff375e1e9c7ba07",
+    "library": "more-itertools"
+  },
+  {
+    "base": "31b8a0ed1c8a60d7c6b96bc6d2b7c64c646a1057",
+    "head": "0926631dee33163aa39ff2ce30882ea38be48a1a",
+    "library": "more-itertools"
+  },
+  {
+    "base": "086c54045678590da373ab327ff375e1e9c7ba07",
+    "head": "0d5262795d9deed97ccc2a3449d34890bde5c511",
+    "library": "more-itertools"
+  },
+  {
+    "base": "2175ce39eb257829b6d36110684e34a89cb8f45f",
+    "head": "0d74505531b3b10279f8e18572ba6857b2748936",
+    "library": "more-itertools"
+  },
+  {
+    "base": "02e4afb07149400124069a2ea3924b414a0f91ec",
+    "head": "0de415570d062395855eb145baa30e4e28b0f7da",
+    "library": "more-itertools"
+  },
+  {
+    "base": "748b878e91011d51e6e0bca5a8764839bd41109e",
+    "head": "0e14b12b7dd8748092e14c6a2992b9b351747ee3",
+    "library": "more-itertools"
+  },
+  {
+    "base": "516f0a80fb7c2c8562dbb5e318fc2a3d44f4171f",
+    "head": "0e6acdf9b60765ecf9634d6f5c132ac1bebc616b",
+    "library": "more-itertools"
+  },
+  {
+    "base": "349abfad0688f42eb835ed8a10380d6cbf6940e7",
+    "head": "07265129295b4b95b9143b50e3ce4709f31a8c49",
+    "library": "packaging"
+  },
+  {
+    "base": "5e84eeb660b7261098a5f673f2d4fe184805704b",
+    "head": "080405b1974efff3e7b5a199c3b6592f36ad97e0",
+    "library": "packaging"
+  },
+  {
+    "base": "28c299e8a823600dd66d4adeb7c7cc98e11089d2",
+    "head": "08bb047794f4e70b157dacef4538b3a6e3492743",
+    "library": "packaging"
+  },
+  {
+    "base": "5333ef4154d1f363de8fd5c5f80c41dc8932c3f2",
+    "head": "08d8af08fdf9bac223d3af22a1ace16356e3f643",
+    "library": "packaging"
+  },
+  {
+    "base": "f13c298f0a623f3f7e01cc8395956b718d21503a",
+    "head": "09f131b326453f18a217fe34f4f7a77603b545db",
+    "library": "packaging"
+  },
+  {
+    "base": "c4fb81ff6eba16fdd24d50e9d9d002fdbece6dd4",
+    "head": "0a85b41e24c9b55b83f05ae696d73e8294a5b094",
+    "library": "packaging"
+  },
+  {
+    "base": "bce44a178e0033b51200880de3a1cb9bfadfb849",
+    "head": "0b8f100bbe5bc79920d4a0a2ee5712f86175893c",
+    "library": "packaging"
+  },
+  {
+    "base": "b19df947aa03658c776e44c3005b9c860d5b5c8d",
+    "head": "0cc1cc8eea11da73a3ae540b92c51255d7d1d690",
+    "library": "packaging"
+  },
+  {
+    "base": "3daef30cbb392d0b57e70cf2e28814496c3cf5e9",
+    "head": "1f973777ddf50006c3a028fd3aa02f39215ba562",
+    "library": "python-dotenv"
+  },
+  {
+    "base": "02b59d234dcc6e941bdb1c985a1107d7fef3146b",
+    "head": "1fd40c5bcedc4f3f341061dd1dab075e659a669f",
+    "library": "python-dotenv"
+  },
+  {
+    "base": "723809fd9e5b6bb5c016c48bc42246f369e8485b",
+    "head": "23509f2f8856305f18c3e6dd28c42623ba320ae1",
+    "library": "python-dotenv"
+  },
+  {
+    "base": "cf9bd1fca03efcfbb0abcf6f9255c1f7710fb7fb",
+    "head": "254d5bf0da4bee9d9d9607ca4082d8c779fedf89",
+    "library": "python-dotenv"
+  },
+  {
+    "base": "17dba65244c1d4d10f591fe37c924bd2c6fd1cfc",
+    "head": "26ff5b74c676dbed391eb535ad2a591ecf98d3c6",
+    "library": "python-dotenv"
+  },
+  {
+    "base": "d93324ae9e4ec27ed3d62e2dd896699f17320b28",
+    "head": "3576225aa796daec434e60c27851642f3c07ff0e",
+    "library": "python-dotenv"
+  },
+  {
+    "base": "467ee22fccb2fb7ccda71a0d9e37c6ea3cb8d993",
+    "head": "3af77d3029eb717aeec0a3c25f751b6a614a6d3c",
+    "library": "python-dotenv"
+  },
+  {
+    "base": "43af2c57a3622822fc9f8c09031d2019ef331dd3",
+    "head": "3b7e60e6cbdef596701c1921257ea9e48076eec3",
+    "library": "python-dotenv"
+  },
+  {
+    "base": "e6cc4bf15798176c22bfcec7e4854cc42b6e25e2",
+    "head": "07408cec79d1856d81bb42c74a904a24fdb9e465",
+    "library": "urllib3"
+  },
+  {
+    "base": "528b0b69d2b66c4c7b99a5f13c314001b0bd91fa",
+    "head": "07f236ba64a635d01498cc6ec17d471cc594a100",
+    "library": "urllib3"
+  },
+  {
+    "base": "4bae662777e0df3ddcd53c2dc8c1b8049433723d",
+    "head": "093ab6cc26b31fd1a36856e7130770d11f146e0e",
+    "library": "urllib3"
+  },
+  {
+    "base": "57cbbae87c22ff547b2c026d099773fc55eb3745",
+    "head": "09d2a686b71d73d1e7ea5ef79eb0042325196e7a",
+    "library": "urllib3"
+  },
+  {
+    "base": "c056eb3df6aae4d1dff0365baded46235d413520",
+    "head": "0a375d19243efb08c9d8a0f3356701ca11ef9791",
+    "library": "urllib3"
+  },
+  {
+    "base": "516335494edc173a483b6b9c79e97f0bf107b65b",
+    "head": "0aa3e24fcd75f1bb59ab159e9f8adb44055b2271",
+    "library": "urllib3"
+  },
+  {
+    "base": "eee53a69e1af019da18635d6974f893308db0ada",
+    "head": "0b06d0c3c8dafd2c6ca459608df90df14fe353e6",
+    "library": "urllib3"
+  },
+  {
+    "base": "807bc5aea3df448d6225a133d8806aba8811f5c5",
+    "head": "0cd50c28dac0e10597013fa5fc411660618fde49",
+    "library": "urllib3"
+  }
+]

@@ -1,0 +1,14 @@
+2026-12-27 R-02. Cost 0 USD, no writes outside this checkout, no author-visible output.
+11 D-135 unique forward introductions, 13 D-135 fix edges for a stress test, paired by repo.
+The fix edges are not automatically true negatives. Keep all deferrals, one plan executed once.
+R01 unmodified local shape check and a more generous multi-hunk extrapolation.
+For each existing production Python file touched use changed definitions from U0, one anchor per
+set of names, in diff order. Use unmodified test contracts + CBA + clients from R01 and deduplicate by
+spec, file and environment. Cap at first 24 calls/change. Default production container (base)
+or pre-fixed musl, exact R01 verification and seal. No new client, model, policy or generated test.
+Fixed labels from the independent upstream future tests can be used only for scoring. On each row
+require same node pass on base, fail head, fail fix parent, pass fix, with successful setup and teardown.
+Don't optimize after looking. Score per introduction using verified receipt and an independently
+supported match to defect, not line or diff, keep all nonmatches. Count unverified alerts separately.
+No precision claim without independent adjudication of all findings, no recall claim about traffic.
+Audit old K5 publications separately. No pooling historical arms, events or repeated keys.

@@ -1,0 +1,15 @@
+Secondary safety diagnostic. Include the entire existing D-139 68-commit independent
+population as-is. Freeze all 68 before observing those results, same exact R-01 portfolio
+and budget; do not combine the denominator with the repair cases or the 11 positives.
+One previously adjudicated genuine defect in this population, keep it. These are
+survival-selected changes, not oracle negatives. Distinguish abstention from precision.
+
+Audit deviation. The first score-only runner passes -W ignore. The historical runner
+honors the project's warnings policy. Preserve the first results and run ALL 13 labels in
+the same container with the project policy. No re-execution or changed case for discovery.
+Report both sets. Flag a warning-only label separately; never award a detection for it.
+
+Stability check after 26/26 reference nodes matched under project policy. Run two
+more complete reference passes, same 52 executions per pass, same image and settings.
+For a stable label require the same named node in all three passes. Keep even a single
+disagreement and report separately. No product output is re-run or reselected.
