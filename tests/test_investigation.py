@@ -25,6 +25,7 @@ from attest.review.sandbox import Interpreter
 
 # The scripted agent plays both roles. As a finder it hands in one real regression, one script that
 # fails in the same way on base, one that head passes and one defect in a function that base lacks.
+# In the second pass it hands in the defect that is not in found.json yet.
 # As a judge it answers with what MODEL names.
 AGENT = '''\
 #!/usr/bin/python3
@@ -43,9 +44,13 @@ if "finder" in task.splitlines()[0]:
         "fine.py": "import lib\\n",
         "new.py": "from lib import third\\nassert third(6) == 2\\nassert third(4) > 1, third(4)\\n",
     }
+    if "Second pass" in task:
+        known = [f["title"] for f in json.loads(pathlib.Path("found.json").read_text())]
+        assert {*scripts} <= {*known}, known
+        scripts = {"late.py": "from lib import half\\nassert half(-1) == -0.5, half(-1)\\n"}
     for name, text in scripts.items():
         pathlib.Path(name).write_text(text)
-    exits = [subprocess.run([sys.executable, "run.py", side, "real.py"]).returncode
+    exits = [subprocess.run([sys.executable, "run.py", side, [*scripts][0]]).returncode
              for side in ("base", "head")]
     assert exits == [0, 1], exits
     pathlib.Path("findings.json").write_text(json.dumps([
@@ -117,8 +122,9 @@ def test_only_the_replayed_and_endorsed_finding_is_reported(repo: Path) -> None:
     new = result.finding("finder1-4")
     assert (new.kind, new.failure.splitlines()[-1]) == ("new", "AssertionError: 1")
     assert "cannot import name 'third'" in new.base_failure
-    # one cause, one alert
-    assert result.alerts == [["finder1-1", "finder2-1"], ["finder1-4", "finder2-4"]]
+    # one cause, one alert; the second pass knows the first and adds what it missed
+    late = ["finder1-again-1", "finder2-again-1"]
+    assert result.alerts == [["finder1-1", "finder2-1", *late], ["finder1-4", "finder2-4"]]
     assert result.complete and "1. [major, regression] real.py" in render(result)
 
     record = repo / ".attest" / "investigations" / result.task_id
@@ -128,7 +134,7 @@ def test_only_the_replayed_and_endorsed_finding_is_reported(repo: Path) -> None:
     assert seen["home"] == ["agent"] and "change" in seen["root"]
     assert not {"root", "srv", "var"} & set(seen["root"])
     row = json.loads((repo / ".attest" / "ledger.jsonl").read_text().splitlines()[-1])
-    assert (row["kind"], row["valid"], row["alerts"]) == ("investigation", 4, 2)
+    assert (row["kind"], row["valid"], row["alerts"]) == ("investigation", 6, 2)
     assert not list(repo.parent.glob("attest-*/**/base"))  # the exported trees are gone
 
 

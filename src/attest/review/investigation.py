@@ -228,7 +228,7 @@ class _Runner:
     ) -> tuple[Path, AgentRun]:
         workspace = self.record / name
         workspace.mkdir(parents=True)
-        for file, text in {"TASK.md": _prompt(task), **files}.items():
+        for file, text in {"TASK.md": task, **files}.items():
             (workspace / file).write_text(text, encoding="utf-8")
         with broker(workspace, self.sandbox) as queue:
             run = agent.run(
@@ -252,13 +252,23 @@ class _Runner:
             return [f"{name}: ended with exit code {run.exit_code}{reason}"]
         return []
 
-    def find(self, name: str, agents: Sequence[Agent]) -> list[Finding]:
-        """What the first agent hands in. When its service ends the session without a result, for
-        example because it takes the change for an attack, the next agent reads the change."""
+    def find(
+        self, name: str, agents: Sequence[Agent], known: Sequence[Finding] | None = None
+    ) -> list[Finding]:
+        """What the first agent hands in. With ``known`` it looks for what those findings miss.
+        When its service ends the session without a result, for example because it takes the change
+        for an attack, the next agent reads the change."""
         problems: list[str] = []
+        task, files = _prompt("finder.md"), {}
+        if known is not None:
+            task += _prompt("finder-again.md")
+            files["found.json"] = json.dumps([
+                {"number": n, "title": f.title, "claim": f.claim, "file": f.file, "line": f.line,
+                 "trigger": f.trigger} for n, f in enumerate(known, 1)
+            ], ensure_ascii=False, indent=1)
         for number, agent in enumerate(agents, 1):
             place = name if number == 1 else f"{name}-{number}"
-            workspace, run = self.role(place, agent, "finder.md", {})
+            workspace, run = self.role(place, agent, task, files)
             try:
                 findings, dropped = read_findings(workspace, name)
             except (OSError, ValueError) as exc:
@@ -281,7 +291,7 @@ class _Runner:
             }
             for f in findings
         ]
-        workspace, run = self.role(name, agent, "judge.md", {
+        workspace, run = self.role(name, agent, _prompt("judge.md"), {
             "findings.json": json.dumps(listed, ensure_ascii=False, indent=1),
             **{f"{f.id}.py": f.script for f in findings},
         })
@@ -328,14 +338,20 @@ def investigate(
         runner = _Runner(result, record, change, sandbox, timeout_s, progress)
 
         progress(f"{len(finders)} finder(s) at work on {len(diff.splitlines())} diff lines")
+        agents = [[a, *[b for b in finders if b.label != a.label][:1]] for a in finders]
+        names = [f"finder{n}" for n in range(1, len(finders) + 1)]
         with ThreadPoolExecutor(len(finders)) as pool:
-            names = [f"finder{n}" for n in range(1, len(finders) + 1)]
-            agents = [[a, *[b for b in finders if b.label != a.label][:1]] for a in finders]
             for found in pool.map(runner.find, names, agents):
                 result.findings.extend(found)
         lost = {p.split(":")[0] for p in result.problems if ": no usable result" in p}
         if lost == set(names):
             raise InvestigationError("; ".join(result.problems))
+        progress(f"{len(finders)} finder(s) look for what {len(result.findings)} finding(s) miss")
+        known = list(result.findings)
+        with ThreadPoolExecutor(len(finders)) as pool:
+            again = [f"{name}-again" for name in names]
+            for found in pool.map(lambda n, a: runner.find(n, a, known), again, agents):
+                result.findings.extend(found)
 
         progress(f"replaying {len(result.findings)} finding(s), {REPLAYS} times on each side")
         with ThreadPoolExecutor(3) as pool:
