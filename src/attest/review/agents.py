@@ -38,6 +38,7 @@ class AgentRun:
     elapsed_s: float
     tokens: dict[str, int]
     timed_out: bool = False
+    error: str = ""  # the last error the program itself reported
 
 
 @dataclass(frozen=True)
@@ -102,22 +103,26 @@ class Agent:
             finally:
                 process.kill()
                 code = process.wait()
-        return AgentRun(code, time.monotonic() - started, _usage(log), timed_out)
+        tokens, error = _read_transcript(log)
+        return AgentRun(code, time.monotonic() - started, tokens, timed_out, error)
 
 
-def _usage(log: Path) -> dict[str, int]:
-    """The token counts of the last usage record in a JSON-lines transcript."""
-    found: dict[str, int] = {}
+def _read_transcript(log: Path) -> tuple[dict[str, int], str]:
+    """The last token counts and the last error in a JSON-lines transcript."""
+    tokens: dict[str, int] = {}
+    error = ""
     for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
-        if '"usage"' not in line:
-            continue
         try:
-            usage = json.loads(line).get("usage")
-        except (ValueError, AttributeError):
+            event = json.loads(line)
+        except ValueError:
             continue
-        if isinstance(usage, dict):
-            found = {key: value for key, value in usage.items() if type(value) is int}
-    return found
+        if not isinstance(event, dict):
+            continue
+        if isinstance(usage := event.get("usage"), dict):
+            tokens = {key: value for key, value in usage.items() if type(value) is int}
+        if event.get("type") == "error":
+            error = str(event.get("message", ""))[:500]
+    return tokens, error
 
 
 def _presets() -> dict[str, Any]:

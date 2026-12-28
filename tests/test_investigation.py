@@ -31,6 +31,7 @@ seen = {"home": sorted(os.listdir("/home")), "root": sorted(os.listdir("/"))}
 pathlib.Path("seen.json").write_text(json.dumps(seen))
 task = pathlib.Path("TASK.md").read_text()
 if model == "crash":
+    print(json.dumps({"type": "error", "message": "refused by the service"}))
     sys.exit(7)
 if "finder" in task.splitlines()[0]:
     scripts = {
@@ -130,7 +131,7 @@ def test_one_judge_is_enough_to_hold_a_finding_back(repo: Path, second: str) -> 
 
 
 def test_a_review_without_a_working_finder_is_an_error(repo: Path) -> None:
-    with pytest.raises(InvestigationError, match="exit code 7"):
+    with pytest.raises(InvestigationError, match="exit code 7: refused by the service"):
         run(repo, ["crash"], ["yes", "yes"])
 
 

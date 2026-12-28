@@ -229,7 +229,8 @@ class _Runner:
         if run.timed_out:
             self.result.problems.append(f"{name}: stopped at the time limit")
         elif run.exit_code != 0:
-            self.result.problems.append(f"{name}: ended with exit code {run.exit_code}")
+            reason = f": {run.error}" if run.error else ""
+            self.result.problems.append(f"{name}: ended with exit code {run.exit_code}{reason}")
 
     def find(self, name: str, agent: Agent) -> list[Finding]:
         workspace = self.role(name, agent, "finder.md", {})
