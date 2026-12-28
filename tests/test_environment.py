@@ -2,11 +2,19 @@
 
 from __future__ import annotations
 
+import json
+import subprocess
+import sys
+import time
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict
 from pathlib import Path
+from typing import Any
 
 import pytest
 
+from attest.review import environment
 from attest.review.environment import (
     EnvironmentUnavailable,
     _compared,
@@ -113,3 +121,29 @@ def test_extras_are_read_from_the_wheel(tmp_path: Path) -> None:
     with zipfile.ZipFile(wheel, "w") as archive:
         archive.writestr("a-1.dist-info/METADATA", "Name: a\nProvides-Extra: http2\n\ntext\n")
     assert _extras(wheel) == ["http2"]
+
+
+def test_two_reviews_of_one_project_build_its_environment_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    (tmp_path / "pyproject.toml").write_text("[project]\nname = 'demo'\nversion = '1'\n")
+    git = ["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@t"]
+    subprocess.run([*git, "add", "."], check=True)
+    subprocess.run([*git, "commit", "-qm", "one"], check=True)
+    builds: list[Path] = []
+
+    def build(*args: Any) -> None:
+        target: Path = args[4]
+        builds.append(target)
+        time.sleep(0.2)
+        target.mkdir()
+        python = asdict(Interpreter.inspect(sys.executable))
+        (target / "ready.json").write_text(json.dumps({"python": python, "released": []}))
+
+    monkeypatch.setattr(environment, "_install", build)
+    monkeypatch.setattr(environment.shutil, "which", lambda _: "/usr/bin/true")
+    with ThreadPoolExecutor(2) as pool:
+        both = list(pool.map(lambda _: environment.prepare(tmp_path, "HEAD", "HEAD"), range(2)))
+    assert both[0] == both[1]
+    assert len(builds) == 1

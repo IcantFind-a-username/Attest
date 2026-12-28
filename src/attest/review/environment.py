@@ -13,6 +13,7 @@ difference.
 
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import json
 import re
@@ -366,17 +367,27 @@ def prepare(
     key = hashlib.sha256("\n".join(["v6", project, *inputs]).encode()).hexdigest()[:16]
     target = repo / ".attest" / "environments" / key
     ready = target / "ready.json"
-    if ready.is_file():
-        values = json.loads(ready.read_text(encoding="utf-8"))
-        return _compared(Interpreter(**values["python"]), values["released"], changed)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with open(target.with_name(f"{key}.lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)  # another review of this project may be building the same
+        if not ready.is_file():
+            _install(repo, head_sha, project, tracked, target, Path(program).resolve(), progress)
+    values = json.loads(ready.read_text(encoding="utf-8"))
+    return _compared(Interpreter(**values["python"]), values["released"], changed)
 
+
+def _install(
+    repo: Path, head_sha: str, project: str, tracked: Sequence[str], target: Path, uv: Path,
+    progress: Callable[[str], None],
+) -> None:
+    """Build the environment in ``target``; ``ready.json`` appears last."""
     progress(f"installing the dependencies of {project or 'the project'}")
     shutil.rmtree(target, ignore_errors=True)
     target.mkdir(parents=True)
     with tempfile.TemporaryDirectory(prefix="source-", dir=target) as scratch:
         source = Path(scratch) / "src"
         _source(repo, head_sha, source)
-        builder = _Builder(target, source, project, Path(program).resolve())
+        builder = _Builder(target, source, project, uv)
         builder.run("venv", builder.python, network=True)
         wheel, gaps = None, []
         if builder.packaged:
@@ -400,5 +411,4 @@ def prepare(
         found, roots=roots, generated=str(made) if made.is_dir() else "", gaps=gaps
     )
     values = {"python": asdict(python), "released": released}
-    ready.write_text(json.dumps(values, indent=1), encoding="utf-8")
-    return _compared(python, released, changed)
+    (target / "ready.json").write_text(json.dumps(values, indent=1), encoding="utf-8")
