@@ -68,7 +68,7 @@ else:
                              "harm", "report"], True)
     answers["supported"] = answers["report"] = yes
     verdicts = [{"id": f["id"], **answers, "group": f["kind"], "impact": "major", "objection": "",
-                 "reason": ""} for f in findings]
+                 "correction": "only odd numbers", "reason": ""} for f in findings]
     pathlib.Path("verdicts.json").write_text(json.dumps(verdicts if model != "omit" else []))
 print(json.dumps({"usage": {"input_tokens": 5}}))
 '''
@@ -134,6 +134,7 @@ def test_only_the_replayed_and_endorsed_finding_is_reported(repo: Path) -> None:
 
     record = repo / ".attest" / "investigations" / result.task_id
     assert "Head says: AssertionError: 1" in render(result)
+    assert "Correction: only odd numbers" in render(result)
     assert "half(3) == 1.5" in (record / "alert-1.py").read_text()
     seen = json.loads((record / "finder1" / "seen.json").read_text())
     assert seen["home"] == ["agent"] and "change" in seen["root"]

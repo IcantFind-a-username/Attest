@@ -437,6 +437,7 @@ def render(result: Investigation) -> str:
             f"   Trigger: {first.trigger}",
             f"   Head says: {(_last_line(first.failure) or '(no output)')[:300]}",
             f"   Reproduce: python .attest/investigations/{result.task_id}/alert-{number}.py",
+            *(f"   Correction: {text}" for v in first.verdicts if (text := v.get("correction"))),
             *(f"   Same cause: {other.title}" for other in others),
             "",
         ]
