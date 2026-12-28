@@ -162,10 +162,12 @@ so and is `INCOMPLETE`. System libraries that a package needs must be on the mac
 1. Two finders each read the diff and both trees and hand in findings with a standalone script. A finding is a regression, or
    new behavior that does not do what the project promises.
    When a service ends a finder without a result, for example because it takes the change for an attack, the other agent takes
-   its place.
+   its place. Both finders then get the list of all findings and look once more for what it misses.
 2. Attest replays every script three times on base and three times on head, without network or secrets. Head must fail
-   every time. Base must pass every time (a regression) or fail every time in a different way (new behavior).
-3. Two judges who do not see each other answer six questions about each finding that is left. One "no" holds it back.
+   every time. Base must pass every time (a regression) or fail every time in a different way (new behavior). A script that
+   hits the time limit is named as a gap.
+3. Two judges who do not see each other answer six questions about each finding that is left. Where exactly one of them would
+   report it, both judge it once more with the other's reasons at hand. One "no" that remains holds it back.
 4. Findings with one root cause become one alert. Everything stays in `.attest/investigations/<task>/` of the reviewed project.
 
 A role that crashes, runs out of time or skips a finding makes the review `INCOMPLETE` (exit code 3); it never counts as silence.

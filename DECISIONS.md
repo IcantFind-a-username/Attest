@@ -3136,3 +3136,17 @@ Development evidence only, no estimate. Reverse: restore the former sentence of 
 ### D-328 — 2026-12-28 — Prepare meta packages and projects with compiled siblings
 R-01. src/attest/review/environment.py and tests/test_environment.py. A wheel without modules is accepted when another project of the repository supplies them. A sibling with compiled modules stays as released; a change to its files is reported as a gap.
 Why: current fastmcp and pydantic could not be reviewed at all. Reverse: raise for each wheel without modules, and mix the sibling's released compiled files with its Python files from the tree.
+
+### D-329 — 2026-12-28 — The finders look once more for what the first pass missed
+R-01. src/attest/data/finder-again.md and src/attest/review/investigation.py. After the first pass both finders get the list of all findings and search for others.
+Why: on two exposed feature commits the second pass gave 14 new findings, all reproduced. One is a defect that the maintainers repaired later and the first pass missed, two more pass on later upstream versions, one is a crash. Cost: one more session per finder, about 25 minutes on a loaded machine.
+Development evidence only, no estimate. Reverse: drop the second loop in `investigate()` and the prompt.
+
+### D-330 — 2026-12-28 — Judges who differ judge once more with the other's reasons
+R-01. src/attest/data/judge-again.md and src/attest/review/investigation.py. Only findings that exactly one judge would report go to a second round. Both must say yes at the end; the blind verdicts stay in the record.
+Why: 26 disputed findings of five exposed changes. Six were released (four causes, one of them a major defect that the maintainers repaired later), six were withdrawn by both. The two released on black are not repaired upstream and not adjudicated.
+The final yes is no independent agreement: each judge has read the other. Development evidence only. Reverse: drop the second call of `rule()`.
+
+### D-331 — 2026-12-28 — A cut-off replay is a gap, and a wrong side remark no longer holds a finding
+R-01. src/attest/review/investigation.py and src/attest/data/judge.md. A script that hits the time limit is named and makes the review INCOMPLETE. A judge corrects a wrong side remark in `correction`, which is printed with the alert.
+Why: a finding whose script ran too long vanished without a word. A real crash was held because its claim overstated how many other calls are affected. Reverse: return nothing from `replay()`, and restore the former question 1.
