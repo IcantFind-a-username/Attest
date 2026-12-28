@@ -1,0 +1,47 @@
+{
+  "base": "5ecbdb769ae78cff0a86fb44bde72c6de65fb8b4",
+  "human_labels": 0,
+  "local": {
+    "attempt.log": "1b17074c159363ee6dfc54da0b37faad9ca318e3574f57ef6e03b7e944c4cc30",
+    "attempt.py": "986fe519bc719cc79c2a79c7bc1839bbaa3b5115ca3283fc054798041c0411f7",
+    "check.json": "e021ccf020fb553212735b64f34e066ed8057f43a2308d6eb399ee673c75eab1",
+    "diagnose.py": "22e4108155c8ef76905693aa39e828ffa81b2e43c04297d1bd2a90e772b61698",
+    "fixture.log": "073b1bbed3fedd224b758a734fc16517c5bf3d17bd10f69d131ecd1b1c9690ca",
+    "frozen.sha256": "a0fa779795111f180ef338aeebd851ab1f0713775a9ced7b45424d7399542fb0",
+    "plan.log": "555950564ae7ea17e2ccdce5e287889d77a653236ac5935cb0d55bb6b4a37e8a",
+    "recheck.json": "9e4213a135d16769afa998d1f429ca097f900985090c7a06a961025af032ad92",
+    "repairs.json": "9e4213a135d16769afa998d1f429ca097f900985090c7a06a961025af032ad92",
+    "report.json": "e021ccf020fb553212735b64f34e066ed8057f43a2308d6eb399ee673c75eab1",
+    "restore.log": "298f0d4a1b4c38dea4d0e3b9d1b02af68d4a2cae5513497471694f2ea59b9950",
+    "restore.py": "0b4d9afd09868d699764e7187802c26c947aaf90fd2059be4c56b18f1e624dc4",
+    "run.sh": "a6dc90fe68062701c31127e0a824e626691110b635b3f86ad8e3b471f92ac374",
+    "smoke.log": "0c49f20ebd10e8e04e7209ff54150a0711cb153ff5bd07181254aef8fda94a2f",
+    "smoke.py": "3cee5ee75c8bb8e1c4c856517e9d5e3bee3773673c776a7a5e2d15cbb55f4510",
+    "snapshot.json": "2155a4bcede822efbf7cd5e2613e4f95c15b97cb3e4383b13b77dfb29cff4527",
+    "verified-audit.txt": "7f00e510e4edd29e9157b077b8fda45426f0cc79accaf32015dd4c77faa270fe",
+    "verified-run.txt": "7f00e510e4edd29e9157b077b8fda45426f0cc79accaf32015dd4c77faa270fe"
+  },
+  "materials": {
+    "benchmarks/studies/recovered-transfer/protocol.md": "40dadacd213fd6fc0636919d06978ed13d82f6d4be5c7503026cad479b4577ef",
+    "docs/acceptance/2026-12-28-recovered-transfer.md": "dec9160450e1504d542ec0ce812651216cf5219584cf43562c56d5d98f0dbaf2",
+    "docs/acceptance/evidence/2026-12-28-recovered-transfer/repairs.json": "9e4213a135d16769afa998d1f429ca097f900985090c7a06a961025af032ad92",
+    "docs/acceptance/evidence/2026-12-28-recovered-transfer/report.json": "e021ccf020fb553212735b64f34e066ed8057f43a2308d6eb399ee673c75eab1",
+    "pyproject.toml": "911e8399ddf9ebf7a5154d6c95e55b8811de495bb85a3efa24426e6f32991be9",
+    "requirements-toolchain.lock": "76908dd8dc527b59e95ab856cf67656946a4c1bf8eecbb0d95430a2161341c11",
+    "scripts/corpus/transfer_repairs.py": "71b567141331d48a1bf1077820acc937ce5ebc9b9c0d3df5e63415dcc093a9df",
+    "scripts/corpus/transfer_replay.py": "a770f2f5708a648359b719e086e2356136ba5fc4ab20195f52ca061ff865f4b3",
+    "scripts/corpus/transfer_repository.py": "835e1b5b20b54ed31d9605d92e905f160ba398e01f0b8b03b4da347d80d1d389",
+    "tests/test_transfer_repairs.py": "5a36ccec0a763d251fb1c77671faa393844f54126b3a74fab6bdfda76091ff9d",
+    "tests/test_transfer_repository.py": "99a4c9e41032e18a45ef5bba10c8f7684ea9d0bb0963552715dd5b2bdbf2b3e2"
+  },
+  "observations": {
+    "plan": "cd94249ffc578ffbb6303fb1605107f4cdb01eeff327bf0685936650e1a389b9",
+    "repairs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "trials": {
+      "count": 5,
+      "sha256": "05ce4519901f4c4cdee57206b3fce5d22301ae72b6dd74ee77698a8f0ded4dac"
+    }
+  },
+  "paid_calls": 0,
+  "publication": false
+}

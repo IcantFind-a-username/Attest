@@ -1,0 +1,39 @@
+{
+  "adjudicated": 0,
+  "control_states": {
+    "overlap": 113,
+    "paired": 8,
+    "unused": 232
+  },
+  "controls": "5f16b7d818c65f69809a5f364e02b310165ad3020858d2a8c85503194a089f0a",
+  "earlier": "b8bfd80a820a6109aeae3c226c60c01b4dcef562f3f33f620600d07b3bcbb2b1",
+  "introductions": {
+    "pilot": {
+      "also_repair": 7,
+      "paired": 1,
+      "without_control": 1
+    },
+    "remainder": {
+      "also_repair": 42,
+      "duplicate": 1,
+      "paired": 7
+    }
+  },
+  "inventory": "9502b72687f6915c94e51383d3c88438ae47edee1ca5916417705c7032b39c50",
+  "ledger": "a765e34d68b891fe8fc991a503e805a0d0cb6d9ae992617338487d18fe1f2204",
+  "major_recall": null,
+  "pairs": 8,
+  "pilot": "7098ec61e13afb1e9217855e58cb117f4050a4a4f477753f97deb3b72e3c538d",
+  "precision": null,
+  "project_sizes": [
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "projects": 7,
+  "remainder": "7127dd1b6c125a0e00bee3ca5c434a47a0ebdf8b8f9700d1f64a46c0a5066c74"
+}

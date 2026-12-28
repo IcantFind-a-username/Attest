@@ -1,0 +1,562 @@
+{
+  "changes": 2012,
+  "major_recall": null,
+  "plan": "f8e7992bd4b7d919f51a6bb922426fb3dc369aa6bfb67615bd0f2cec6107333a",
+  "precision": null,
+  "results": [
+    {
+      "group": "secondary",
+      "key": "84a71b2135c00d0f904e4c8091d463a17e5ac186877f94acfe5ce012f59b51d5",
+      "ledger": "fd2a8846c231db6789a680936a503c036c51340f2465e0ab205a857d6e4ca560",
+      "observations": [
+        {
+          "base": [
+            "value",
+            "value"
+          ],
+          "basis": "base_generator",
+          "executed_change": [
+            false,
+            false
+          ],
+          "head": [
+            "value",
+            "value"
+          ],
+          "outcome": "deferred",
+          "reason": "missed_change",
+          "runs": 12,
+          "test_digests": [
+            "ea257c47e3159d37fec374291536b94f476a4a4afbcb8c85b24820119d2c9611",
+            "f15e672ffcd3e374b8c3cc93b42a59ec3d47ece66926bc7c177662811c961ca3"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    {
+      "group": "secondary",
+      "key": "99a811389f7427b3788bb58fa1ba77439a6bf05b2afce3dc1f52896884469146",
+      "ledger": "b345632bf4fec54fbf3e616d18f5e5c3cb523d3d32b76d6b12d8395df92e7f4b",
+      "observations": [
+        {
+          "base": [
+            "value",
+            "value"
+          ],
+          "basis": "base_generator",
+          "executed_change": [
+            true,
+            true
+          ],
+          "head": [
+            "value",
+            "value"
+          ],
+          "outcome": "agreement",
+          "reason": null,
+          "runs": 12,
+          "test_digests": [
+            "ab68c8b1ea8d84027f21be8c345bdae609cedc3ae86e7e727a6276a4ae9c111e",
+            "8a3088d145272c17855b26c8af38451b5f0a08c3b3ac04cbf4b10bf1a1bb5f09"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    {
+      "group": "secondary",
+      "key": "50f1a3cfbe3d0e56c1f42a77302c64ba04882ab96df2f0b95fe1c5904e733b76",
+      "ledger": "9421f247bfad4645752803082482ddac049b471aed871fc1067244f51b5f2884",
+      "observations": [
+        {
+          "base": [
+            "value",
+            "value"
+          ],
+          "basis": "base_generator",
+          "executed_change": [
+            true,
+            true
+          ],
+          "head": [
+            "value",
+            "value"
+          ],
+          "outcome": "agreement",
+          "reason": null,
+          "runs": 12,
+          "test_digests": [
+            "38d2d547f3e7eb00e4358d681fe64f19b4e499e21955408b1868afad7e21294c",
+            "1eadabcbc871f349aab3a14229a7e17e815b77429f8954eb327bc471430c2810"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    {
+      "group": "secondary",
+      "key": "8bb2265c6b3f31be1813f15963b1437c7a7e5bf00ee09e1ede98688ad05608b8",
+      "ledger": "f98ba921e03aeeb223cc80adbdb09739a770db12985ea5d76f3dee77e1b123dd",
+      "observations": [
+        {
+          "base": [
+            "value",
+            "value"
+          ],
+          "basis": "base_generator",
+          "executed_change": [
+            false,
+            false
+          ],
+          "head": [
+            "value",
+            "value"
+          ],
+          "outcome": "deferred",
+          "reason": "missed_change",
+          "runs": 12,
+          "test_digests": [
+            "38d2d547f3e7eb00e4358d681fe64f19b4e499e21955408b1868afad7e21294c",
+            "1eadabcbc871f349aab3a14229a7e17e815b77429f8954eb327bc471430c2810"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    {
+      "group": "secondary",
+      "key": "686346942d33d9a19211c8a23f094410d5761ba1eb0a92e2c4b874914af6e7bf",
+      "ledger": "3048755a0aa7ac2c01fa1a07c7413a3ea7e05fffe66b4d61e8e3053ea6876508",
+      "observations": [
+        {
+          "base": [
+            "value",
+            "value"
+          ],
+          "basis": "base_generator",
+          "executed_change": [
+            false,
+            false
+          ],
+          "head": [
+            "value",
+            "value"
+          ],
+          "outcome": "deferred",
+          "reason": "missed_change",
+          "runs": 12,
+          "test_digests": [
+            "38d2d547f3e7eb00e4358d681fe64f19b4e499e21955408b1868afad7e21294c",
+            "1eadabcbc871f349aab3a14229a7e17e815b77429f8954eb327bc471430c2810"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    {
+      "group": "secondary",
+      "key": "3a523706fda6d2be362ac64d237c2377a3d6d9cf7f67c99832f33b48f62d2a38",
+      "ledger": "d25d6207ff0a99ea80e17fe8ecc3405f665e59adbb86a7f68285477d5ab22d40",
+      "observations": [
+        {
+          "base": [
+            "value",
+            "value"
+          ],
+          "basis": "base_generator",
+          "executed_change": [
+            true,
+            true
+          ],
+          "head": [
+            "value",
+            "value"
+          ],
+          "outcome": "agreement",
+          "reason": null,
+          "runs": 12,
+          "test_digests": [
+            "38d2d547f3e7eb00e4358d681fe64f19b4e499e21955408b1868afad7e21294c",
+            "1eadabcbc871f349aab3a14229a7e17e815b77429f8954eb327bc471430c2810"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    {
+      "group": "secondary",
+      "key": "70017f538e86fbb9d85862904198b410860311c4bf76a09dabed8020d54e430e",
+      "ledger": "8e1cf5f6c99d66fc079ce5f1c673272b792eaea84480c258f7a77358ec0ceeba",
+      "observations": [
+        {
+          "base": [
+            "value",
+            "value"
+          ],
+          "basis": "base_generator",
+          "executed_change": [
+            true,
+            true
+          ],
+          "head": [
+            "value",
+            "value"
+          ],
+          "outcome": "agreement",
+          "reason": null,
+          "runs": 12,
+          "test_digests": [
+            "506cf9d394868012880997f2bca1fb18b48efd75b17725305de25f6a6b9b2d2a",
+            "f3fb96de9b0a43de92e4f7d20de8a887ca0360a13a20759b825e125fcf684e7d"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    {
+      "group": "secondary",
+      "key": "4794a942f14c02935a9f3613ff4a6c13051e92443b11d5e3d9ffb43462fb4687",
+      "ledger": "5bc8f5eb18e023a09de7390454daa83d6a13ab078b5250e26b798a22924757da",
+      "observations": [
+        {
+          "base": [
+            "value",
+            "value"
+          ],
+          "basis": "base_generator",
+          "executed_change": [
+            true,
+            true
+          ],
+          "head": [
+            "value",
+            "value"
+          ],
+          "outcome": "agreement",
+          "reason": null,
+          "runs": 12,
+          "test_digests": [
+            "506cf9d394868012880997f2bca1fb18b48efd75b17725305de25f6a6b9b2d2a",
+            "f3fb96de9b0a43de92e4f7d20de8a887ca0360a13a20759b825e125fcf684e7d"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    {
+      "group": "secondary",
+      "key": "c37ea2f6abcc748bbe4365273b232e3c81dc3775e11d1f7ead88685e9cfc8f1d",
+      "ledger": "97481e3a060f3d4c223a62665ec29c62b1c0c7197c33ae574c7626fa4ec2da5d",
+      "observations": [
+        {
+          "base": [
+            "value",
+            "value"
+          ],
+          "basis": "base_generator",
+          "executed_change": [
+            true,
+            true
+          ],
+          "head": [
+            "value",
+            "value"
+          ],
+          "outcome": "agreement",
+          "reason": null,
+          "runs": 12,
+          "test_digests": [
+            "10b476acc9c719863739418d8e1923bea12bb80bf2ccde7c2d2b2355358a1d8d",
+            "a44431d75d16ef8fe96e4e77e088a62c5ae36705b43c9986bcb43cb3bb4b7602"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    {
+      "group": "secondary",
+      "key": "0b6a057f68ede9d0fc88363e7f3b6efb773ed07c266245090513f3370a580c02",
+      "ledger": "6c57cc5f6df2dfd8a95c4a73e3bb4fb2a57cd0bfeb77b640b42373a2d6510ff1",
+      "observations": [
+        {
+          "base": [
+            "value",
+            "value"
+          ],
+          "basis": "base_generator",
+          "executed_change": [
+            true,
+            true
+          ],
+          "head": [
+            "value",
+            "value"
+          ],
+          "outcome": "agreement",
+          "reason": null,
+          "runs": 12,
+          "test_digests": [
+            "506cf9d394868012880997f2bca1fb18b48efd75b17725305de25f6a6b9b2d2a",
+            "f3fb96de9b0a43de92e4f7d20de8a887ca0360a13a20759b825e125fcf684e7d"
+          ]
+        },
+        {
+          "base": [
+            "value",
+            "value"
+          ],
+          "basis": "base_generator",
+          "executed_change": [
+            true,
+            true
+          ],
+          "head": [
+            "value",
+            "value"
+          ],
+          "outcome": "agreement",
+          "reason": null,
+          "runs": 12,
+          "test_digests": [
+            "10b476acc9c719863739418d8e1923bea12bb80bf2ccde7c2d2b2355358a1d8d",
+            "a44431d75d16ef8fe96e4e77e088a62c5ae36705b43c9986bcb43cb3bb4b7602"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    {
+      "group": "secondary",
+      "key": "ebc94488492673798e0279c617f5a3833c3cc632d66fe2487a318d6a59cf2934",
+      "ledger": "20b2287908cdc3f81bcbd6c9b1edf846389454e6d0b69457db954bf72894650e",
+      "observations": [
+        {
+          "base": [
+            "value",
+            "value"
+          ],
+          "basis": "base_generator",
+          "executed_change": [
+            true,
+            true
+          ],
+          "head": [
+            "value",
+            "value"
+          ],
+          "outcome": "agreement",
+          "reason": null,
+          "runs": 12,
+          "test_digests": [
+            "fc8693edc37647c25fe499896ae2486751ac0a2f7139df4ded84cbe876755777",
+            "6babc5b6c678fdbb2ea6384ce3111f9c7491963120dd6bbc1f910a6bc1ce8a6f"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    {
+      "group": "secondary",
+      "key": "afac81374b21b20487ddad4f72ebcb043bf4bdbe28eedcdc760c583a890f299d",
+      "ledger": "953c859a929a57e22bef0e01d2991a1702529def3d0dbdec4738280fd4cfa002",
+      "observations": [
+        {
+          "base": [
+            "value",
+            "value"
+          ],
+          "basis": "base_generator",
+          "executed_change": [
+            true,
+            true
+          ],
+          "head": [
+            "value",
+            "value"
+          ],
+          "outcome": "agreement",
+          "reason": null,
+          "runs": 12,
+          "test_digests": [
+            "506cf9d394868012880997f2bca1fb18b48efd75b17725305de25f6a6b9b2d2a",
+            "f3fb96de9b0a43de92e4f7d20de8a887ca0360a13a20759b825e125fcf684e7d"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    {
+      "group": "secondary",
+      "key": "f8a8e9ab66906bad99c88ed29e200362f71a408ed8427bc8ca5d8e341c7129aa",
+      "ledger": "1d55924f1776aca03f74f0395fea16131252104b4eae48bce649611ad2a0e059",
+      "observations": [
+        {
+          "base": [
+            "value",
+            "value"
+          ],
+          "basis": "base_generator",
+          "executed_change": [
+            false,
+            false
+          ],
+          "head": [
+            "value",
+            "value"
+          ],
+          "outcome": "deferred",
+          "reason": "missed_change",
+          "runs": 12,
+          "test_digests": [
+            "506cf9d394868012880997f2bca1fb18b48efd75b17725305de25f6a6b9b2d2a",
+            "f3fb96de9b0a43de92e4f7d20de8a887ca0360a13a20759b825e125fcf684e7d"
+          ]
+        },
+        {
+          "base": [
+            "value",
+            "value"
+          ],
+          "basis": "base_generator",
+          "executed_change": [
+            true,
+            true
+          ],
+          "head": [
+            "value",
+            "value"
+          ],
+          "outcome": "agreement",
+          "reason": null,
+          "runs": 12,
+          "test_digests": [
+            "10b476acc9c719863739418d8e1923bea12bb80bf2ccde7c2d2b2355358a1d8d",
+            "a44431d75d16ef8fe96e4e77e088a62c5ae36705b43c9986bcb43cb3bb4b7602"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    {
+      "group": "secondary",
+      "key": "27e4e68aa9fd0de9d95fe0dbd4bade1c2e17c046997c0628e64a588e3b62cb58",
+      "ledger": "0f8292dcd2d4e9f86775f3f41eb128524e802041fdef618724b79f6704cf13f2",
+      "observations": [
+        {
+          "base": [
+            "value",
+            "value"
+          ],
+          "basis": "base_generator",
+          "executed_change": [
+            true,
+            true
+          ],
+          "head": [
+            "value",
+            "value"
+          ],
+          "outcome": "agreement",
+          "reason": null,
+          "runs": 12,
+          "test_digests": [
+            "506cf9d394868012880997f2bca1fb18b48efd75b17725305de25f6a6b9b2d2a",
+            "f3fb96de9b0a43de92e4f7d20de8a887ca0360a13a20759b825e125fcf684e7d"
+          ]
+        },
+        {
+          "base": [
+            "value",
+            "value"
+          ],
+          "basis": "base_generator",
+          "executed_change": [
+            true,
+            true
+          ],
+          "head": [
+            "value",
+            "value"
+          ],
+          "outcome": "agreement",
+          "reason": null,
+          "runs": 12,
+          "test_digests": [
+            "10b476acc9c719863739418d8e1923bea12bb80bf2ccde7c2d2b2355358a1d8d",
+            "a44431d75d16ef8fe96e4e77e088a62c5ae36705b43c9986bcb43cb3bb4b7602"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    {
+      "group": "secondary",
+      "key": "389985a3d30849975b9a9aa156cf1864f12f6a67184547bca63d67f286e47dcd",
+      "ledger": "664e746206e3d3b0ba7ba76779480387d2b03ec7388433f541025fceec8c25ca",
+      "observations": [
+        {
+          "base": [
+            "value",
+            "value"
+          ],
+          "basis": "base_generator",
+          "executed_change": [
+            true,
+            true
+          ],
+          "head": [
+            "value",
+            "value"
+          ],
+          "outcome": "agreement",
+          "reason": null,
+          "runs": 12,
+          "test_digests": [
+            "506cf9d394868012880997f2bca1fb18b48efd75b17725305de25f6a6b9b2d2a",
+            "f3fb96de9b0a43de92e4f7d20de8a887ca0360a13a20759b825e125fcf684e7d"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    {
+      "group": "secondary",
+      "key": "6e8a99af8b9aae2474c9f1aa9d221db79a47ad9db6bd1ac1141adc70aa9617f5",
+      "ledger": "f239a0b3ada267c3e6593fa8e338278ab8bdda62c841ba8917374bda52177e6b",
+      "observations": [
+        {
+          "base": [
+            "value",
+            "value"
+          ],
+          "basis": "base_generator",
+          "executed_change": [
+            true,
+            true
+          ],
+          "head": [
+            "value",
+            "value"
+          ],
+          "outcome": "agreement",
+          "reason": null,
+          "runs": 12,
+          "test_digests": [
+            "10b476acc9c719863739418d8e1923bea12bb80bf2ccde7c2d2b2355358a1d8d",
+            "a44431d75d16ef8fe96e4e77e088a62c5ae36705b43c9986bcb43cb3bb4b7602"
+          ]
+        }
+      ],
+      "reason": null
+    }
+  ],
+  "source": "447a7ab984165544560b8b853ed66c52b1b1a83c608c04a4cc535b6bf66549ad",
+  "states": {
+    "no_example": 29,
+    "no_site": 1720,
+    "ready": 16,
+    "reserved": 1,
+    "scope": 246
+  }
+}

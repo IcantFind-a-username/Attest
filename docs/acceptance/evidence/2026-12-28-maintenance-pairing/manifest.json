@@ -1,0 +1,25 @@
+{
+  "base": "5ecbdb769ae78cff0a86fb44bde72c6de65fb8b4",
+  "human_labels": 0,
+  "local": {
+    "check.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "frozen.sha256": "988c1b760c03447289872907bd2836583fd24d734a53ba89a04086d7e3959143",
+    "green.log": "f845eaf5117e863a664e54310073036e818a448ea119e1157befbe16455a3732",
+    "red.log": "75f5797163ca288c68adf72bc452778971931f1125b21e9e89f3cb24f1f7fe5a",
+    "run.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "members": {
+    "benchmarks/studies/maintenance-pairing/protocol.md": "5063a336ca97897f55c668b4046b6280b2e5cd6f78fbba37f27551ff20189853",
+    "docs/acceptance/2026-12-28-maintenance-pairing.md": "50efc3e301481ff032af9fbd0c0dfde2d446ecafeb5b6648389dae22d00ba448",
+    "docs/acceptance/evidence/2026-12-28-maintenance-pairing/report.json": "e5cac38cd56c7e802d33b16e5988782c0f5735a9e15551e6bc1e345bd073b5ae",
+    "scripts/corpus/history_inputs.py": "7aca1dbd111682709af28affcb757c813ab97a05d96877af5430a8a280fa0be6",
+    "scripts/corpus/history_pairing.py": "d116067e1112042a00c0d53eb422cfb27dc71f8192b5bc4c13b2353a23df07c9",
+    "scripts/corpus/maintenance_catalog.py": "24b406f60e6f7224f37048930db7f7d2f94cdd32c0ba9669255155ce080b8d3e",
+    "scripts/corpus/maintenance_controls.py": "0425ed4308cbd0a9aebde52e21b925792bf60ed1268350f5ebbc04c142a7371d",
+    "scripts/corpus/maintenance_pairing.py": "3bf7adde7ee85364fcdd68fd698ad8779fb557754d95127676bc7814ab0af90e",
+    "scripts/corpus/maintenance_repeats.py": "c362793a2d6d66065a0393b70f0d65c562af735b49ee4c2f6796c420b32cc2f4",
+    "tests/test_maintenance_pairing.py": "2859ebea64ce0531ad71de4d6c129a7353fba2642f911a67736473ee0148e953"
+  },
+  "model_calls": 0,
+  "published": false
+}

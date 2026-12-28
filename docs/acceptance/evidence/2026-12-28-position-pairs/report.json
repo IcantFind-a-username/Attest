@@ -1,0 +1,46 @@
+{
+  "cohort": {
+    "boundary": {
+      "no_shift": 10,
+      "scope": 1
+    },
+    "repair": {
+      "no_shift": 12,
+      "scope": 1
+    },
+    "secondary": {
+      "no_example": 10,
+      "no_shift": 1598,
+      "proposed": 1,
+      "reserved": 1,
+      "scope": 234
+    },
+    "self": {
+      "no_shift": 76
+    },
+    "survival": {
+      "no_shift": 67,
+      "scope": 1
+    }
+  },
+  "major_recall": null,
+  "observations": [
+    {
+      "digest": "4613a708d3b3f4558aea76dbbadf69093d3d669d7eaf2276a5cc0f978c4efb55",
+      "key": "7be296d536715e4c9622987506b7cfa807eb6c533672457fbdd7a329f904a3a2",
+      "outcome": "lost_agreement",
+      "reason": null,
+      "role": "secondary",
+      "runs": 12,
+      "tests": [
+        "60a228e197f556797bfc1ad711bfd82983f4eb9c4d7e8eead735a70f73d2d483",
+        "b4d8a1924d2bd8f637a12fe8a6de082cb3b818811659af70a19b9c222a1ee823"
+      ]
+    }
+  ],
+  "plan": "447a7ab984165544560b8b853ed66c52b1b1a83c608c04a4cc535b6bf66549ad",
+  "precision": null,
+  "private_outcomes": {
+    "lost_agreement": 1
+  }
+}

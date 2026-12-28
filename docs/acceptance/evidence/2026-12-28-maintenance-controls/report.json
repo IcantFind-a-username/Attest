@@ -1,0 +1,23 @@
+{
+  "adjudicated": 0,
+  "candidate_projects": 51,
+  "disjoint": 403,
+  "disjoint_projects": 51,
+  "false_publication_rate": null,
+  "order_digest": "0ae8278778f0af5276df9629946c4a9f4fb3df9c6da858ea2af3c2387c475d01",
+  "outcomes": {
+    "age": 244,
+    "candidate": 454,
+    "changed_after": 1852,
+    "merge": 585,
+    "no_addition": 40,
+    "no_module_addition": 3,
+    "unavailable": 5
+  },
+  "plan": "d257ffcc2dfe6456c925c40d0a2dacea8f5f8f3e1fc3f8ab1e4eec5fe19acf58",
+  "precision": null,
+  "projects": 65,
+  "results": "79a7c43f44dab41f9bc871759ae05f502f5cd3305646d498bf24b64cccfc8012",
+  "rows": 3183,
+  "source": "e7b9eb1e55f5c8af8e3669d57ddfc13fedf88bfcd0cc6c5a0c59ee8a6ddc2891"
+}

@@ -1,0 +1,26 @@
+{
+  "adjudicated": 0,
+  "base": "5ecbdb769ae78cff0a86fb44bde72c6de65fb8b4",
+  "materials": {
+    ".attest/development-policy/plan.err": "7091c2422c466cc41772407cd719898fa407e799c86bddbaa4814a92524daa02",
+    ".attest/development-policy/plan2.log": "b24304611ccc0812da51ee1871bd03e33edafc2fbd23d2e49192f908235c072b",
+    ".attest/development-policy/preflight.py": "5ac3d326e2ea0d8ee4dfc8b02f447029bf45da514d7e8cb556c15cc08ff867ee",
+    ".attest/development-policy/repairs.jsonl": "87a6e3ae1549cd961aceb5e657e43cac37ac35be8a06128ff0233376b2f50053",
+    ".attest/transfer-inputs/snapshot.json": "2155a4bcede822efbf7cd5e2613e4f95c15b97cb3e4383b13b77dfb29cff4527",
+    "benchmarks/studies/development-policy/protocol.md": "ac1eb32ae902d0b0dac59df6471e0855d935e41191e7c72a2d3fb1780ef9ee61",
+    "docs/acceptance/2026-12-28-development-policy.md": "9ac88f842d0474ed98fc2181c5d9cec2193f1e028cbfe14603cd01159cc3f52a",
+    "docs/acceptance/evidence/2026-12-28-development-policy/repairs.json": "925cc63ceed6312f6205d42ac125bbc35b66d11d81e34489f246ac308c425cb7",
+    "docs/acceptance/evidence/2026-12-28-development-policy/report.json": "6dd52f350ebcf9365dd70bc5f435b15810d713405080759e4428d60935340bcc",
+    "scripts/corpus/copy_audit.py": "a5d4e072c46112c6c7abf99c81eecb0cea561216934ad376c2a3e2b95b0cd3b2",
+    "scripts/corpus/copy_state.py": "0d9e235f65f75ee189044181922bf4336434506d72c3b476a68f5467f0e9963e",
+    "scripts/corpus/development_policy.py": "9b37beeb4d6ad0b2e36586d8716e60c317ccf0511bd14617f2970fd975fb7a77",
+    "scripts/corpus/development_repairs.py": "a2cc6c173d1c45e051fb430504c75ed01a7b526feb6427e585158701501eb808",
+    "scripts/corpus/joint_policy.py": "51ad0522f0dd63cdbdad301610173c790579963f95b73c90ab6dda0e83d4c94e",
+    "scripts/corpus/sequence_audit.py": "087ef55b1ae11f8c85824d3ebf9d42ea9645f0623f169c49352ea7dd4b15a096",
+    "scripts/corpus/transfer_repairs.py": "71b567141331d48a1bf1077820acc937ce5ebc9b9c0d3df5e63415dcc093a9df",
+    "scripts/corpus/transfer_replay.py": "a770f2f5708a648359b719e086e2356136ba5fc4ab20195f52ca061ff865f4b3",
+    "scripts/corpus/transfer_repository.py": "835e1b5b20b54ed31d9605d92e905f160ba398e01f0b8b03b4da347d80d1d389"
+  },
+  "model_calls": 0,
+  "published": false
+}

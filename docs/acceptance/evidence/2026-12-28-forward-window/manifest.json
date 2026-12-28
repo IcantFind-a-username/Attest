@@ -1,0 +1,28 @@
+{
+  "added_cost_usd": 0,
+  "audit": "python scripts/corpus/window_audit.py",
+  "base": "5ecbdb769ae78cff0a86fb44bde72c6de65fb8b4",
+  "branch": "feature/client-probe-replay",
+  "host": "Darwin arm64",
+  "independent_review": false,
+  "local_changes": true,
+  "materials": {
+    "benchmarks/studies/forward-audit/observe.py": "650a667d8e357317c0a90f51a6a8680ac2ebac1a1b248c2803c78296f391897f",
+    "benchmarks/studies/forward-window/protocol.md": "63c6155dfd2e0f40a8712968a768dd9cd91062a37f530535369719800e31ec7f",
+    "docs/acceptance/2026-12-28-forward-window.md": "b4e9cb1f7da8e363795d0dc0e8d28e44f1260a77c03c92d82e1d06219b0f82b2",
+    "docs/acceptance/evidence/2026-12-28-forward-window/report.json": "f335165293ad8401a7e2a06108ca799daf3a05c3878122c0f4f3bcdb5b9c53c9",
+    "pyproject.toml": "911e8399ddf9ebf7a5154d6c95e55b8811de495bb85a3efa24426e6f32991be9",
+    "requirements-toolchain.lock": "76908dd8dc527b59e95ab856cf67656946a4c1bf8eecbb0d95430a2161341c11",
+    "scripts/corpus/forward_oracles.py": "e25607ffced2cc7afd95aeca83a1221c93c46f38e30b1d4347d9843c708dac5f",
+    "scripts/corpus/window_audit.py": "76aafdeebd9fc42879c11c17f5892d33e5c76a6af25661e13dc37d184d9027b7"
+  },
+  "model_calls": 0,
+  "private_inventory": {
+    "count": 3570,
+    "location": ".attest/goal-85995/forward-window-full.json",
+    "sha256": "c382b51badcf5e0b608f487a1b9ac0f17a24412b6c8e5fee5d0d1d78d57ad5db"
+  },
+  "product_reviews": 0,
+  "python": "3.12.16",
+  "remote_writes": 0
+}

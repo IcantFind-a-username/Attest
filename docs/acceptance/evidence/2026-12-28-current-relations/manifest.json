@@ -1,0 +1,28 @@
+{
+  "base": "5ecbdb769ae78cff0a86fb44bde72c6de65fb8b4",
+  "human_labels": 0,
+  "local": {
+    "before.sha256": "87de3df1592b0febd25a840e7e6d517ac02c7cc2e359553d76078faaff052d58",
+    "check.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "frozen.sha256": "a2860530ee3e82d550423e0d7d0aedd030e40b1b0468853d276db45aafd830f3",
+    "plan.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "plan.log": "dffe5f78c87886bfd41f7bbc003c2b1dbcf27e68d39cd5cb264d410665995a19",
+    "run.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "members": {
+    "benchmarks/studies/current-relations/protocol.md": "169d3f13064ea061f4811adea7baa35d814371686ef9341940a162989e3b05e8",
+    "docs/acceptance/2026-12-28-current-relations.md": "5b3d5a66df329474fc78c94050ab5c5faba85183aeccd55816e0c28dadc118c4",
+    "docs/acceptance/evidence/2026-12-28-current-relations/report.json": "77dc3411c6cddbdf148fb19256af1bd372502ad98556a77a795691650bc962c6",
+    "scripts/corpus/copy_audit.py": "a5d4e072c46112c6c7abf99c81eecb0cea561216934ad376c2a3e2b95b0cd3b2",
+    "scripts/corpus/current_relations.py": "028e8ebfafb5ed7a291fbfa666c8dc5fc62d1fa7572703663a1f5a12f2674e62",
+    "scripts/corpus/development_policy.py": "9b37beeb4d6ad0b2e36586d8716e60c317ccf0511bd14617f2970fd975fb7a77",
+    "src/attest/review/callback_pairs.py": "698131c2a446f35fd747e23d2b5aaed8f7a0e26c6d28f2fac8c7823da4e5ffbf",
+    "src/attest/review/generator_pairs.py": "e0c5c9a4294462120178f8e8d76b634d7c97ed8e38c5abd6a8d36a962b81995d",
+    "src/attest/review/position_pairs.py": "bdf2f43a91d421aa346c1bdfa195bce40f7eccb4b37a18325e35b9b15e52970f",
+    "src/attest/review/relation_shadow.py": "6254734849129bd3e4677db2c479c85e7daf6a69683ead435d813932518f128c",
+    "src/attest/review/state_pairs.py": "efb79b80f4ce9d49dffd1519797d7d3e53b809d2db6f22288091c2a05b550307",
+    "src/attest/review/usage_traces.py": "b3a9b8e1249b2ff7f0dc2ae543b1a830912ca2948ff4f1c38537a3e6751b87ce"
+  },
+  "model_calls": 0,
+  "published": false
+}

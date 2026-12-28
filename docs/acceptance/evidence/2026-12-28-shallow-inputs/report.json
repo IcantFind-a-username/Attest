@@ -1,0 +1,14 @@
+{
+  "by_size": {
+    "2": 5,
+    "3": 2
+  },
+  "changes": 7,
+  "ledger": "48abf266b4d9f8b146bf4d4da51df22f50e3a2d7a168a31c36855a6f966bb695",
+  "major_recall": null,
+  "precision": null,
+  "previous_resolved": 0,
+  "product_attempts": 0,
+  "resolved": 7,
+  "source": "cd94249ffc578ffbb6303fb1605107f4cdb01eeff327bf0685936650e1a389b9"
+}

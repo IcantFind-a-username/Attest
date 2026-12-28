@@ -1,0 +1,26 @@
+{
+  "author_findings": 0,
+  "base": "5ecbdb769ae78cff0a86fb44bde72c6de65fb8b4",
+  "independent": false,
+  "materials": {
+    ".attest/corpora/real-forward-20261227/sequence-boundaries-v2/220/results/sequence-c2c2bacddc1d625e9a0f606f227f356df9d2b172-0/trials.jsonl": "f6179daa4901fd69fc07012ffe6563143b3159b395619a2fd4106a3c059be875",
+    ".attest/corpora/real-forward-20261227/sequence-boundaries-v2/requests.jsonl": "90e865e46cdf46f448e5eaae7e2187332dbb8068636801c531f4dd24f0b3d33a",
+    ".attest/corpora/real-forward-20261227/sequence-boundaries/requests.jsonl": "c14d7084917855ce545eaca991927284f5d1b0917479a5826231659833402c2e",
+    ".attest/corpora/real-forward-20261227/sequence-repair-check/runs.jsonl": "15985930712f825f56486b2b3c959d2aa367b5b7985fa44ca79afccc90e6e68b",
+    ".attest/sequence-boundaries/report.json": "01a6567a769c73217539f2e54556f640b8d1781bd874314ba7933e0e3c530574",
+    "benchmarks/studies/sequence-boundaries/protocol.md": "0851ed8b6d709cdeaa9dcb9b69f0fbcc82a3cf9dfae490d8c82d53b850dcc3af",
+    "docs/acceptance/2026-12-28-sequence-boundaries.md": "062e92c5ce3e80c7cbaf783b945b63238ae4571ef9715b959de59b1805ffce45",
+    "docs/acceptance/evidence/2026-12-28-sequence-boundaries/diagnostic.json": "31af14cf477b8bb00c454803c4e7ec6cd8bcbc221f03f1f58bacc77126ee1c8d",
+    "docs/acceptance/evidence/2026-12-28-sequence-boundaries/report.json": "01a6567a769c73217539f2e54556f640b8d1781bd874314ba7933e0e3c530574",
+    "scripts/corpus/empty_sequence.py": "b12a18d3db2a6182722c08ac45befc17ad637c96d4b49ec45d71702f1160f00d",
+    "scripts/corpus/joint_policy.py": "51ad0522f0dd63cdbdad301610173c790579963f95b73c90ab6dda0e83d4c94e",
+    "scripts/corpus/joint_repairs.py": "48625e5cbbe957229f3a02abe2ed4e62055dde9664d2d6bc539020ca29f01fd8",
+    "scripts/corpus/sequence_audit.py": "087ef55b1ae11f8c85824d3ebf9d42ea9645f0623f169c49352ea7dd4b15a096",
+    "scripts/corpus/sequence_diagnostic.py": "fb9605f95d5a0bc9c42e67b0ff571c086664470e6a217b6a47b9d14ba5520d6b",
+    "scripts/corpus/transfer_repairs.py": "71b567141331d48a1bf1077820acc937ce5ebc9b9c0d3df5e63415dcc093a9df",
+    "scripts/corpus/transfer_replay.py": "a770f2f5708a648359b719e086e2356136ba5fc4ab20195f52ca061ff865f4b3",
+    "scripts/corpus/transfer_repository.py": "835e1b5b20b54ed31d9605d92e905f160ba398e01f0b8b03b4da347d80d1d389",
+    "tests/test_empty_sequence.py": "a64cb49e58d5ff380f3de404df9a7d915cbc47f3aa36a369faf80a4f1314f1f6"
+  },
+  "model_calls": 0
+}

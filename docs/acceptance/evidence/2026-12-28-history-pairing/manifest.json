@@ -1,0 +1,24 @@
+{
+  "base": "5ecbdb769ae78cff0a86fb44bde72c6de65fb8b4",
+  "human_labels": 0,
+  "local": {
+    "audit.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "frozen.sha256": "b8d8238eca315920c9235e8bece979dddedb15977a7c7c282ea0ca9b5b50aa80",
+    "previous.log": "8bc6a3a4ad387b1a7ecbcd3dc4e806c0437b04fbd92a6592b1accfa87a5b1d04",
+    "run.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "verified.txt": "8e3886983f361300ecefb96ab35433d6727efa08d3a88d02e8ee4ff68af710d0"
+  },
+  "members": {
+    "benchmarks/studies/history-pairing/protocol.md": "7699130a8246f3c65f3b8cfa666aa4b1a23a9176d0f1c1a91611ad150e5bfbdb",
+    "docs/acceptance/2026-12-28-history-pairing.md": "80f8db3c1962bd9ce1ff04e5ae804dd58c05b6311eceff5f9d8fa2178a97130f",
+    "docs/acceptance/evidence/2026-12-28-history-pairing/report.json": "26ae58c012303e13d3108afe75ce4bd7795901cda8123939ce7e7224ceb3185a",
+    "scripts/corpus/history_extension.py": "f1eba37cb491869402f48616be599147055b1d140d93dafc6f1bdfd39266e312",
+    "scripts/corpus/history_inputs.py": "7aca1dbd111682709af28affcb757c813ab97a05d96877af5430a8a280fa0be6",
+    "scripts/corpus/history_oracles.py": "b63bc76d16cdce6df84001b8966f9e6447bd4662ef587967fd12786e0c6bcab7",
+    "scripts/corpus/history_pairing.py": "d116067e1112042a00c0d53eb422cfb27dc71f8192b5bc4c13b2353a23df07c9",
+    "scripts/corpus/source_controls.py": "d1d909d89949d7ec9092402187561f78269d7318cdaac3abdf2abb7636404460",
+    "tests/test_history_pairing.py": "f9ef1635204e04b19282f53d3b809a1cc8fbc8ded2b916f9cfb72bf9ebd87f38"
+  },
+  "model_calls": 0,
+  "published": false
+}

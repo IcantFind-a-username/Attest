@@ -1,0 +1,42 @@
+{
+  "baseline": "5ecbdb769ae78cff0a86fb44bde72c6de65fb8b4",
+  "product_runs": 0,
+  "qualified_cases": 0,
+  "repeated_prs": 0,
+  "sources": {
+    "ReviewBench": {
+      "full_revision_seen": 0,
+      "multi_commit_records": 0,
+      "prior_split": {
+        "unmatched": 41
+      },
+      "prior_split_repos": 0,
+      "projection_sha256": "4a7d89a617d39401460e0c3e871136ec4029c04fe95a1f3ba332521bcd277cfa",
+      "raw_sha256": "e74656b8c1c4bbab5ce85f1fcb742a7aaad550a4d7bd46e1f83a0746807bfa02",
+      "repeated_commit_ids": 0,
+      "repos": 37,
+      "rows": 41,
+      "slug_seen_repos": 0,
+      "unique_prs": 41
+    },
+    "SWRench": {
+      "full_revision_seen": 41,
+      "multi_commit_records": 357,
+      "prior_split": {
+        "dev": 1,
+        "held_out": 9,
+        "unmatched": 990
+      },
+      "prior_split_repos": 12,
+      "projection_sha256": "a6cee92901269b64d6755c73b5b2bf8cb14a8b3e0289d9956a46db8cf0c6d1f2",
+      "raw_sha256": "7048e7a92ea9f7a1e6812646694a040582448cc1dd9d515264a4b55071aff95d",
+      "repeated_commit_ids": 0,
+      "repos": 12,
+      "rows": 1000,
+      "slug_seen_repos": 12,
+      "unique_prs": 1000
+    }
+  },
+  "unique_prs": 1041,
+  "unique_repos": 49
+}

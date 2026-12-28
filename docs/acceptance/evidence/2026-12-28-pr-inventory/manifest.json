@@ -1,0 +1,22 @@
+{
+  "baseline": "5ecbdb769ae78cff0a86fb44bde72c6de65fb8b4",
+  "branch": "feature/client-probe-replay",
+  "host": "Darwin arm64",
+  "independent_review": false,
+  "materials": {
+    "benchmarks/studies/e02-pr-inventory-v1/inventory.py": "7f87a24f52213cf3b2380248e716c6f1ba1d15d4705d1683fbc1e4c18f05096c",
+    "benchmarks/studies/e02-pr-inventory-v1/protocol.md": "5acd30bfda8967e84bcdf891f69d18dbe18b771596e45fedc237e684acb7d00e",
+    "docs/acceptance/2026-12-28-pr-inventory.md": "e64e66b829ad83d866615e337b6bfc351e0b527096882c0950ff9cc16d9aa7a3",
+    "docs/acceptance/evidence/2026-12-28-pr-inventory/report.json": "750b987e5d1820bd613cb92fa635c81cf10cde7b85697fa8437d5ac5f64c244d",
+    "pyproject.toml": "911e8399ddf9ebf7a5154d6c95e55b8811de495bb85a3efa24426e6f32991be9",
+    "requirements-toolchain.lock": "76908dd8dc527b59e95ab856cf67656946a4c1bf8eecbb0d95430a2161341c11"
+  },
+  "model_calls": 0,
+  "new_usd": 0,
+  "product_runs": 0,
+  "python": "3.12.16",
+  "qualified_controls": 0,
+  "qualified_defects": 0,
+  "remote_writes": 0,
+  "working_tree": true
+}

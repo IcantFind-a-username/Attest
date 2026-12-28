@@ -1,0 +1,12 @@
+{
+  "head": "5ecbdb769ae78cff0a86fb44bde72c6de65fb8b4",
+  "materials": {
+    "benchmarks/studies/natural-source-controls/protocol.md": "6d88fcfc37b669c63d362579c66c503eb04ed7077640faa70613e38ae8e75308",
+    "docs/acceptance/2026-12-28-natural-source-controls.md": "15bfcdab5c8fd676b6f0849743bcd67d36e2b7acf615611f4704d30cb5d81f8a",
+    "docs/acceptance/evidence/2026-12-28-natural-source-controls/report.json": "5a84bcb85a245cb29c34e58f0b2ab401e02d926b414f9d230b3edd9313c760a4",
+    "scripts/corpus/history_inputs.py": "7aca1dbd111682709af28affcb757c813ab97a05d96877af5430a8a280fa0be6",
+    "scripts/corpus/qualify_controls.py": "a4617013f8577acbc6e31ad3df8ae731809e5b219638e262e5846e76d0d9200e",
+    "scripts/corpus/source_controls.py": "d1d909d89949d7ec9092402187561f78269d7318cdaac3abdf2abb7636404460"
+  },
+  "recheck": "5a84bcb85a245cb29c34e58f0b2ab401e02d926b414f9d230b3edd9313c760a4"
+}

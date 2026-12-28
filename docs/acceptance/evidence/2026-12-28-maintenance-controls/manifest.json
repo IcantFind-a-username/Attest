@@ -1,0 +1,26 @@
+{
+  "base": "5ecbdb769ae78cff0a86fb44bde72c6de65fb8b4",
+  "human_labels": 0,
+  "local": {
+    "audit.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "before.sha256": "178c30dc9344b4dccf2ce9fd956a69bb49cb2abd2d756a80a9bd908f5e6944c4",
+    "check.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "freeze.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "freeze.log": "3ab52d24fb8eca7b41fef8789c02aaef73a1f48237f99dcd4fca7f6ec6ca7ed7",
+    "frozen.sha256": "bd785f7ecbef5e9adeb6a2c9d5f3e7d054990fe718a5614985bfc07a73d5bdfd",
+    "run.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run.log": "f978b9d19a42820ac846bee85b20762d128ad405b1a5edd56113b7d4c2155f34"
+  },
+  "members": {
+    "benchmarks/studies/maintenance-controls/protocol.md": "e324404437dd587d4fa9cb9dab890a3f0d36ed7a5d5438f7beccf7dbb60535cc",
+    "docs/acceptance/2026-12-28-maintenance-controls.md": "a985a66ad4fedf7a2100620b63fbe1ad6f3d7f5108a4749c1ffc5f2d5bdcdb95",
+    "docs/acceptance/evidence/2026-12-28-maintenance-controls/report.json": "2635992112ec9d46fd6703efa36d0c99a0a6bfda36a17d3f5813bc879895d8f3",
+    "scripts/corpus/history_inputs.py": "7aca1dbd111682709af28affcb757c813ab97a05d96877af5430a8a280fa0be6",
+    "scripts/corpus/maintenance_catalog.py": "24b406f60e6f7224f37048930db7f7d2f94cdd32c0ba9669255155ce080b8d3e",
+    "scripts/corpus/maintenance_controls.py": "0425ed4308cbd0a9aebde52e21b925792bf60ed1268350f5ebbc04c142a7371d",
+    "scripts/corpus/qualify_controls.py": "a4617013f8577acbc6e31ad3df8ae731809e5b219638e262e5846e76d0d9200e",
+    "scripts/corpus/source_controls.py": "d1d909d89949d7ec9092402187561f78269d7318cdaac3abdf2abb7636404460"
+  },
+  "model_calls": 0,
+  "published": false
+}

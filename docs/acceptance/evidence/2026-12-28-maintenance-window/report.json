@@ -1,0 +1,27 @@
+{
+  "acquisition": {
+    "historic-mention": 4,
+    "no_reference": 7,
+    "pinned": 69,
+    "reserved": 41
+  },
+  "changes": 25286,
+  "control_pool": 3183,
+  "control_projects": 65,
+  "correction_projects": 48,
+  "corrections": 801,
+  "history": {
+    "date": 9714,
+    "no_module": 786,
+    "no_parent": 46,
+    "no_test": 11191,
+    "paired": 2868,
+    "scope": 681
+  },
+  "inventory": "e7b9eb1e55f5c8af8e3669d57ddfc13fedf88bfcd0cc6c5a0c59ee8a6ddc2891",
+  "listed": 121,
+  "major_recall": null,
+  "precision": null,
+  "selection": "6f843059a7b3dc2c8554e6cd1c9bf6c0f5bccb8479243000fea459a7b2f11350",
+  "sources": "de356c216a25f9256428ef0c090ff931a5c218701ba52e3fd0cd24651bcaad8f"
+}

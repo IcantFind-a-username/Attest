@@ -1,0 +1,2516 @@
+{
+  "edges": [
+    {
+      "base": "75723b7720952ac0a4c7d3e277b6714ba55ded18",
+      "clipped": false,
+      "head": "e048efcb395443608d184a149c0adbca166cb833",
+      "library": "attrs",
+      "refused": null,
+      "role": "boundary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "564fade9257c809d822a6ffe222f20d9b9ec0675",
+      "clipped": false,
+      "head": "7c85d68de2d126658786fce2fd26a867378abc46",
+      "library": "attrs",
+      "refused": null,
+      "role": "boundary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "cfa01eeb7894a408af70b29d28c0b24f8680f9fb",
+      "clipped": false,
+      "head": "0585f456baa6eeb2edbaab7c85fa796a004aef86",
+      "library": "click",
+      "refused": null,
+      "role": "boundary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "d5fbd32842da361cc9be8658d94a64e9cc417fb5",
+      "clipped": true,
+      "head": "cd4674a6de725e1d7cac7ea7b6cd27ea68b4094c",
+      "library": "click",
+      "refused": null,
+      "role": "boundary",
+      "trials": [
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.99,
+          "source": "base_constructor",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 3.59,
+          "source": "base_function",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.92,
+          "source": "base_constructor",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 3.91,
+          "source": "base_constructor",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 3.51,
+          "source": "base_constructor",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 4.69,
+          "source": "base_constructor",
+          "status": "not_attempted"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "c69643b60cf971cd5d8e5d3902632807ceab9b8f",
+      "clipped": false,
+      "head": "19fd4d6e18bc9fce451f92f422696b11169faa57",
+      "library": "click",
+      "refused": null,
+      "role": "boundary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "64048c1106eb4e0ed70e64d16e230553a464087b",
+      "clipped": false,
+      "head": "3703fbdedd13b2630dd9be75a3638408c193765d",
+      "library": "itsdangerous",
+      "refused": null,
+      "role": "boundary",
+      "trials": [
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 4.0,
+          "source": "base_function",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.1,
+          "source": "base_constructor",
+          "status": "not_attempted"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "d0c20f594667738b714a1f7786da82e0de70fbf5",
+      "clipped": false,
+      "head": "d63a26e56eac21ef874d243d2230123464539ed5",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "boundary",
+      "trials": [
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 3.73,
+          "source": "base_example",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 3.26,
+          "source": "base_function",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 4.42,
+          "source": "base_remainder",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 3.6,
+          "source": "base_function",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 3.26,
+          "source": "base_remainder",
+          "status": "not_attempted"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "6235e945d9c3db774e16f77c69a8623d1c1d67c4",
+      "clipped": false,
+      "head": "2deea20eadd94f3655fe3340a654c950da9959c6",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "boundary",
+      "trials": [
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "outcome": "reproduced",
+          "sealed": "da0a11c365992e2b4bde3a52d290d11b7cacb80a19bf2ec4159e4bbe4c10f8cb",
+          "seconds": 9.27,
+          "source": "base_repetition",
+          "status": "accepted"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "3331507287761a35d7aa8d583f76d022dd9da958",
+      "clipped": false,
+      "head": "71b76842d32c0b25cfc992fad21f83a606606667",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "boundary",
+      "trials": [
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "outcome": "deferred",
+          "seconds": 7.36,
+          "source": "base_example",
+          "status": "not_attempted"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "935db916c76a66ba1190d1cf20d5ade341f62d14",
+      "clipped": true,
+      "head": "390a3db74c62c206fdb2edcf49373fea25d50adc",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "boundary",
+      "trials": [
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 4.84,
+          "source": "base_function",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 3.11,
+          "source": "base_remainder",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.55,
+          "source": "repeat_remainder",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.71,
+          "source": "base_function",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.62,
+          "source": "base_remainder",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.6,
+          "source": "base_function",
+          "status": "not_attempted"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "e934f4896e53000e3bf9a56eabbf254c59ddba9f",
+      "clipped": true,
+      "head": "527be818629b8a4c8c4c5cb995961754d52ff0ce",
+      "library": "packaging",
+      "refused": null,
+      "role": "boundary",
+      "trials": [
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "outcome": "deferred",
+          "seconds": 9.72,
+          "source": "base_property",
+          "status": "not_attempted"
+        },
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "outcome": "deferred",
+          "seconds": 7.07,
+          "source": "base_property",
+          "status": "not_attempted"
+        },
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "outcome": "deferred",
+          "seconds": 6.59,
+          "source": "base_property",
+          "status": "not_attempted"
+        },
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "outcome": "deferred",
+          "seconds": 8.03,
+          "source": "base_property",
+          "status": "not_attempted"
+        },
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "outcome": "deferred",
+          "seconds": 8.13,
+          "source": "base_property",
+          "status": "not_attempted"
+        },
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "outcome": "deferred",
+          "seconds": 10.12,
+          "source": "base_property",
+          "status": "not_attempted"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "19943b775d40c018e844f2cb1728442f58112a3b",
+      "clipped": false,
+      "head": "3b0378dd66d33ebddb52be85b8c4aac6a914b1a2",
+      "library": "attrs",
+      "refused": null,
+      "role": "repair",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "943d686509ce29087e6dce2b6cc7946c765acd57",
+      "clipped": false,
+      "head": "e7ebf4bf8185681fb8f178597ffd73d183dfdc1a",
+      "library": "attrs",
+      "refused": null,
+      "role": "repair",
+      "trials": [
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "outcome": "deferred",
+          "seconds": 8.6,
+          "source": "base_function",
+          "status": "not_attempted"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "0585f456baa6eeb2edbaab7c85fa796a004aef86",
+      "clipped": false,
+      "head": "3b16957cba718a6d77ef680114de8e0830c436ba",
+      "library": "click",
+      "refused": null,
+      "role": "repair",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "4b24a6c8f6658ef89fd6db4dcaf8ee88eef75dfa",
+      "clipped": false,
+      "head": "7d05a59b9d46a415d85937630d1d812cf477f60a",
+      "library": "click",
+      "refused": null,
+      "role": "repair",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "5b1aba82745cbde04c75e0bab995e5ddf0804196",
+      "clipped": false,
+      "head": "b7e5fd4cc7de70280eccd39f2bb956df617e5519",
+      "library": "click",
+      "refused": null,
+      "role": "repair",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "a5f5aa6d4012d256ccca24638f2642fc371e9f77",
+      "clipped": false,
+      "head": "becbde5cf416441627f779e8dd34e57738ee1c1f",
+      "library": "click",
+      "refused": null,
+      "role": "repair",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "bc36cd1a2b3bc18f401a98476154dbc5a2d212c9",
+      "clipped": false,
+      "head": "c3535905c77a29afc84861b29d3ad366ce5451bd",
+      "library": "click",
+      "refused": null,
+      "role": "repair",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "3703fbdedd13b2630dd9be75a3638408c193765d",
+      "clipped": false,
+      "head": "910a7a94ee88b15d0677f65ed87d7ccbbd998048",
+      "library": "itsdangerous",
+      "refused": null,
+      "role": "repair",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "e90bda0657c9cc7cddbec3ee4268c6bfcfb118e3",
+      "clipped": false,
+      "head": "93c1cf8484f00a63f940be94b9e78c8347992a8b",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "repair",
+      "trials": [
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 3.08,
+          "source": "base_example",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 3.05,
+          "source": "base_function",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.71,
+          "source": "base_remainder",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.63,
+          "source": "base_function",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.98,
+          "source": "base_remainder",
+          "status": "not_attempted"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "073d23421b60e05a99872e7b174902f4aa151f31",
+      "clipped": false,
+      "head": "b0aa91efbb452eeb8ffa0447047519c6e84d5292",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "repair",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "aa8c480086052d4c2a64490d3214e67b7c6e674b",
+      "clipped": false,
+      "head": "cf186b5de4797602fef76c3391da2d110b88a954",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "repair",
+      "trials": [
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "outcome": "deferred",
+          "seconds": 8.6,
+          "source": "base_example",
+          "status": "not_attempted"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "4f4217c164eb99df5c09a3882b8c7222d7c74d6c",
+      "clipped": true,
+      "head": "ebe42b056eccc424ee1682c25eeabda74cbc46c0",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "repair",
+      "trials": [
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 3.27,
+          "source": "base_function",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.72,
+          "source": "base_remainder",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.7,
+          "source": "repeat_remainder",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 3.24,
+          "source": "base_function",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 3.6,
+          "source": "base_remainder",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.58,
+          "source": "base_function",
+          "status": "not_attempted"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "527be818629b8a4c8c4c5cb995961754d52ff0ce",
+      "clipped": true,
+      "head": "da65bc27b439b2106da04e3c706355bd2f453088",
+      "library": "packaging",
+      "refused": null,
+      "role": "repair",
+      "trials": [
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "outcome": "deferred",
+          "seconds": 6.93,
+          "source": "base_property",
+          "status": "not_attempted"
+        },
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "outcome": "deferred",
+          "seconds": 6.83,
+          "source": "base_property",
+          "status": "not_attempted"
+        },
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "outcome": "deferred",
+          "seconds": 6.99,
+          "source": "base_property",
+          "status": "not_attempted"
+        },
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "outcome": "deferred",
+          "seconds": 7.21,
+          "source": "base_property",
+          "status": "not_attempted"
+        },
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "outcome": "deferred",
+          "seconds": 6.98,
+          "source": "base_property",
+          "status": "not_attempted"
+        },
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "outcome": "deferred",
+          "seconds": 8.23,
+          "source": "base_property",
+          "status": "not_attempted"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "53d9d0735730a7328eb027e5ed04a385a022f061",
+      "clipped": false,
+      "head": "bf357d6e67818f00f5f2e5744a966350e8f937d9",
+      "library": "attrs",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "55c688a5f8bc5c5f3a7cfc0af2d0ef7b2d439f26",
+      "clipped": false,
+      "head": "3d42a6978ac60b487135db39218cfb742b100899",
+      "library": "attrs",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "0d1be891df91a30ce912227c261000cff47d24a2",
+      "clipped": false,
+      "head": "01413df3db8e64437547f7fa6439a646fa116a98",
+      "library": "attrs",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "5596c4f11d7b8758feda3513177a28fe7d725de9",
+      "clipped": false,
+      "head": "22ae8473fb88d6e585b05c709e81e1a46398a649",
+      "library": "attrs",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "4ce3778fbef049065f91ea01f2602a969b1c0be0",
+      "clipped": false,
+      "head": "345fb0bcac11ca2a5523e6ec07168e956eb34766",
+      "library": "attrs",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "c9d0b1522da83305dcfdfc82c28f2032162c0998",
+      "clipped": false,
+      "head": "22970bdeca474022efbd7c51368d4009f67e555d",
+      "library": "attrs",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "42c954869d2b5ac526d25ba3d57412ce1f81f92f",
+      "clipped": false,
+      "head": "f7e4e910737e864627ddae4a7b10d8e507dd21f6",
+      "library": "attrs",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "4461e2ce479551eb45fae88e325a0f8480eea28b",
+      "clipped": false,
+      "head": "261d26ed4536b8a6593f82aa6a2c3a1d7c9664d4",
+      "library": "attrs",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "82783230e922b739e46187ecf719790fe009db17",
+      "clipped": false,
+      "head": "8dbd2dbc04d5885ec8bd4e8ab56fc5fdab2c70e5",
+      "library": "attrs",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "9f2a7857dc7b096a0f7beba4710ca5a4db23cf7b",
+      "clipped": false,
+      "head": "83fef48b2d540303479be6fa2f01f9fb0e47c06f",
+      "library": "attrs",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "9f222f905827d72bcbf83d2ac512d410af59caf3",
+      "clipped": false,
+      "head": "269b9f5c6c6ccfd05e360d07d0d3b45e07bb6521",
+      "library": "attrs",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "e906fd01d5873e3d35eb9bfeb2b61c6e45b22eae",
+      "clipped": false,
+      "head": "55c688a5f8bc5c5f3a7cfc0af2d0ef7b2d439f26",
+      "library": "attrs",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "a18b3957d55c669de56799a9a72ea31febe93ce4",
+      "clipped": false,
+      "head": "e3f231090ab36355f9d28c5d2c98fe62efe1f35b",
+      "library": "attrs",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "a7e1a56da63fb6e846c4b6ec6cde02b94fa0cbe0",
+      "clipped": false,
+      "head": "3786d5ab745ee3cf84374b17194e2c89ae36a16e",
+      "library": "attrs",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "c2824ac30f315bfbc7398960c6831d68ecc9edb4",
+      "clipped": false,
+      "head": "1046c75480bea76551ed7f976acfebc90c9c0b4e",
+      "library": "attrs",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "ebe158cf8a302840e2d2275cef473b1f246e62dd",
+      "clipped": false,
+      "head": "38b299d4a4fcf6f7c7c9f8ccc18b18bdee3ec9f1",
+      "library": "attrs",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "4f936ac1981645488f396953bc59e50445de00b6",
+      "clipped": false,
+      "head": "a352c6e416a734dd7891aa71f6c206b7d42b6baa",
+      "library": "click",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "ac6a2acfdb4550c35ce69ce54db502ba96c96324",
+      "clipped": false,
+      "head": "7c575d6b466a1e594d5d6df8f0a1c11d7359a821",
+      "library": "click",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "1991d4ccef98312b78cd327340437b518bd5a0ee",
+      "clipped": false,
+      "head": "38c0579d72e42997d78df76abab7d4642ea5239f",
+      "library": "click",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "09ba1e935c6d930bf948aef9efd931d8056e5f06",
+      "clipped": false,
+      "head": "657cdd9f07f0a0954da22120334a1a6b92a3c1bd",
+      "library": "click",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "9be1039f9c6ee98e3333746173f23dc949afe761",
+      "clipped": false,
+      "head": "40fb3751ec6075538df7242524e3ff8efe366d1f",
+      "library": "click",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "2fbc8b1ea993c4d5549bcebe94a437d7a6a56b6f",
+      "clipped": false,
+      "head": "8386598a77d5aa05c5239e8525b7b34eb75b4d57",
+      "library": "click",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "e9e50023f87474939d99596a90b9c8d4335c03c5",
+      "clipped": false,
+      "head": "9f7d99100aa8b1b81d8f011de679557e19e0c3d7",
+      "library": "click",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "9f7d99100aa8b1b81d8f011de679557e19e0c3d7",
+      "clipped": false,
+      "head": "0acca45214a66eefe50716ecb0bcfcefa8fcc6eb",
+      "library": "click",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "dfae0a101190258677261f534249f6d6c862894a",
+      "clipped": false,
+      "head": "570582b7a301336079334179d0b1d873e5e2af76",
+      "library": "click",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "9072f1809e559898814d58da77b9b9d5a73233fb",
+      "clipped": false,
+      "head": "ad422c44a09d27c404f90f229def874c7ab0dd5b",
+      "library": "click",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "1c42559832d31e9411766673f472c0893eacf9ba",
+      "clipped": false,
+      "head": "5bc59bdc5ea2a2b9aa5a56c5af8a2abbc2a91453",
+      "library": "click",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "52072a9dc8388cb4176da92a13b4f4d475df0763",
+      "clipped": false,
+      "head": "a2ce3947e1b6fa7ff1dce796b9be466f54116f35",
+      "library": "click",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "098f61468096609337b1670bb9ba82a032eff48c",
+      "clipped": false,
+      "head": "3c64403946a9471130d85a912a7324ec7cb40dfa",
+      "library": "click",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "e24db5732f304278e37a3d39d3546429b69f545e",
+      "clipped": false,
+      "head": "5ea0257962e748833d99d30e9092771c92529c2f",
+      "library": "click",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "3b06e0b75aaa68533c7fbd4f89053309f2e4ed8a",
+      "clipped": false,
+      "head": "fde47b4b4f978f179b9dff34583cb2b99021f482",
+      "library": "click",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "6386d1379c272f1d2b71d9e2a89721aa9572440d",
+      "clipped": false,
+      "head": "7b8486606f99367e3ff64a43e0e1a228edb74318",
+      "library": "click",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "93ae366874bbd4f69d90495c45b2cd336387496c",
+      "clipped": false,
+      "head": "7f4dcf83a07bb3d53f4e0e65ef1b43327b4cca90",
+      "library": "itsdangerous",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "94ccd028ef1f3cd9eaec862d6a1d646d02a242bc",
+      "clipped": false,
+      "head": "fed1b24d5fda4547725c31df3493a6dfdb170884",
+      "library": "jinja",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "ab9cd8c66426c753df7ea3a952ffa6f8f8619b2e",
+      "clipped": false,
+      "head": "73a94e00d4376da11966fd6add5bdd469b59b0da",
+      "library": "jinja",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "984997913cc2eb1a00e1b8787c3d3ada5dd359c7",
+      "clipped": false,
+      "head": "d312609ccd561498d2963d47f0330715e8f24982",
+      "library": "jinja",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "59de6fbde98de6719758b773a77f0559756756b5",
+      "clipped": false,
+      "head": "9dae67bcc8dbc389e0ceef12f1fa04352ef75b8e",
+      "library": "jinja",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "9ec465baefe32e305bd4e61da49e6c39360c194e",
+      "clipped": false,
+      "head": "48929401db7228db04dfd8e88115dd5c30dc2d86",
+      "library": "jinja",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "89d6a8e2e5b92ae0787c3254cec5f324da3362c8",
+      "clipped": false,
+      "head": "0155306b05b7af79ec4313950068dd806b295e94",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "03da8f1a0dc37c7325162f74b763c34cde882237",
+      "clipped": false,
+      "head": "5ace912b3cda7c04f8d749b31518f777e423a5fc",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "c3c706d4d7c12127d27f184871f0d53f24a8571f",
+      "clipped": false,
+      "head": "e3a7fbcdeb44e4d390e9bcc72139db50fad282e6",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "a4964f1a9543c4818cf6252e0618e923b8612310",
+      "clipped": false,
+      "head": "f0b7b0d4b7151d59c66eb6fa992211efa0102501",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "9e5a00450793b81fbbabcf1070cf6b3597d6b7c5",
+      "clipped": false,
+      "head": "8e359f451651120c51144731ce166e649698b63c",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "254133ff846af44c99150b645bd73e4999bd06a3",
+      "clipped": false,
+      "head": "89d795a9bbb0718838579b229a7bef570db30753",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "586134536709ea02bc33dda99614f74be50ec704",
+      "clipped": false,
+      "head": "9ed9245b6f7bed8b814bf99305f79f0d5e1575d1",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "edfb4704efe9bdb2dc6022fb4b665c62a1525a2c",
+      "clipped": false,
+      "head": "7e6f6045ca6c636f4021191175a5f79a70e7393b",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "b303015057021c753b9abe3687b5f5cd19a437e1",
+      "clipped": false,
+      "head": "59eaf927bd6d4b349103dfdff741006b8fe5371b",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "893ea9996c72f9010ab04670962c3cc0c205ba01",
+      "clipped": false,
+      "head": "fc929be9e1e58e4c2acbee0a17b85b41a8ac8f0a",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "9fc800a37af532b5fb7101252b23e7d977855d53",
+      "clipped": false,
+      "head": "821450b4d31979ae1f3bd88992e9401154260185",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "21016ca20d514e912999b8e2f9bf17fcbbab972f",
+      "clipped": false,
+      "head": "f5b155c39f33c5879c86a1512e8ce91cf016d95f",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "fe253fabac9327c8baed04c5eb175ff1578c90fd",
+      "clipped": false,
+      "head": "8a23d62f63cb17df01059b243e5c3ab4344a6a28",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "29288c851dfc90c3e773e3607ccc39abbc43a19d",
+      "clipped": false,
+      "head": "4539a1109b2eb04035af565782013f1ce60298bc",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "aec2102b98a19b4359c8243ab0f83aa284edd781",
+      "clipped": false,
+      "head": "0115b12ecffe9299377946d062b6741756cc3ab8",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "07c377c718826b28dfab31f5e8b267af0201d20f",
+      "clipped": false,
+      "head": "f4f2cfec9d1af6780012a5021e46c191d14148e0",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "a571df8e1322cf105f913c1420a7a99e5af076de",
+      "clipped": false,
+      "head": "c20074d749a8aff6454e2d644ecce5017d73a66b",
+      "library": "packaging",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "e5a7893a99d64acb18ca8eec8848daa026c1c4de",
+      "clipped": false,
+      "head": "e120b49667e1c769ff60a4181cb1897c78f4f386",
+      "library": "packaging",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "ddf54e1c7eed60406de14615556650633e84799c",
+      "clipped": false,
+      "head": "97db7175675a618b78838ccdf4b78108d3eca6f3",
+      "library": "packaging",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "08d8af08fdf9bac223d3af22a1ace16356e3f643",
+      "clipped": false,
+      "head": "a571df8e1322cf105f913c1420a7a99e5af076de",
+      "library": "packaging",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "192722508a62fc4e25293a9e6061744773a3fdf7",
+      "clipped": false,
+      "head": "ac670cf993fd622bfc0a5ea961681341b291779e",
+      "library": "python-dotenv",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "7e199c32db62eeb03a9e5e807f34f730e90216d3",
+      "clipped": false,
+      "head": "00cc7ae200aa2228167c689bbe8b1d3c5c7a4751",
+      "library": "python-dotenv",
+      "refused": null,
+      "role": "survival",
+      "trials": [
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 1.7,
+          "source": "base_function",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 1.01,
+          "source": "base_function",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 1.08,
+          "source": "base_function",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 1.09,
+          "source": "base_function",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 1.35,
+          "source": "base_function",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 1.09,
+          "source": "base_function",
+          "status": "not_attempted"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "ceca48c8441f381b1edf4772288326b4be6f435c",
+      "clipped": false,
+      "head": "025f762241c9a2435cc33cd534d5d998b9d4c64c",
+      "library": "python-dotenv",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "dc0c88628ee40baf639ddeae20794498dc30cf80",
+      "clipped": false,
+      "head": "a313952f8a401b0c243f76366514c0bf3a0866d2",
+      "library": "urllib3",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "9f7c3de476f81cb0c877e4cbbb0365fb662718b2",
+      "clipped": false,
+      "head": "ce305de20777f961c6377aa861fc9c1a7bbed0db",
+      "library": "urllib3",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "2e2ad4bd757f8b2d90e2ee72234d81dfc6857b7e",
+      "clipped": false,
+      "head": "21671d8158966f1d1e194bd9cd1802cfe80ce16e",
+      "library": "urllib3",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "8d0519d68e95f85affbd74107525590f27a36fc3",
+      "clipped": false,
+      "head": "7c4ff53cbddf03b54de2452fc77e0db6f4729ae6",
+      "library": "urllib3",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "22e0a7ec23b2c7d469a45adffd0e13e971ea11aa",
+      "clipped": false,
+      "head": "9b4670c861a2a78ae7feb5bd6a1794ab63857069",
+      "library": "urllib3",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "5b047b645f5f93900d5e2fc31230848c25eb1f5f",
+      "clipped": false,
+      "head": "deb21bc858bb45a7052b2ebb0be16aab704b6291",
+      "library": "urllib3",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "6ca5cae3359604ad070db8b5765fab6880c7c084",
+      "clipped": false,
+      "head": "7d5206f2d9df64ad6910cdcf084bc7c0d8b4fe44",
+      "library": "urllib3",
+      "refused": null,
+      "role": "survival",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "cbaef3f8f5ec3d6049b42c8c27f542c1571bb4c8",
+      "clipped": false,
+      "head": "000c563473400aa086f6486a9c38ace0e77ea219",
+      "library": "attrs",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "abb9c95232e613297ceb26558b3d691132fca08c",
+      "clipped": false,
+      "head": "0149b538ab2915a59db371b68de50e051e20c55f",
+      "library": "attrs",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "743f9738897a4abdd1133391f7cdca3d0117d22b",
+      "clipped": false,
+      "head": "01aa33300574d4a70bd352aac923db3c2aad3b3c",
+      "library": "attrs",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "dcfbb7b955a85aec77a0f1a0b20d2bee8ac97653",
+      "clipped": false,
+      "head": "024a16c4340500794e8c7363cda2860c944bb347",
+      "library": "attrs",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "6b74a4bf7f1d6d7c82a35eedfa8b8bd0a773b0ce",
+      "clipped": false,
+      "head": "03c10ad0ef888f920bc6453f08093857d88534e7",
+      "library": "attrs",
+      "refused": null,
+      "role": "secondary",
+      "trials": [
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 3.94,
+          "source": "base_function",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 3.04,
+          "source": "base_function",
+          "status": "not_attempted"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "44ac46114603f8fa7c1142dd338da16c5373d8df",
+      "clipped": false,
+      "head": "03d3fc7a71fe770e1f86b9c3ad8588586e5ea63b",
+      "library": "attrs",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "ce50f40b52567564000af685959dc6df97c5f384",
+      "clipped": false,
+      "head": "03dd7136cf1ccc58c9612531ba9711892830c1fb",
+      "library": "attrs",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "49e24538ce53cb003b20a88a6aefbb173896b676",
+      "clipped": false,
+      "head": "043f4d55d7ec5897b78b621275ccbdb8dc807310",
+      "library": "attrs",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "00e592cea702e0b2caa0dee42489fdb1c22cd845",
+      "clipped": false,
+      "head": "047adef258fc25566163ffc3efd14effc0ef7352",
+      "library": "click",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "7a0a3447f6ddd2c15438c5d098e289323f9f9556",
+      "clipped": false,
+      "head": "051725fa7e0c69effc9107066d8791c5b99242c3",
+      "library": "click",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "cd9bdd96a9dcc8e4ecabd45b5c244dbc70034484",
+      "clipped": false,
+      "head": "051bb0f30b545cf7426deef819811815297c2798",
+      "library": "click",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "7c99ebe23b931f27562d926814423cce85fd9766",
+      "clipped": false,
+      "head": "0551bf53588ae87f462d336f24f853a156fefe3a",
+      "library": "click",
+      "refused": null,
+      "role": "secondary",
+      "trials": [
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 4.71,
+          "source": "base_method",
+          "status": "not_attempted"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "01e4dac0b1f855a54eb923380d6af64171c66f22",
+      "clipped": false,
+      "head": "05b795c917f4146edfe83b2d08c189886b301785",
+      "library": "click",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "7925a3410d7098c28cfca3b2baa6c852666bbd14",
+      "clipped": false,
+      "head": "07c909f23f0f83b5ca137c167b9a134d66201f67",
+      "library": "click",
+      "refused": null,
+      "role": "secondary",
+      "trials": [
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 3.81,
+          "source": "base_function",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 4.31,
+          "source": "base_function",
+          "status": "not_attempted"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "0dc6d74df5c984ff923f5d17e97bf94a21b3a3cd",
+      "clipped": false,
+      "head": "0d01686fe6be5c335f50098a06b7e847a2753452",
+      "library": "click",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "3ddc556a9f20267b2c46b5c9ceda6c3d8f26e79b",
+      "clipped": false,
+      "head": "0f20511f41e8d99acd074b063cadaa0b9f8aecf0",
+      "library": "click",
+      "refused": null,
+      "role": "secondary",
+      "trials": [
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 4.56,
+          "source": "base_example",
+          "status": "not_attempted"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "7bd9f35e6e390c3357369896dcb4f63e19f3134b",
+      "clipped": false,
+      "head": "0635526a8291da42aa0055a8207d7afe85154830",
+      "library": "itsdangerous",
+      "refused": null,
+      "role": "secondary",
+      "trials": [
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "outcome": "deferred",
+          "seconds": 9.59,
+          "source": "base_constructor",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 3.18,
+          "source": "base_function",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.51,
+          "source": "base_function",
+          "status": "not_attempted"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "64abe505243bcf6c9581b3e5290d88f0e1eff141",
+      "clipped": false,
+      "head": "11e882bb4a74d571bed0e3f6b4e004eeb2daa970",
+      "library": "itsdangerous",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "37f09970fa32a330a6660ded3abdb264086531b5",
+      "clipped": false,
+      "head": "177196d3a5c7ad37b8ccbd0f88445aced07f1ca0",
+      "library": "itsdangerous",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "e085f3eedf94fe42391aaa9fc349927f8feaa367",
+      "clipped": false,
+      "head": "228b7b1b2f26e98b82ae43aee1576cf5aa1322ea",
+      "library": "itsdangerous",
+      "refused": null,
+      "role": "secondary",
+      "trials": [
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 3.64,
+          "source": "base_function",
+          "status": "not_attempted"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "b11475aa0e1534f1fe7736d56140d81e872b1f5f",
+      "clipped": false,
+      "head": "526b1ea02934f529606dcbf3c3340ab429dcde04",
+      "library": "itsdangerous",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "981ade6e73ff9ce420aa29143039de0aaccb9770",
+      "clipped": false,
+      "head": "53f34c9a8fed28aa0f58502001ed2d75d23d3104",
+      "library": "itsdangerous",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "f966a62e4c0031b885566b529cc33fe9f6ae9f18",
+      "clipped": false,
+      "head": "6c58e969a513646c8e37260417929770a4ab1b67",
+      "library": "itsdangerous",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "228b7b1b2f26e98b82ae43aee1576cf5aa1322ea",
+      "clipped": false,
+      "head": "7104e55812bb4a75ccbe5efcf55ad2dc692a849f",
+      "library": "itsdangerous",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "a27a503cea8779db67a1bc21218a2e05e20ce6fc",
+      "clipped": false,
+      "head": "0020a477dbd2b0b497d8bddb3423b7af747b5b48",
+      "library": "jinja",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "1655128cfc0e8b598d5b3f361a3983f82098276b",
+      "clipped": false,
+      "head": "004476c22b8093d47e0d92c144757879fc779a69",
+      "library": "jinja",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "fa865fb5f2908cde19697bb0905a3bdf0b0347d9",
+      "clipped": false,
+      "head": "00d5d2149af1593d791f9cbd3a7c9df9eec85d4e",
+      "library": "jinja",
+      "refused": "archive",
+      "role": "secondary",
+      "trials": [],
+      "unreadable": null
+    },
+    {
+      "base": "496c81af81ed9ea2aaccc6537338ec1f723cbf5a",
+      "clipped": false,
+      "head": "017c8d3509c694398093797ee2ed019f1eb02221",
+      "library": "jinja",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "e8ef8aaceea50af07a14fcfb26360d3cf9715639",
+      "clipped": false,
+      "head": "01d9e7e906386d24ef3d067bee40401a138098e6",
+      "library": "jinja",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "fa80a0df1f20bd5ddcfc1c414c56d8429e573476",
+      "clipped": false,
+      "head": "028f058370265f86ce36fc1313520c81e63fb9f0",
+      "library": "jinja",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "d416a97260947fcd302f2e14e28cb6160dd412ab",
+      "clipped": false,
+      "head": "02b42a8364a3aae455bc0bbd47ed9509ec83f45b",
+      "library": "jinja",
+      "refused": "archive",
+      "role": "secondary",
+      "trials": [],
+      "unreadable": null
+    },
+    {
+      "base": "3a050b122ed8c7b3b6bf0116cb91bd9d5eac7d8f",
+      "clipped": false,
+      "head": "040088a39527825c03107f17695d13a1752cc2f3",
+      "library": "jinja",
+      "refused": null,
+      "role": "secondary",
+      "trials": [
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 3.57,
+          "source": "base_constructor",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 3.35,
+          "source": "base_constructor",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 3.32,
+          "source": "base_constructor",
+          "status": "not_attempted"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "f36c88fe03688fa442154ef14f429bcfa4c38525",
+      "clipped": false,
+      "head": "012fa831ee8ff5eedcec31ca767f1a7e8c6ef37d",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "d0fbaf373f0f4814ce6423c68e99bc9072c299f6",
+      "clipped": false,
+      "head": "01d66763b4ab13ac46c886ea1ca5ae8c1a7ae0dc",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 1
+    },
+    {
+      "base": "3191c3609082f8f83f3e3b0597a937ab4b092d1e",
+      "clipped": false,
+      "head": "028184c40e449d22d7b777e960b9c1a11f669a55",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "7c444046f3dbe22622032e1f38050f36d1a3c965",
+      "clipped": false,
+      "head": "02e753222ce27f199971032a4b18e9513c9b0a48",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "da37f9de442b69fbcaa9f54fb042c2a6999473a6",
+      "clipped": false,
+      "head": "069b30002a985c02f1ab18409290a699fd649376",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "def2d821c0a15ede86578660e7dc48e44bad9579",
+      "clipped": false,
+      "head": "06f31819121eb0620d3165fda73a44cbf71b140d",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "secondary",
+      "trials": [
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.83,
+          "source": "base_example",
+          "status": "not_attempted"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "b110a77364ec0ed5bb06194b591f97a54591dbc9",
+      "clipped": false,
+      "head": "073d23421b60e05a99872e7b174902f4aa151f31",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "secondary",
+      "trials": [
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.47,
+          "source": "base_example",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.44,
+          "source": "base_function",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.22,
+          "source": "base_function",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 1.99,
+          "source": "base_remainder",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 1.78,
+          "source": "repeat_remainder",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 1.92,
+          "source": "base_function",
+          "status": "not_attempted"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "76755bc0dcd95fad098404cfc24627485a3df230",
+      "clipped": false,
+      "head": "080fb1397fc06cb6e0f84a769ef5adec8d47c869",
+      "library": "more-itertools",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "fbea07c1f23f182141ca4e2aacf5f82d1c6c9f45",
+      "clipped": false,
+      "head": "0019d113dfc2db08c80e5ee73100ff6cab1dfe92",
+      "library": "packaging",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "1676a10cdad3f6183dc7f738d3a30950c67199a4",
+      "clipped": false,
+      "head": "00b7e7585715c808687ca2be0cd5fffefc38408f",
+      "library": "packaging",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "6c338a8425803476769151953cc5de5548e2befa",
+      "clipped": false,
+      "head": "029f41580098bcf52b69684843bdc7ea37959a7e",
+      "library": "packaging",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "774047612eb8314d1d22d894eb7a6f1b4c7ce519",
+      "clipped": false,
+      "head": "04a7600a21febca084022d88c6684f1aedf81c8a",
+      "library": "packaging",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "55cbf1b9426f44455fa1a9e0836f1fc082cc8452",
+      "clipped": false,
+      "head": "053c884615f2e83d80705251b447769ec2599653",
+      "library": "packaging",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "4705f83b4a0e0b0fa35c0288bdf42c9cdaac46ff",
+      "clipped": false,
+      "head": "06108b869045fefe5840203810164755e707e30c",
+      "library": "packaging",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "f4463e2e0edb016d7e5843471cbe050eff5d50f1",
+      "clipped": false,
+      "head": "068a0b5975a95a5cc30262599ca29bb6ceabe4af",
+      "library": "packaging",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "905c90c1eb8c77dede11899194ca4b0f5eaf188d",
+      "clipped": true,
+      "head": "06c6555f44f0f7b84459c876375c5b1d52ee7fef",
+      "library": "packaging",
+      "refused": null,
+      "role": "secondary",
+      "trials": [
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 3.52,
+          "source": "base_constructor",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.58,
+          "source": "base_constructor",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.72,
+          "source": "base_constructor",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.25,
+          "source": "base_constructor",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.47,
+          "source": "base_constructor",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.37,
+          "source": "base_constructor",
+          "status": "not_attempted"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "16e660d384b942b11879b44500afbbe021650448",
+      "clipped": true,
+      "head": "02b68577f37da2c4f4b9377d7a0ca2b58fdacf20",
+      "library": "python-dotenv",
+      "refused": null,
+      "role": "secondary",
+      "trials": [
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.77,
+          "source": "base_function",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.74,
+          "source": "base_function",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.65,
+          "source": "base_function",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 3.15,
+          "source": "base_function",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 3.28,
+          "source": "base_function",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 2.74,
+          "source": "base_function",
+          "status": "not_attempted"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "87e5527fcff35b7118818ce8c35c4fd90fe80844",
+      "clipped": false,
+      "head": "06116434822a4d7dd5c4213ff0a54dc6e41a9be6",
+      "library": "python-dotenv",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "d940a4513c1d434d4db76f33716813caf4a12ba3",
+      "clipped": false,
+      "head": "0b9d4a2496841f9923c392845604bbab23d5f060",
+      "library": "python-dotenv",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "955e2a4ea6391a322c779e737f5a7aca7eaa963d",
+      "clipped": false,
+      "head": "134ed435c9a0d2a8eebc9e72e1157b3c6f022e33",
+      "library": "python-dotenv",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "dd1af684f2586d2c2fdd722f9c45d3212e1e4e59",
+      "clipped": false,
+      "head": "137bc3dc0b8cf3d417a1e800c4065c526e3fb96a",
+      "library": "python-dotenv",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "ba9408c5048e8e512318df423541d2b44ac6019f",
+      "clipped": false,
+      "head": "157282ce24d4124e934fd543eeb83fe5a65a4234",
+      "library": "python-dotenv",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "8815885ee1b8ce9a33c3054df5bd7032bf297d33",
+      "clipped": false,
+      "head": "17dba65244c1d4d10f591fe37c924bd2c6fd1cfc",
+      "library": "python-dotenv",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "718307b8a2fbaca7f511248c23e591bd5e58760a",
+      "clipped": false,
+      "head": "1ecb57dd7dd516d3ecedf7e58ba84520281fbd00",
+      "library": "python-dotenv",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "89ca490bfc15b7b4762676b5b51bf57e8912d80f",
+      "clipped": false,
+      "head": "0175d41c017f766b2c97597ecd64c39a6da09c79",
+      "library": "urllib3",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "2bd28931bbb58a885fb4de175739b59a481cabc8",
+      "clipped": false,
+      "head": "0210ddb33c28249425ddeb7704c357d5b07c46f6",
+      "library": "urllib3",
+      "refused": null,
+      "role": "secondary",
+      "trials": [
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 1.2,
+          "source": "base_method",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 0.97,
+          "source": "base_method",
+          "status": "not_attempted"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": "deferred",
+          "seconds": 1.07,
+          "source": "base_method",
+          "status": "not_attempted"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "4fb8da2d4e7b7488b432118efe1007d00c81bb53",
+      "clipped": false,
+      "head": "02ae65a45654bb3ced12b9ad22278c11e214aaf8",
+      "library": "urllib3",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "8001e1eb5b9708fae03221c22a9d715a5b3b22c3",
+      "clipped": false,
+      "head": "03670d6e7930e9dc42c52fa283201c0bfeb64a85",
+      "library": "urllib3",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "1821e73e978e1c550642d98df49da6a77483e80a",
+      "clipped": true,
+      "head": "03d884bc51f56eb87369df0a0ab9108369b425b5",
+      "library": "urllib3",
+      "refused": null,
+      "role": "secondary",
+      "trials": [
+        {
+          "base": [],
+          "head": [],
+          "outcome": null,
+          "seconds": null,
+          "source": "base_constructor",
+          "status": "backend_unavailable"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": null,
+          "seconds": null,
+          "source": "base_function",
+          "status": "backend_unavailable"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": null,
+          "seconds": null,
+          "source": "base_constructor",
+          "status": "backend_unavailable"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": null,
+          "seconds": null,
+          "source": "base_function",
+          "status": "backend_unavailable"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": null,
+          "seconds": null,
+          "source": "base_constructor",
+          "status": "backend_unavailable"
+        },
+        {
+          "base": [],
+          "head": [],
+          "outcome": null,
+          "seconds": null,
+          "source": "base_function",
+          "status": "backend_unavailable"
+        }
+      ],
+      "unreadable": 0
+    },
+    {
+      "base": "4dd4a824e60ba3bb81f319cf2b8e320aa8a87dc6",
+      "clipped": false,
+      "head": "052617c5da9b04bd8d14507f511a4bddba4caf55",
+      "library": "urllib3",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "d4ffa29ee1862b3d1afe584efb57d489a7659dac",
+      "clipped": false,
+      "head": "0628b6b290e52ef9a8b01c49f49dd218d2ee4fe2",
+      "library": "urllib3",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    },
+    {
+      "base": "314bc8ee91a728f51c2cf04b42353c7b2e12c76b",
+      "clipped": false,
+      "head": "06b97c50d72869a3d955e13f3032a93589ae1675",
+      "library": "urllib3",
+      "refused": null,
+      "role": "secondary",
+      "trials": [],
+      "unreadable": 0
+    }
+  ],
+  "plan": "e767a632c639ab579fead804d59cb9059107025e2c4ebc348284e7f5f47fd252",
+  "totals": {
+    "boundary": {
+      "calls": 27,
+      "edges": 11,
+      "planned": 7,
+      "prior": 3,
+      "sealed_edges": 1,
+      "states": {
+        "accepted": 1,
+        "not_attempted": 26
+      }
+    },
+    "repair": {
+      "calls": 19,
+      "edges": 13,
+      "planned": 5,
+      "prior": 2,
+      "sealed_edges": 0,
+      "states": {
+        "not_attempted": 19
+      }
+    },
+    "secondary": {
+      "calls": 41,
+      "edges": 64,
+      "planned": 13,
+      "prior": 3,
+      "sealed_edges": 0,
+      "states": {
+        "backend_unavailable": 6,
+        "not_attempted": 35
+      }
+    },
+    "survival": {
+      "calls": 6,
+      "edges": 68,
+      "planned": 1,
+      "prior": 0,
+      "sealed_edges": 0,
+      "states": {
+        "not_attempted": 6
+      }
+    }
+  }
+}

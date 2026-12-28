@@ -1,0 +1,47 @@
+{
+  "base": "5ecbdb769ae78cff0a86fb44bde72c6de65fb8b4",
+  "human_labels": 0,
+  "local": {
+    "acquire.log": "a637e301bca60caaf469ee11951f7566b00bc5f40a0f6b1fc101c9b106fdf7b2",
+    "audit.log": "05ad31eaa5e3ad07069245bc2f622f3ec2f754ddd54b3ee650cebb36ed9b477e",
+    "clone.py": "1f923c464c31afc33e2ca0d6aec9477adeea15f556f33551ec109607715caf3b",
+    "confirm.log": "7e2ccea3c61c1be24aaee8c4fc6b2ee352699c568cf9d1f4d43cb345dbe5a331",
+    "frozen.sha256": "a04b95e602571e20102d46dd72e59621b41f4937a58e33896c1b8e43b8408893",
+    "plan.log": "81d5fc42037cf8486aa8ab586c414a1f2665a1c969b5a6d36907b870836d7560",
+    "recheck.txt": "5a79d7e6fd88fe88b51e575f4ac139585bbb8cf517b18c62e19d2c4d78629c88",
+    "repeat.json": "05ad31eaa5e3ad07069245bc2f622f3ec2f754ddd54b3ee650cebb36ed9b477e",
+    "run.log": "b67b5c3bee07a1daa092d14a6cc1127ec4f10c17d61ac79ce5aa27749000d5d7",
+    "run.sh": "6df7d44f677446ea28e6592efad2264431bc0804293b1437542d15977e8a740e",
+    "verified-audit.txt": "5a79d7e6fd88fe88b51e575f4ac139585bbb8cf517b18c62e19d2c4d78629c88",
+    "verified-confirm.txt": "5a79d7e6fd88fe88b51e575f4ac139585bbb8cf517b18c62e19d2c4d78629c88",
+    "verified-run.txt": "5a79d7e6fd88fe88b51e575f4ac139585bbb8cf517b18c62e19d2c4d78629c88"
+  },
+  "materials": {
+    "benchmarks/studies/forward-audit/observe.py": "650a667d8e357317c0a90f51a6a8680ac2ebac1a1b248c2803c78296f391897f",
+    "benchmarks/studies/history-recovery/protocol.md": "f06d2b510b80b6ab8e0cf896f73cbb3ddcb1613b872621343222fabaf0c60b51",
+    "docs/acceptance/2026-12-28-history-recovery.md": "1d3636db3ad9e3361be63203d40b9e2378fd7e210e1ed0322992621b77fc07cb",
+    "docs/acceptance/evidence/2026-12-28-history-recovery/report.json": "05ad31eaa5e3ad07069245bc2f622f3ec2f754ddd54b3ee650cebb36ed9b477e",
+    "pyproject.toml": "911e8399ddf9ebf7a5154d6c95e55b8811de495bb85a3efa24426e6f32991be9",
+    "requirements-toolchain.lock": "76908dd8dc527b59e95ab856cf67656946a4c1bf8eecbb0d95430a2161341c11",
+    "scripts/corpus/forward_oracles.py": "e25607ffced2cc7afd95aeca83a1221c93c46f38e30b1d4347d9843c708dac5f",
+    "scripts/corpus/history_extension.py": "f1eba37cb491869402f48616be599147055b1d140d93dafc6f1bdfd39266e312",
+    "scripts/corpus/history_inputs.py": "7aca1dbd111682709af28affcb757c813ab97a05d96877af5430a8a280fa0be6",
+    "scripts/corpus/history_oracles.py": "b63bc76d16cdce6df84001b8966f9e6447bd4662ef587967fd12786e0c6bcab7",
+    "scripts/corpus/maintenance_nodes.py": "15f5903200820506697900c80b5b620ae4d9fd1c042389e67a94ac92d15e43cf",
+    "scripts/corpus/recovery_inputs.py": "39fc05a1507cce83fbc1e8c7a11c255ab5b6f67eed5ce1308016ca46b7fef08b",
+    "scripts/corpus/recovery_trials.py": "a9cc661cde4e5543becf600c30d0d696a793423e18fa7d596352fd6921fb573c",
+    "scripts/corpus/runtime_contract_shadow.py": "a2d819aa01f765a0f497b70e6b3b213de40fcde430c9bae65b41a7d537984596"
+  },
+  "observations": {
+    "discovery": {
+      "count": 3359,
+      "sha256": "8a78c9da993874e5be17201b242ae7f75d80d0917b766229cefea42b900e1468"
+    },
+    "repetitions": {
+      "count": 84,
+      "sha256": "9dc8cfe5d36c55ef3ae483d6e860b6166c32923660cf84e6bc762058dc3a7024"
+    }
+  },
+  "paid_calls": 0,
+  "publication": false
+}

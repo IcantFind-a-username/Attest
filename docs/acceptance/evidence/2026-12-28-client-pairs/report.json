@@ -1,0 +1,2169 @@
+{
+  "cases": [
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "9794b7eaeb15435420443f157c7219b458bf582752ff6571c75d83fc79620bc6",
+      "prior": 0,
+      "role": "boundary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "259b51af2d97c3aa4a9e337915a2638e5787288530cf9c9ac1ca54d3d5bfc509",
+      "prior": 0,
+      "role": "boundary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "5d8319f98ee3bec22b25afcc7d8e7a1b15ed363de6147a9cb796ac56fd110bb2",
+      "prior": 0,
+      "role": "boundary",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "45bd8f72f15a3e6764d004238b25b841f3eb57f372425b194443ae438ef93214",
+      "prior": 1,
+      "role": "boundary",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "a31cb7b49fa12060e71433ff12e9e7c353085c2c02a0f5a71307d5c1c24e93b9",
+      "prior": 0,
+      "role": "boundary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "d22cc62cc3bf62215d1ef100b381515a1e974288a5f63497c327bb190757b030",
+      "prior": 0,
+      "role": "boundary",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "ee3f141947b7aae6bdb1c6df4318f3e8e2a689d9ba7f2a44ecd070d8bf16e0b4",
+      "prior": 1,
+      "role": "boundary",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "ea3ddf2a3877ea24892d6d444657e71de931708112fce6787b47a5cd40073167",
+      "prior": 1,
+      "role": "boundary",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "f97f2e096361358c3819bcb1d5ffdbe582658e945968a76529ab2a2cb6fd0853",
+      "prior": 1,
+      "role": "boundary",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [
+        {
+          "offline": "not_attempted",
+          "reason": null,
+          "runs": 12,
+          "sealed": null,
+          "shadow": "agreement"
+        }
+      ],
+      "eligible": 1,
+      "key": "e122c9232597d1a1fcc9d51c327beb5e761d10370c87ac3c5273176b94878776",
+      "prior": 0,
+      "role": "boundary",
+      "selected": 1,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "2e1b69f46a784f5c13dbf023c3601f77f37d5cc9e2d5c60f8b8953a9ad0bbf12",
+      "prior": 0,
+      "role": "boundary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "74c4022ba72129dc8ebcf7af4ac6a3a115f75c836643b8b49e591db1d16acae3",
+      "prior": 0,
+      "role": "repair",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "9ff526edc7d8fab6f206181d3578cb26170f93ad7f249da5fd7742363b87cdff",
+      "prior": 0,
+      "role": "repair",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "5e15acc7399a3a2bd3b9866705f1b3a369fea893a1f5dfe6c6614bf38dc52818",
+      "prior": 0,
+      "role": "repair",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "12fe440bf5df6eedf0a021e8ca6a073a3a538fa6991ecb9daf82895e862e69cf",
+      "prior": 0,
+      "role": "repair",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "ffc6fdda522d03f900f461f4b5f6fc4177073a4d364917db97eecadc865f4836",
+      "prior": 0,
+      "role": "repair",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "42939223ff46952085d67b3f0ea4df4252dcf93b77ebb253c810524abceb56b7",
+      "prior": 0,
+      "role": "repair",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "47104dce7a4df862b4c955c672d4ab12633f589e707f2c19c01e8202b5094d8a",
+      "prior": 0,
+      "role": "repair",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "f5a35dace5043dd982ad049786174fac60bb44efd03fc713e808ff40b7d73b85",
+      "prior": 0,
+      "role": "repair",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "21d84b509e807ec3f93baaabb1d13fc85010aa6cfc6a4cee13606017bb1c9e20",
+      "prior": 1,
+      "role": "repair",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "cdc010747e9e8e573c94d1331247b828e2e1013a3e721248b5bca469ea9985b6",
+      "prior": 0,
+      "role": "repair",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "910ee8b69298d4189282c2755d8f889e7b7f2fc14143ffd67ebcef3a7d8e5da9",
+      "prior": 2,
+      "role": "repair",
+      "selected": 0,
+      "status": "no_open_slot"
+    },
+    {
+      "details": [
+        {
+          "offline": "not_attempted",
+          "reason": null,
+          "runs": 12,
+          "sealed": null,
+          "shadow": "agreement"
+        }
+      ],
+      "eligible": 1,
+      "key": "1a543ad3dbdf43ddd15596fb116936a9366256f108708a82330800a6da9b5441",
+      "prior": 0,
+      "role": "repair",
+      "selected": 1,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "4c77256846938bcd75345b895e7cfa571abcafb9e2e692b1fac7b3afc4805a60",
+      "prior": 0,
+      "role": "repair",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "2d08a1aa571488b783a248fd0bdc3d14d5911c629607d636af11dada4891acba",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "0b6330275ed8fe0cc7bd07a6b2be3ca6bd9d61003a4dcdd75f1624bdbae84e57",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "aa59ebe1b25b86623dae0bc325b191b91b82da65a3e257609373017d47639cd2",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "6166b97c5663923794dffafd9ee38df2a98884b80c7ef73d1e0cfe57016b898f",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "a4543806ed4e4b537cc86791feb167112376dc14e83247b8aff7c0c54f58215c",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "0cc8faee176e20d6bf665cd5fe1c1df6cda62e667281a53ab53d696a445add65",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "d635c111a767df905e88eb3b3d3272d5eeee88d8ec428a50e389c5da1b6b2ed1",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "f54cb61ecd948fcf6449bbde56c16c9d66239562b9be2065068ac0498224455f",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "63e86b394bc97434034f6a5ec5de6eede72a22ad90b0e7cdb61d8395a8dbb148",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "149c25379f8ccddc3d754eadcb80e2923393451ac7d5ea4eb8790451151edbd5",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "078b56679c40c856dd9c44c0e584725b01f2be800e1dd979045e0d868e4bdd6c",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "f7be69531e68c27e7608849273e843363beccce9b89f6a9b7d1720dd0896cb98",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "4c72322aff2388d7dd4ed541f03987af7b45a616233eba00f2a0296f7d3db711",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "b33cfbb0dcdf1001e63e5918539b7fe036c2ff33a2fe63c8849d41deef897c40",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "c27e205fa77958ba42a6b01c214278ad138f1996b6d2e288cd336feaf1e7d173",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "990a9dcaa7380a2714bb9a80334aca138614fc6e27be1dc660483c464e20322e",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "d807109bffc966d4b5d48b39f2ec65a3ef950940588941e4adb90b827f5927a7",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "f2ed0a921f8fb3b81fc6e07ce41eba40c8004924b5d4e41661f3002f02455a48",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "89b75103ac48f8b57c245a155876d9dda726b326aefc5e0c50793ab87f2753cd",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "cf239c662090131e16a8b012dd331f1a82990b993ad7be4f576f29cad3502733",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "af57df82990e9537a8c106055678d27d126e88dfaa5c3a65bd6a1503a225b8ed",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "b5eb58410ac733ab773394087d9f7d4856c4a925836a902e2961ff43334ec724",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "a819d701d3c86c954a010fd42e1a6408cdd9502849067d6e21ed93da6ee8edaa",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "bbc19a83ca24c6c3259c19f29525cd4a3ecea3cba8b214c4b66741ddc277b7b7",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "a3c11797f23a3c56e85c83c1d5cf6a6f2d3b0c9b82ba5544b13f4fc176923ae2",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "253faa67df13272f15ab3e8df539d374ccf58800f4ccb166fbacc3aba16924ad",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "0d3baad679fc89587e97b82ca6eed8cc0aabbe877b2467a962fac16c73d7929b",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "158694b69b3f3402fbd775237792d376f49f21b3155c2272b3784bfae74438d8",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "4df505fe63e6493153936f72355401b97abed612731de111892982053063c046",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "73ae526caeed8df33023a54d466d9e02fa82d5ab8adb8b807638315212341883",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "a35eb7ac6922454d648ecb58214012b31aebf20cf736e307c0adde2f35bed3b9",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "4c96844329203f16310c0dde70d7b27239e561fcdc06197c967c48f254f087ec",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "793e2e9ca25728f89ae8743a222f01242a6d5ac8de0d59dceb2b72c42f053c2e",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "c467b179c5d0bc4838d3696a43607b4cf39737e4ace8486f4a4a5ef741b606e7",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "8144769427421f17455ec16b66c10e083ff37bb89c01497f76b155752867b34e",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "cd56e8dc3662776d7497806ab826ab4ed61ce698f806ff16c10cddd0216cb660",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "c81ba96d5f168c4bb4f8874e819389b61f92564e4b800e29b62327a07d701529",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "70a7f8dc10dd67cc6957f6b642f3d6b95893fa1c4f43d2631dbb13df163d1ed1",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "691f5fa5a3200287be3e94dd46ae1a15ecab220b0008f76dc1d404f61417d6ef",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "b99bd7d6dae9bb7938a79d89feb9186bc4a33f63370883b2247abf3bb4b2c18f",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "31c8ab1d8e204b0b55cd3a9cbb27d18083de3a89f8941f76498e6421126b1daf",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "c928e38631c0a8b2efa853872faa50dc3a68275377448f2a00315934e61e8a66",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "b5f52025c1548b641573c5f10da6878101e414755f25e3559b4e3ad9da39d69c",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "bdb46562a877340ee8a7cecd8626f0e0d2a79a8e0f1d3d012986c26ce131726c",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "9d38e762f2b065f867502a8774b3edbc29a67ba9d261756c2fae49e6430ca64c",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "4399f8ef83744a1bb6771eb1fce9751d20aca36edcf9b2360b6c9d9912f0cbaf",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "b71463bd2041e8c0904f2fdba099232733901d01d5c7d3d6ad795ad0af453e78",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "9c615fed460524b0d4eb7a10006b36ca5c83b504ec1a97e65008ef3953227fea",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "9b6e41c7c2429865ddb5f817f296004d17d7aeb41ea6eb34fa78c3f8264a7a27",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "d72a532873cc5d75cb7c32725fc6a0f4049b5522b6b73f24eae052f2385e4e5b",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "c2afda1d3a8bf37dea1b7ededf7cbc4dfe6597a4f53f812bd7877681e781871d",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "6f6e15009fb9b214e9f02f4b6c2889ac2e3911bcb7099a1e649d1b59c87b03f5",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "2565c178b0283edaf989d659de5ff4eb8b9bd9ff30603c6aef2b8bc2108d7004",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "6f51ba54d2ca26f5883dcf960862a81de1a4b1dbf8a473dae5026e8d0c1ae72f",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "49b54bfb05e2ccb4b38bb53278e57b6fa5ca12644acef3711e60429fd387fac9",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "0fd8e8bbe1bcebd8277e6d7e9ec7084de3ab5f50ba0cd9b92e97f57f189776d4",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "e222cce2a29a35edfed19c8d243b8908d6bcd70a17c65539ff968c81566a0060",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "f108ad5117a6cf1ab8b03e64e76e1b8536c92e5d6b9e6c82f88c572bfe9ebc64",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "f481c3d54c873e9705ce450534c35aaa63ba8bf0785780af2898af8d41b7f720",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "ddcbdbabad8d8a2e6022a66e09c966c07860314c56092cad4c8094405fa2c06a",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "unsupported_tree"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "67cf23f5f500394ac34d2315f1fd990219d4ec30e8218c559ccc63205431ad40",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "unsupported_tree"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "c451971d0e678ca0d4dc71f29f6f27a16f4db8e66d13dd1952187e895b614936",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "924197660033ffa756f3219ae1baaf59007a9b1a6054163b81f26a0102d7032a",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "6a9baeb460b065ce92649ee3f2beb1b44d4af6d19fc583f50b0c1d11dcdff6c9",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "5c73345de318b7cec5bbded06dbc08dcfdc62f6fbb3411bfe3a0ff550b4df66d",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "ac2feb0babebf3bc6688a7180178413748e9a0f723795e5b6a9e9aa6c9224f3b",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "eac6e6062a6e99636015b54d3870f3fe789e39c5e17bce52e46e4cfe3b14d157",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "491cc859d195014988bf8458c226a4c956424d3a225f3176deaeca907d1a2dc5",
+      "prior": 0,
+      "role": "survival",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "e0ef975fb88f27a3f496a4c289641976c2dd8974f06d6bffc2dba67f097209b9",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "f9821f47ee60c3b4506ac44f952b0bdc212e737e66d9c38116fea88ac33f298f",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "6ae0abbaba37b0791763b337c91f4178a9726b9719cf1fd0dcc2708d7397826e",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "1b451aa4e6fafee2a6736ad346f747a0a24b90735cbe96dd12dd9ffcb3e339b3",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "4ddabd0635e30862de9555ad2036a072c21d0b4dc2a35e292a61bd2c768b94d5",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "9e0fdcd1fba17bdfdb1d59c29d5cf622e0b4714fd3903356a1a47a0cbe1a6dc4",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "0a59b9a66a27957bcd448449bb8eb04050d728a9c33c9102cbc3c869c9f5b693",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "161b5745d2247a4ead4b7fc2ef62b03b0267a2d6a8cc0a042479d6e26815de39",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "48cce0f33d9cc07999b8b51f38d7ff03e80462ba23a34fff3123ea0f1b544601",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "3b6a8bc62946abea24c59184f498570006af5e1bdb9a788056325aa3a78bb0f0",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "4b8f4f395d8b2429548a1c81cb77e77316a1800ad90eff0c2c0caacd5e5fff64",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "32524b17610d17684ac70871fd15af4ee0858d4c79b4d6c29a9fd68ff0d877b0",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "a33b301a08c5cf2ec133ab1a8951685026de50451d72aef7e6641e8f5438fa80",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "a445eed789d9f0250c58e979e6471bebbb55002d2054e1755769d1e53596be32",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "2d1514beac313172298358a28eada39a92eae82114134c3ad09996e8c4efa631",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "8cbc0221a9e0c41d73fd8552d21c3e85c974d00077c48c0fa9602dd15fdbcc27",
+      "prior": 1,
+      "role": "secondary",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "8727ff9ba4099611f5861b9d212a4cabd4398c6cddf55e954273a2f68d66b278",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "c22f671e074b75ac00920845b5b50509621ca39c1a813932f65d2c13e4fe8840",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "6371bb5763bf2160f74efd247d1a2079f95ab041728b6bae151bf462ba2b6a14",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "aadab1e7a6d37fe2f5a2cb0c938df5d97fa846a2e564fea57940aadee72f8afe",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "7eadcc03143a87b24fcf62fd320a52a28279ed591ce77f490af0422a972ed839",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "3a0d1212083be8c09e79d0184a6fc19ed824b2cb9d6b7451d964a9a391b184ad",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "7dcff008f70e8b93086f382eae49f36ddacd93d0e5e1d7a74387d58e7a3c3fc4",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "a2d7ccd739acf33f9eac562357cb4348fe57e81be5d67583d13bb2c4b569f95b",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "0b6a0bf37f11686028a50846ab0afd55829d7005f69953681506c61e5cff93ac",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "17bb78b386b35f7a58f8dd438a05c0b37a69e58710f754b90a1d4243d89c2f11",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "761ac92329519550effdd2e95cbe24834cb3360f68a48f6352a6c1d85d4f8c49",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "eaf859a7982e7b046cdb4178be4b1c2dd39dfb9f63fee0ebb05e3a17c5db08c8",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "d9597ae65a0246e315395cd150198a8e17be16b77799dea06bf9ce0c5f2d0e0e",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "018be7b8e4c80462f4927b6f6700732d1602229738d2bb183e1cfa890b23fb5c",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "e2ee2c89023f4873c94867b496309f97b612575d4f8453e4b65f9da05f4493a4",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "508dea4f832bd81cf064abe1f43ec7068dd24ad72f08246d751ed060fb21ed28",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "8c6cc4107ac90fd79d288db7ce2b862938ac24a29058dd84d44b44c88e6978a8",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "260345c89050a4da260bce47dbe2a58f28b0e5135d868b4db6d2095db75df91d",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "a739e919c8ae6870cf4f9f3bdf4e04fbb4e1e1de8575241e1135696f3fb0e23e",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "3fb7e7bb9445de76787867e506784e3734e5a3e650ef532436d75642e43aca3c",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "d4ba3946e940dd5fe120a5cf1910e767b60022d9e60fb62526bd2f574a4d83eb",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "d16138d3efa8665f42b97a57125b5d43814711645d106eb013ee00a9160c4a40",
+      "prior": 1,
+      "role": "secondary",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "b481bebfae82695532dd86bdd9085eb17940cacaa51ae24974e51ed608de93c2",
+      "prior": 3,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_open_slot"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "3917448081d5923928dfb8b1a1719fd11379c98efa8b7664a61af084a61f9eda",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "bee8887dda6b053102f131abcf2e631291436b4a64e28a45f3725d8a50b1fa8c",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "efda33e7de94fab5987f52008ec2f8a69b50fa2163c04f87b55e81f53819312d",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "702627fd8f488286a6483eddb4279372dd9c2c342ff230b887ba1b2bbad87dac",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "17bdc77b2376975cb784d74301becfd5a96dbd3882aba262f9bd1d5d06afa945",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "0f52c90800d234dd439b9ff1d470bc69327fbd62050d9c2d704c4c9d9b862e68",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "b325006cc6464d68545de2d34a5e67c842160d22a34fd968abd191fe54a299fa",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "4349d84813366951b4b1ab7a90d822de3030bb57723ff43b2784765f2e48b57f",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "574cd02906a4c5f354381e22bc9ba7a17313aec2222f8e6d8e812d216a73913d",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "eb16200968d26ff3a763590ed44791d622f738d31d106ff45e7dd13b64f8da79",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "unsupported_tree"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "924aeee7f1b922a75da788b3c78c2518024ff0efb5921c03c104166c2278fa1b",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "e05eef7d267919a0ff2851a7a206b3a644299034272b384d036c6314fa6447d9",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "c7537ee854dcdc16954875a7854aeb438a70b82e0971f6f6f183b96aa24d5617",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "245fdbe607b260e762153c8179baf3d412a6b2b673edfb41e6d4f4eec2b350a5",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "unsupported_tree"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "806cebd71998b5abdb86a8054cf298c22930bdfed5470bca516930dfc39b8056",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "ed980573dc2b74b39e5c38bb4857b4f5db655b326767a3cafd7dc5dde769bd3b",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "5b91c794df04980f0ff51977a77b9a4528c9283cd45c2f7f1bd382f4fd6d9ea1",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "11c892b5dca616797af750f091cb2dc8c9aaf99d24bb6ca17fcadefcb899b911",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "ddffbfd51eba688ac0a6a82627a029be40a136e2249ab2275e646dece08ab179",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "5be22a3623522cd5ce7bf25c0f86f43909d66c43963854d21e23f894303684d7",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "403531b7713e28c266c8be152660c565fb46420bf42e69ecfa56de448d61eb34",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "unsupported_tree"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "210ddbd5ec1125de217f8e2f06c747dafc89a4e8a2896eec562c930ce1ab9549",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "60019621c396280ac6febab9ed79ef7362a2b4eb79ba3846f25b5261196f44fc",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "d7cbff90ea01dde1b8db93bd95a31fdaa1625f1f204cb4b9c3482dea43dd2291",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "1825523d3ba9dc64fec1c4d9016613b527213b83e7bd8c436bc4dd91fa39535b",
+      "prior": 0,
+      "role": "secondary",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "985e75197957feb9e5c2c0e069cd533dcd4e14728a8393048b0831c989e45bd8",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "a8cb0ceee2ad6e5ed3a4f2910ee51530ee98c3b55b1edd65eed97961ec0117aa",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "da7a8961edafa8732d6e757d04d0440761ee60d31c236d4378dcdebc4e2bc17d",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "fa7188b36482feb2c1b8725ac5d063fc9df80a3f09640cb49811ac38dcc91281",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "e176e379f1e1e97707341cb646bb76cf515c436270e1bb9cd49d9d5be5bf73cc",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "1f0432dd07f6d42ca3fc882a4054593f8c58e6acaf4bfbcf2f87f6c5387f168f",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "306b5e78918f04a19a86ee3df27d244efd7775a2baab1589d569c206d0ba9627",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "51cea7612f8a88a712078068c374abdbc6bb535ba4641dbe947aeb8c90e53f4e",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "9f0944404df9fce751a66fd5f8c051686874f61fba36c2283ccd2ca2e21ec9b6",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "51e676a190d1d40486f3254a3aeb5916e25256a53fe2563fba2f1d96368e200d",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "27f741daeb3ee43f77de9d10df57f4bb14cc8377352b5c826a4719cf6d8b3536",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "06b4d6d0b1b58424fc058d77918a0461a1224be1aca3daff9cbe7466775fdb3a",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "30433abe4ff9a57faf89239f597c77c0bfb4e6eede769fab0de7b4dd3caaed92",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "a80e5c42b45c8afba2652da3c588847174cdb0257d32ce5976ba19002f92613f",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "1948f9207c03e364791225c6a8550fd11e812c8bba80460df581558e400913f5",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "aee5c01d5ccf544dfff942a83a336b2188ea7d74983a083bf4981b293557fe78",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "ae6bc636adaed4e8658d9c8b1500537f3d27eb9a13d6a4af550aad74746c3113",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "675c67f06790808e76df36e48b4b81ac924808250a566cfdb373e043389b6b3b",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "07a36a7c147dc73a073470b69c48c8f919a407d6f88f2b6feb1c31ff9223cd59",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "4979aae7b56fe598a389a3a49fdf957b930f56ef82807becfad984f26eb8145c",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "e9a1b5aecdd4850d4b29a5d88f717c54151323bedddcd6349fb1ca871b24b3f0",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "7cad7ff97cc2f856c9df02604baa006e9208670591d81f41f6e57c16ba4ec292",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "4cc27409c0ebc276361d8b4b75474c17bc1753b36a6571d124d6929d4b239d54",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "b7003eb72423c970d079313eb9332e31f46eb7aed852b2cee0d8b108800fe83e",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "23912b66cb8b920512aab4119d154bae2a21a16d100cee58cd92468c96af83de",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "622494b4e92350686492c0a93c2c8c27e895c7c94f63b63033774b1fdc618f59",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "f036d100b22f7ae4f3e836d154595ebfe8953f6235883e5e781bb310718e1bd4",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "fc3842de05d6f8962537a8e111f38210c1597042d2d1b34b0a84438274ff76c2",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "aa76786f0ebb7bba42d3a3f6559a0900a41eed9268039287dd43ba4639e5e3ae",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "c68e9db23aa7fca6873a1905f64693fbdbca69cc9c6db7c03c5b40c88d4948c7",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "f4d33667cf6107fe720f7ab79a3c977c2be26fb31ed85ca74bd1cea352021292",
+      "prior": 1,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "524a5fb92648fb5653cf787c4da582155bb3fe518c7724978ffdf202bd56fc57",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "9e198168c24ad738df8abd6f605b4dfdcfcf7c182443626bcf6ce8bc5c92d354",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "ca0b6d05f46bbc2a80b37b0461d83f8880e64f97507f12f22aa0dc1f177f41fb",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "2570ff26c9062e393df8ae5f78b6ebee0551ae3a745a5bc6aefe53d7763c7428",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "e0b1c1974fa8cf11b98180f7ad1cec0f6a8d26d9bdc6388cedd32b30d298ec1b",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "6426df2654e558e784e2ba794de41153aacb79bfb9a96cb8f4c92fa804c4bc35",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "384484a02cbd9e3fb1cef08b6424ff8d36542e12bc0ed8a63b5e0ee69b42fe63",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "2bab3218bda42646f0be7f7a79d60367c7b4269a7f6dbf0146be6e54e59eebbf",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "f23d9009dba2466c2b0ec7ea9e7d4ccddf0e83dcad04f11731124547b6f92912",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "6017719a7365769d34d234721cf2d6763bbd2d4ed473ccf6f1339406d620a4bd",
+      "prior": 1,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "4f42cb10f61689389959c9530c5aeaeff2fc249d8b0d8d3a485639826c0e17a8",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "c7f6bd2b3543efd045a5a8f74462993224404deb002ff3c2e461fc8fb82c0f1b",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "f630b597d8fad9a9b7b4bdd9d20c1724f6fa2c0eadf2dcb604942590f7f81e14",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "b0c64cbfc4d6e1ad951aed387cf1f38fcc35c1dc8af4f72a738c359ee8e9d872",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "e0713553543c70dbce38ab6230653cfcc19562cca26242f31b892b36f5adac2b",
+      "prior": 1,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "d1676d07fec2c255960907aba06a8fb39ed9fe3b88bbb688ca9f51d1d7d622ca",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "6702b1746f589d199697b83c0510c74ae72d43f72741bca2855d8631b45d3a70",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "78da8d436726e0093f17575bd7bd2dae3ff6bcda032341640d8a6f3121a7b1c9",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "37821bfd10f7bc9b2d2428e5dbef3336688241be562d8853cf787e32d130183b",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "4fe8973a3e8d0fe87bb97f70973871f764640da3129648c283eadd0b602af3b5",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "4e4e4fe1565eff156d74872c4d7727fb44a7d40a15d4f71b4d94d2f97656aebc",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "e5030cff311a10b8c10b8a46be3cd25ec5b3128a4af69d93c7b7157e381bce07",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "50777e1b37132be800a04e798a09cde9f1e21ff633d7a63028b3c9f332f38138",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "7c986fd4054183c5439609a2aedabaec95e9c7b89aaf64bbca8b2b8effeeda7e",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "549b67711298f744d91252a7b4a4d1246ee0f113c1f979249fa676d13c3b9f07",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "4aa61f314ffc1fa866087bd58633f10e3a8198ff22fb4e784187f9e704732025",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "0d7bef9a56fca5f3c7d1580728c0e8deb647108d41fc3d9a5f84d75842985930",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "254ce707aa6bd93e95c4fba86ae1dd88f7c855be839e2166992a5e03a07f736a",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "559d0650aba82b2aad2d96fdaf20ce25cb0d568368e3bac6d4934793a62dbbd8",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "ac7e3369ae4391767999ca5eaf5c0c66b0cc066540a6cc1d2d214768e3c451da",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "b3a3a347745aae7d94e6cf63b25f77609d55eb7fb6656fa5f4970f761de9431b",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "9db9c931098c469c55feed095935180082b676c513c53b3566920bda29d8ad66",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "d173a3dcd5d8ea14d75d877873253126a1876b674a314ac34c2dc1170a8d31ae",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "35fc4abd5f682468919f441aa9a57409a564cbd4cc2ecc28f4c11f76e96858e3",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "fcc4bfe1ac8b98cc6d51068b6dc995f5c6abf6e32b63d44747f307f2b397ca0b",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "4036b467ef2de62aed63c6210170277928ca4c73a17b64d4ea98f63c0275035e",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "1b3de1768d9137f79a3c880296ab9e21ed224899d721f35bd4ddb71347eabf39",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "5ad8b6527716ddc4e6e37c33f3fe87445b4aec5ae44455c6ab892df82c297e34",
+      "prior": 1,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "70f6334f9c196cb6d64510c100147be5b30c1aa2ba0a7c1078718358c09e9058",
+      "prior": 2,
+      "role": "self",
+      "selected": 0,
+      "status": "no_open_slot"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "0e695995740296e5d9b54e9580eec00c9e2fd81d245616f9e3a7165e078cb7c2",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "c13c58ca9085342600319a444c33dca89d773fc30ae432086cf123be40bdde32",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "f7177c7c041d1c7288d90925396247a782006b713f09d5f1a9c597bba27bd284",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "390ac0a6bb1e65ba79769b73408df342a4c1d1092c7314bd79c61cbb23827b9e",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "04cf4c091be92242f82e8dfe7d28500df240146cbab5a273a9fc50ad29f2b250",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "no_window"
+    },
+    {
+      "details": [],
+      "eligible": 0,
+      "key": "217de82a4d19601dc970b58b144b03090e30a52a710dd38c57ae21fdfabae4e8",
+      "prior": 0,
+      "role": "self",
+      "selected": 0,
+      "status": "read"
+    }
+  ],
+  "plan": "e73280d5310f77d49de77b32a148c814a7b53c9931fa9984c2e923d93ecd9a2f",
+  "totals": {
+    "boundary": {
+      "added": 1,
+      "edges": 11,
+      "extra": 1,
+      "new": 5,
+      "offline": {
+        "not_attempted": 1
+      },
+      "old": 4,
+      "runs": 12,
+      "shadow": {
+        "agreement": 1
+      }
+    },
+    "repair": {
+      "added": 1,
+      "edges": 13,
+      "extra": 1,
+      "new": 3,
+      "offline": {
+        "not_attempted": 1
+      },
+      "old": 2,
+      "runs": 12,
+      "shadow": {
+        "agreement": 1
+      }
+    },
+    "secondary": {
+      "added": 0,
+      "edges": 64,
+      "extra": 0,
+      "new": 3,
+      "offline": {},
+      "old": 3,
+      "runs": 0,
+      "shadow": {}
+    },
+    "self": {
+      "added": 0,
+      "edges": 76,
+      "extra": 0,
+      "new": 5,
+      "offline": {},
+      "old": 5,
+      "runs": 0,
+      "shadow": {}
+    },
+    "survival": {
+      "added": 0,
+      "edges": 68,
+      "extra": 0,
+      "new": 0,
+      "offline": {},
+      "old": 0,
+      "runs": 0,
+      "shadow": {}
+    }
+  }
+}

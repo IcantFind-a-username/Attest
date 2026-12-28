@@ -1,0 +1,533 @@
+{
+  "attempted_changes": [
+    {
+      "clipped": false,
+      "count": 1,
+      "errors": 0,
+      "key": "d5703c1ac26dac0e7671c8708912a43da15cb54d135d5e41b6e64e9359d3b425",
+      "library": "more-itertools",
+      "results": [
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "elapsed": 4.15,
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "receipt": null,
+          "source": "doc_original_rejected",
+          "status": "unbound"
+        },
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "elapsed": 3.61,
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "receipt": null,
+          "source": "doc_original_rejected",
+          "status": "unbound"
+        }
+      ],
+      "role": "boundary",
+      "runtime": {
+        "image": "sha256:2073a5f931fde485ea93637da7312fec0af43b0accc63ed5ba325bb24896ba25",
+        "parent": "sha256:2073a5f931fde485ea93637da7312fec0af43b0accc63ed5ba325bb24896ba25",
+        "status": "base"
+      },
+      "status": "planned"
+    },
+    {
+      "clipped": false,
+      "count": 1,
+      "errors": 0,
+      "key": "da53e7ad2b10eff1ec00606bc17d2d58a18cdc72f4cf1471efb1079cdefcd294",
+      "library": "more-itertools",
+      "results": [
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "elapsed": 3.86,
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "receipt": null,
+          "source": "doc_original_rejected",
+          "status": "unbound"
+        },
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "elapsed": 3.56,
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "receipt": null,
+          "source": "doc_original_rejected",
+          "status": "unbound"
+        }
+      ],
+      "role": "repair",
+      "runtime": {
+        "image": "sha256:2073a5f931fde485ea93637da7312fec0af43b0accc63ed5ba325bb24896ba25",
+        "parent": "sha256:2073a5f931fde485ea93637da7312fec0af43b0accc63ed5ba325bb24896ba25",
+        "status": "base"
+      },
+      "status": "planned"
+    },
+    {
+      "clipped": false,
+      "count": 1,
+      "errors": 0,
+      "key": "a6ec31f5b01e064b52d9c6146b465368c8ff859fd67c285fa5e0476f602d0f62",
+      "library": "more-itertools",
+      "results": [
+        {
+          "base": [],
+          "elapsed": 1.51,
+          "head": [],
+          "receipt": null,
+          "source": "test_original_default",
+          "status": "same"
+        },
+        {
+          "base": [],
+          "elapsed": 1.38,
+          "head": [],
+          "receipt": null,
+          "source": "test_original_default",
+          "status": "same"
+        }
+      ],
+      "role": "survival",
+      "runtime": {
+        "image": "sha256:1ae6a48ec3e76e4920b958ab390f9ee48d7d669b657a0edf9edadb72b07e5f75",
+        "parent": "sha256:1ae6a48ec3e76e4920b958ab390f9ee48d7d669b657a0edf9edadb72b07e5f75",
+        "status": "base"
+      },
+      "status": "planned"
+    },
+    {
+      "clipped": true,
+      "count": 1,
+      "errors": 0,
+      "key": "db0f3d7d56c05260685ae1b9a5a300c79b7fe3b567193e30ec661c9c5fdc1305",
+      "library": "attrs",
+      "results": [
+        {
+          "base": [],
+          "elapsed": 0.55,
+          "head": [],
+          "receipt": null,
+          "source": "test_original_default",
+          "status": "unusable_base"
+        },
+        {
+          "base": [],
+          "elapsed": 0.43,
+          "head": [],
+          "receipt": null,
+          "source": "test_original_default",
+          "status": "unusable_base"
+        }
+      ],
+      "role": "secondary",
+      "runtime": {
+        "image": "sha256:722091a85f1f39e99d4906704754b4bf79d70d6c2eed9aa3915d54373aec0e7e",
+        "parent": "sha256:722091a85f1f39e99d4906704754b4bf79d70d6c2eed9aa3915d54373aec0e7e",
+        "status": "base"
+      },
+      "status": "planned"
+    },
+    {
+      "clipped": false,
+      "count": 4,
+      "errors": 0,
+      "key": "af6dd3dd777afeb913d6cf2c4e80153e994a47cc0a9de48f7a8cb25c7c08695a",
+      "library": "attrs",
+      "results": [
+        {
+          "base": [],
+          "elapsed": 1.63,
+          "head": [],
+          "receipt": null,
+          "source": "test_original_default",
+          "status": "missed_line"
+        }
+      ],
+      "role": "secondary",
+      "runtime": {
+        "image": "sha256:2c68369e320d53c9916ae6143723bfdb8a93a0828243aaa978525be899859ab4",
+        "parent": "sha256:2c68369e320d53c9916ae6143723bfdb8a93a0828243aaa978525be899859ab4",
+        "status": "base"
+      },
+      "status": "planned"
+    },
+    {
+      "clipped": false,
+      "count": 1,
+      "errors": 0,
+      "key": "a897609003aafb827b920e43749fc34e97ec7596059f28da085323f1c5f6dc7c",
+      "library": "attrs",
+      "results": [
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "elapsed": 3.63,
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "receipt": null,
+          "source": "test_original_rejected",
+          "status": "unbound"
+        }
+      ],
+      "role": "secondary",
+      "runtime": {
+        "image": "sha256:3e57204a1332050b4043c7fc9507f48d8f0f1910eeaea353abcc1cb73d361405",
+        "parent": "sha256:3e57204a1332050b4043c7fc9507f48d8f0f1910eeaea353abcc1cb73d361405",
+        "status": "base"
+      },
+      "status": "planned"
+    },
+    {
+      "clipped": true,
+      "count": 2,
+      "errors": 0,
+      "key": "6ddf1865d39b51a7eaca94028503cb0ae48e7fb926d2ec81e02d1d2b4570823f",
+      "library": "attrs",
+      "results": [
+        {
+          "base": [],
+          "elapsed": 0.52,
+          "head": [],
+          "receipt": null,
+          "source": "test_original_default",
+          "status": "unusable_base"
+        },
+        {
+          "base": [],
+          "elapsed": 0.42,
+          "head": [],
+          "receipt": null,
+          "source": "test_original_default",
+          "status": "unusable_base"
+        }
+      ],
+      "role": "secondary",
+      "runtime": {
+        "image": "sha256:0b1145ea6ba6b6bfc30eadcb069ac4d12200b9afd0107a96cf23c743c75a6824",
+        "parent": "sha256:0b1145ea6ba6b6bfc30eadcb069ac4d12200b9afd0107a96cf23c743c75a6824",
+        "status": "base"
+      },
+      "status": "planned"
+    },
+    {
+      "clipped": true,
+      "count": 2,
+      "errors": 0,
+      "key": "63a6a5a781ac2d3c6013bef6211e62a8250193456a29f21a6101ab8fd8cf120d",
+      "library": "attrs",
+      "results": [
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "elapsed": 3.67,
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "receipt": null,
+          "source": "test_original_rejected",
+          "status": "unbound"
+        },
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "elapsed": 3.78,
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "receipt": null,
+          "source": "test_original_rejected",
+          "status": "unbound"
+        }
+      ],
+      "role": "secondary",
+      "runtime": {
+        "image": "sha256:3e57204a1332050b4043c7fc9507f48d8f0f1910eeaea353abcc1cb73d361405",
+        "parent": "sha256:3e57204a1332050b4043c7fc9507f48d8f0f1910eeaea353abcc1cb73d361405",
+        "status": "base"
+      },
+      "status": "planned"
+    },
+    {
+      "clipped": false,
+      "count": 4,
+      "errors": 0,
+      "key": "a1915cc95617097e3082d036a316f13395057bf524a6d1026e717b5f85b58c81",
+      "library": "click",
+      "results": [
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "elapsed": 4.06,
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "receipt": null,
+          "source": "test_keyword_rejected",
+          "status": "unbound"
+        }
+      ],
+      "role": "secondary",
+      "runtime": {
+        "image": "sha256:eb3e7aaf38eedddaed2d41d6a8f5578621aea1eae3d0c97f219b4a09ff68a443",
+        "parent": "sha256:eb3e7aaf38eedddaed2d41d6a8f5578621aea1eae3d0c97f219b4a09ff68a443",
+        "status": "base"
+      },
+      "status": "planned"
+    },
+    {
+      "clipped": false,
+      "count": 1,
+      "errors": 0,
+      "key": "7be296d536715e4c9622987506b7cfa807eb6c533672457fbdd7a329f904a3a2",
+      "library": "more-itertools",
+      "results": [
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "elapsed": 3.91,
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "receipt": "936dcfa3be8a4f802839bba38f41b5afbc7ce7571d2f0f5d2411a2ffe6eaf614",
+          "source": "test_original_position",
+          "status": "accepted"
+        }
+      ],
+      "role": "secondary",
+      "runtime": {
+        "image": "sha256:949648b7aa67f9ec7a66303835c1de0f1a5656bdcc0a0d71a31471b3a9ead0d8",
+        "parent": "sha256:949648b7aa67f9ec7a66303835c1de0f1a5656bdcc0a0d71a31471b3a9ead0d8",
+        "status": "base"
+      },
+      "status": "planned"
+    },
+    {
+      "clipped": false,
+      "count": 1,
+      "errors": 0,
+      "key": "e51197252a012eababd0637d19967faeaa27c4918e490ad5b3b9fdd78ad8fe07",
+      "library": "more-itertools",
+      "results": [
+        {
+          "base": [
+            "not_reproduced",
+            "not_reproduced",
+            "not_reproduced"
+          ],
+          "elapsed": 3.99,
+          "head": [
+            "reproduced",
+            "reproduced",
+            "reproduced"
+          ],
+          "receipt": null,
+          "source": "test_keyword_rejected",
+          "status": "unbound"
+        }
+      ],
+      "role": "secondary",
+      "runtime": {
+        "image": "sha256:d8c89725bd1884af6a3f77e0a8a86ec0d0812b76d08e66fa6266bb84576cdd0e",
+        "parent": "sha256:d8c89725bd1884af6a3f77e0a8a86ec0d0812b76d08e66fa6266bb84576cdd0e",
+        "status": "base"
+      },
+      "status": "planned"
+    },
+    {
+      "clipped": true,
+      "count": 1,
+      "errors": 0,
+      "key": "22a8587b1a4ca77c88dbc28ec836086f531441bdeb1976ac3ef5043374ff4e3f",
+      "library": "python-dotenv",
+      "results": [
+        {
+          "base": [],
+          "elapsed": 0.47,
+          "head": [],
+          "receipt": null,
+          "source": "test_original_rejected",
+          "status": "unusable_base"
+        },
+        {
+          "base": [],
+          "elapsed": 0.35,
+          "head": [],
+          "receipt": null,
+          "source": "test_original_rejected",
+          "status": "unusable_base"
+        }
+      ],
+      "role": "secondary",
+      "runtime": {
+        "image": "sha256:9f985360ca643ed650be2d1b1b8299db07788029b09c40c93640bc5758b291a0",
+        "parent": "sha256:9f985360ca643ed650be2d1b1b8299db07788029b09c40c93640bc5758b291a0",
+        "status": "base"
+      },
+      "status": "planned"
+    },
+    {
+      "clipped": false,
+      "count": 1,
+      "errors": 0,
+      "key": "ed88942ebc70f7b66ce90e6edebac262ede1e439b2873e0e38f3add42969a392",
+      "library": "urllib3",
+      "results": [
+        {
+          "base": [],
+          "elapsed": 1.88,
+          "head": [],
+          "receipt": null,
+          "source": "test_original_default",
+          "status": "missed_line"
+        },
+        {
+          "base": [],
+          "elapsed": 1.77,
+          "head": [],
+          "receipt": null,
+          "source": "test_original_default",
+          "status": "missed_line"
+        }
+      ],
+      "role": "secondary",
+      "runtime": {
+        "image": "sha256:38089e89ba23f96ee1a4c94ff10db1501e34424d26592984f6b0ae5b9b538270",
+        "parent": "sha256:38089e89ba23f96ee1a4c94ff10db1501e34424d26592984f6b0ae5b9b538270",
+        "status": "base"
+      },
+      "status": "planned"
+    }
+  ],
+  "changed_signatures": 171,
+  "clipped": 4,
+  "errors": 85,
+  "major_recall": null,
+  "plan": "9ef980222152e581b09aac2f877572683f9671522fc60ca846de0df1167011a0",
+  "precision": null,
+  "raw_sha256": "c88dd02356389e40ad11e5e0c8939dd9cf4d78cbf893f51a594a8b2cab4dd1d1",
+  "sample": "c359a0390476e60326a80f347d6d9d1d38175b469a04cbe1989aa3c42dbe6aac",
+  "selection": "0d67cad148b8ea876f7d80fa160f280ba2f2b8b84580ef0470637e2b7085d9e5",
+  "totals": {
+    "boundary": {
+      "calls": 2,
+      "edges": 11,
+      "outcomes": {
+        "unbound": 2
+      },
+      "sealed_edges": 0,
+      "stages": {
+        "no_drift": 9,
+        "planned": 1,
+        "scope": 1
+      }
+    },
+    "repair": {
+      "calls": 2,
+      "edges": 13,
+      "outcomes": {
+        "unbound": 2
+      },
+      "sealed_edges": 0,
+      "stages": {
+        "no_closed_call": 1,
+        "no_drift": 10,
+        "planned": 1,
+        "scope": 1
+      }
+    },
+    "secondary": {
+      "calls": 15,
+      "edges": 1844,
+      "outcomes": {
+        "accepted": 1,
+        "missed_line": 3,
+        "unbound": 5,
+        "unusable_base": 6
+      },
+      "sealed_edges": 1,
+      "stages": {
+        "archive_refusal": 4,
+        "no_closed_call": 118,
+        "no_drift": 1477,
+        "planned": 10,
+        "reserved": 1,
+        "scope": 234
+      }
+    },
+    "survival": {
+      "calls": 2,
+      "edges": 68,
+      "outcomes": {
+        "same": 2
+      },
+      "sealed_edges": 0,
+      "stages": {
+        "no_drift": 66,
+        "planned": 1,
+        "scope": 1
+      }
+    }
+  },
+  "unbound_exceptions": {
+    "TypeError": 9
+  }
+}

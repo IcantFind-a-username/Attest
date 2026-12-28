@@ -1,0 +1,286 @@
+{
+  "edges": [
+    {
+      "base": "3ddc556a9f20267b2c46b5c9ceda6c3d8f26e79b",
+      "details": [
+        {
+          "basis": "base_example",
+          "certification": "not_attempted",
+          "head_labels": [
+            "value",
+            "value"
+          ],
+          "path": "click/utils.py",
+          "reason": null,
+          "runs": 12,
+          "shadow": "agreement",
+          "symbol": "unpack_args"
+        }
+      ],
+      "eligible": 1,
+      "head": "0f20511f41e8d99acd074b063cadaa0b9f8aecf0",
+      "library": "click",
+      "planned": 1,
+      "role": "unlabelled"
+    },
+    {
+      "base": "def2d821c0a15ede86578660e7dc48e44bad9579",
+      "details": [
+        {
+          "basis": "base_example",
+          "certification": "not_attempted",
+          "head_labels": [
+            "value",
+            "value"
+          ],
+          "path": "more_itertools/more.py",
+          "reason": null,
+          "runs": 12,
+          "shadow": "agreement",
+          "symbol": "nth_combination_with_replacement"
+        }
+      ],
+      "eligible": 1,
+      "head": "06f31819121eb0620d3165fda73a44cbf71b140d",
+      "library": "more-itertools",
+      "planned": 1,
+      "role": "unlabelled"
+    },
+    {
+      "base": "b110a77364ec0ed5bb06194b591f97a54591dbc9",
+      "details": [
+        {
+          "basis": "base_operation",
+          "head_labels": [],
+          "path": "more_itertools/more.py",
+          "reason": "no_base_agreement",
+          "runs": 6,
+          "shadow": "deferred",
+          "symbol": "product_index"
+        },
+        {
+          "basis": "base_example",
+          "certification": "not_attempted",
+          "head_labels": [
+            "value",
+            "value"
+          ],
+          "path": "more_itertools/more.py",
+          "reason": null,
+          "runs": 12,
+          "shadow": "agreement",
+          "symbol": "nth_product"
+        }
+      ],
+      "eligible": 3,
+      "head": "073d23421b60e05a99872e7b174902f4aa151f31",
+      "library": "more-itertools",
+      "planned": 2,
+      "role": "unlabelled"
+    },
+    {
+      "base": "ea119aad9ac210e40728e60f648121e13a27aa80",
+      "details": [
+        {
+          "basis": "base_example",
+          "certification": "not_attempted",
+          "head_labels": [
+            "value",
+            "value"
+          ],
+          "path": "more_itertools/more.py",
+          "reason": null,
+          "runs": 12,
+          "shadow": "agreement",
+          "symbol": "is_sorted"
+        }
+      ],
+      "eligible": 1,
+      "head": "36ae18590e5bba7468ce44e0badec768da231d96",
+      "library": "more-itertools",
+      "planned": 1,
+      "role": "unlabelled"
+    },
+    {
+      "base": "ca8c40333a5066183b6f9fc3d210f9d7497d9718",
+      "details": [
+        {
+          "basis": "base_example",
+          "certification": "not_attempted",
+          "head_labels": [
+            "value",
+            "value"
+          ],
+          "path": "more_itertools/more.py",
+          "reason": null,
+          "runs": 12,
+          "shadow": "agreement",
+          "symbol": "nth_product"
+        }
+      ],
+      "eligible": 1,
+      "head": "37ae0d6dd5e9bcc6f36979c94738d667d64d8968",
+      "library": "more-itertools",
+      "planned": 1,
+      "role": "unlabelled"
+    },
+    {
+      "base": "e0ee0c0f456b94750ca2bfca3b1f20483886494c",
+      "details": [
+        {
+          "basis": "base_example",
+          "certification": "not_attempted",
+          "head_labels": [
+            "value",
+            "value"
+          ],
+          "path": "more_itertools/more.py",
+          "reason": "missed_change",
+          "runs": 12,
+          "shadow": "deferred",
+          "symbol": "only"
+        }
+      ],
+      "eligible": 1,
+      "head": "500e9bb214d13fbecb7df87ddba21c2819de796d",
+      "library": "more-itertools",
+      "planned": 1,
+      "role": "unlabelled"
+    },
+    {
+      "base": "86c21de02d842d91089f3e080f3b9f0162b6a330",
+      "details": [
+        {
+          "basis": "base_example",
+          "certification": "not_attempted",
+          "head_labels": [
+            "value",
+            "value"
+          ],
+          "path": "more_itertools/more.py",
+          "reason": "missed_change",
+          "runs": 12,
+          "shadow": "deferred",
+          "symbol": "minmax"
+        }
+      ],
+      "eligible": 1,
+      "head": "5252383356e6c867f1148471adbeb1aecbe8d13c",
+      "library": "more-itertools",
+      "planned": 1,
+      "role": "unlabelled"
+    },
+    {
+      "base": "2269f6e287a90121e5fae4bf0b7479d95b7f0e1c",
+      "details": [
+        {
+          "basis": "base_example",
+          "certification": "not_attempted",
+          "head_labels": [
+            "value",
+            "value"
+          ],
+          "path": "more_itertools/more.py",
+          "reason": null,
+          "runs": 12,
+          "shadow": "agreement",
+          "symbol": "last"
+        }
+      ],
+      "eligible": 1,
+      "head": "70c4e62ddac7708e6aaca24c61d8b984fc5a80b1",
+      "library": "more-itertools",
+      "planned": 1,
+      "role": "unlabelled"
+    },
+    {
+      "base": "9df92dae3887383f053cf548ca21a89850699c9a",
+      "details": [
+        {
+          "basis": "base_example",
+          "certification": "not_attempted",
+          "head_labels": [
+            "value",
+            "value"
+          ],
+          "path": "more_itertools/more.py",
+          "reason": null,
+          "runs": 12,
+          "shadow": "agreement",
+          "symbol": "is_sorted"
+        }
+      ],
+      "eligible": 1,
+      "head": "7f885d384e45d96cd59b2695a21fb9322c3dc281",
+      "library": "more-itertools",
+      "planned": 1,
+      "role": "unlabelled"
+    }
+  ],
+  "plan": "42c1bc19d91d0dc0ec4f87043f142d634278c413b0bbfcd92fcc9334857a44b3",
+  "scan": {
+    "attrs": {
+      "eligible": 0,
+      "missing": 0,
+      "scanned": 350,
+      "selected": 0
+    },
+    "click": {
+      "eligible": 1,
+      "missing": 0,
+      "scanned": 76,
+      "selected": 1
+    },
+    "itsdangerous": {
+      "eligible": 0,
+      "missing": 0,
+      "scanned": 18,
+      "selected": 0
+    },
+    "jinja": {
+      "eligible": 0,
+      "missing": 0,
+      "scanned": 370,
+      "selected": 0
+    },
+    "more-itertools": {
+      "eligible": 18,
+      "missing": 0,
+      "scanned": 228,
+      "selected": 8
+    },
+    "packaging": {
+      "eligible": 0,
+      "missing": 0,
+      "scanned": 301,
+      "selected": 0
+    },
+    "python-dotenv": {
+      "eligible": 0,
+      "missing": 0,
+      "scanned": 85,
+      "selected": 0
+    },
+    "urllib3": {
+      "eligible": 0,
+      "missing": 0,
+      "scanned": 416,
+      "selected": 0
+    }
+  },
+  "totals": {
+    "unlabelled": {
+      "edges": 9,
+      "shadow": {
+        "agreement": 7,
+        "deferred": 3
+      },
+      "variant": {
+        "not_attempted": 9
+      },
+      "with_comparison": 7,
+      "with_pairs": 9,
+      "with_receipt": 0
+    }
+  }
+}

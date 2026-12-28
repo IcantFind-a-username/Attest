@@ -1,0 +1,28 @@
+{
+  "added_cost_usd": 0,
+  "audit": "python scripts/corpus/startup_audit.py",
+  "base": "5ecbdb769ae78cff0a86fb44bde72c6de65fb8b4",
+  "branch": "feature/client-probe-replay",
+  "host": "Darwin arm64",
+  "independent_review": false,
+  "local_changes": true,
+  "materials": {
+    "benchmarks/studies/runtime-extra/protocol.md": "647fa13fcc451d2684251f2033d891c468b6744f204579e618fd1304bb786e8a",
+    "benchmarks/studies/runtime-extra/wheelhouse.json": "62a042934953f771e5b74dfea44725a00811a117567df982b3816b52d2bb7810",
+    "docs/acceptance/2026-12-28-runtime-extra.md": "f3ca4b29d440328dfaee1efb4f9609104abe15293bb64fa7e158e8910bd1120a",
+    "docs/acceptance/evidence/2026-12-28-runtime-extra/report.json": "12b0e976aebaa4adece37e264c4a22ff18f6330d6dbd41378224819466b693f0",
+    "pyproject.toml": "911e8399ddf9ebf7a5154d6c95e55b8811de495bb85a3efa24426e6f32991be9",
+    "requirements-toolchain.lock": "76908dd8dc527b59e95ab856cf67656946a4c1bf8eecbb0d95430a2161341c11",
+    "scripts/corpus/client_replay.py": "b9390c8022d39586ea3fe6104b6a0f2045f2e97a0a87ac650d561a26402dd4bf",
+    "scripts/corpus/startup_audit.py": "29f55be83b4a686f416acc53dc6a246558de47a17e226850fd26844cffdb4d78"
+  },
+  "model_calls": 0,
+  "private_inventory": {
+    "count": 74,
+    "location": ".attest/goal-85995/runtime-extra-full.json",
+    "sha256": "64f7aba40badc972dfb980c0f1ffdabfc31c2edf98710614733b82a1e11103ca"
+  },
+  "product_reviews": 0,
+  "python": "3.12.16",
+  "remote_writes": 0
+}

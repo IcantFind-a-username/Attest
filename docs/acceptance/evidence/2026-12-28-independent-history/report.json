@@ -1,0 +1,40 @@
+{
+  "also_in_pilot": 1,
+  "checks": 108,
+  "confirmed": 9,
+  "discovery": {
+    "boundary": 9,
+    "empty": 26,
+    "missing": 5,
+    "no_bracket": 65,
+    "no_node": 193,
+    "no_prior": 1
+  },
+  "exits": {
+    "0": 172,
+    "1": 420,
+    "3": 7,
+    "4": 266,
+    "refused": 4
+  },
+  "image": "sha256:060483c926c2bb674d9c8ef913892ce9a539c24c1a2a938d8b928e16743b57d0",
+  "inventory": "9502b72687f6915c94e51383d3c88438ae47edee1ca5916417705c7032b39c50",
+  "ledger": "1dedd9ac20489e108c7d12fd4cc72513abfebb6038d8da0710cce92b216504b1",
+  "major_recall": null,
+  "plan": "7098ec61e13afb1e9217855e58cb117f4050a4a4f477753f97deb3b72e3c538d",
+  "precision": null,
+  "projects": 6,
+  "selection": {
+    "clipped": 5,
+    "count": 299,
+    "prefixes": 1019,
+    "projects": 41,
+    "status": {
+      "empty": 26,
+      "missing": 5,
+      "ready": 268
+    }
+  },
+  "severity_labels": null,
+  "unique_introductions": 9
+}

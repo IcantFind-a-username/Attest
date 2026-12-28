@@ -1,0 +1,30 @@
+{
+  "base": "5ecbdb769ae78cff0a86fb44bde72c6de65fb8b4",
+  "human_labels": 0,
+  "local": {
+    "before.sha256": "82400bfc77aa85440ca9383ec158f4cb4b36f6667a6a874469bab892599cad86",
+    "check.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "frozen.sha256": "d9d577578a5f3dde4f3385a93d318c5b77b9b3aeec14e2fa8d43b20d240c2a98",
+    "green.log": "88d00f8cc25efd895f76b07d9fb811f1782b4872206c18eea2a70638637b1c0a",
+    "plan.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "plan.log": "98c6545d613752af19de608e3e787787e77abda6a70705c2e6dbb898f560524a",
+    "red.log": "b3c4d5d984dc8522eb7fdea6c4a26bac47af6e7300d0eafe2a9b80fafbbedc42",
+    "run.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "members": {
+    "benchmarks/studies/generator-consumption/protocol.md": "a4d05ff3f9ab3d3b1a831570e16798e417141f413fed22d9bae22da524c9030c",
+    "docs/acceptance/2026-12-28-generator-consumption.md": "a34952e90d71542635027dce22fa8db4bec9805c974d54d9dd14a2edbdefc2c0",
+    "docs/acceptance/evidence/2026-12-28-generator-consumption/report.json": "73aa5415a0840658d255fcd8c088df76382bfe2820e0594766f5b48d4da6e592",
+    "scripts/corpus/development_policy.py": "9b37beeb4d6ad0b2e36586d8716e60c317ccf0511bd14617f2970fd975fb7a77",
+    "scripts/corpus/generator_audit.py": "b6df201f7d7fb4a34e17af3fe6d529683679e4e4b5f696302546e81eb27d48e1",
+    "scripts/corpus/generator_consumption.py": "e2c32d62a15235a9ad8567c43b27268d1d554dcaf9abea9875a54f401f951bac",
+    "scripts/corpus/transfer_replay.py": "a770f2f5708a648359b719e086e2356136ba5fc4ab20195f52ca061ff865f4b3",
+    "scripts/corpus/transfer_repository.py": "835e1b5b20b54ed31d9605d92e905f160ba398e01f0b8b03b4da347d80d1d389",
+    "src/attest/review/probe.py": "af68ce47b163a04141070696a70a0b657afe65cee9f682ab9f6777f7c142a64f",
+    "src/attest/review/relations.py": "6fce742884de03f02ab27a32fbf78fb911929287091b27ae5796a6ffcf01824d",
+    "src/attest/review/usage_traces.py": "09dcf4ba556f68a22df4ecca72604771e7351697238a5bbe5fe548733938d07b",
+    "tests/test_generator_consumption.py": "6cda40aea6a2773a66bdd01b7331203877b7295356a16663e1e1aaea3b91719d"
+  },
+  "model_calls": 0,
+  "published": false
+}

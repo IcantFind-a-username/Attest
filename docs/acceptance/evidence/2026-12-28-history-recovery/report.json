@@ -1,0 +1,27 @@
+{
+  "attempted": 501,
+  "discovery_exits": {
+    "0": 412,
+    "1": 1989,
+    "4": 457
+  },
+  "distinct": 7,
+  "followup": 84,
+  "image": "sha256:95f5503d345b561c259b4861c327a861a8113f26654e5b6a34347eb8c3478aa6",
+  "libraries": 4,
+  "major_recall": null,
+  "plan": "bd7bf16b3bce750fe7a7279d0fe5a71d1be982bc2ebfbd93a5a22c13b3b0c213",
+  "precision": null,
+  "previous": 4,
+  "reasons": {
+    "boundary": 7,
+    "empty": 9,
+    "missing": 1,
+    "no_bracket": 358,
+    "no_earlier_edit": 5,
+    "not_adjacent": 2,
+    "not_discriminating": 113,
+    "protected": 6
+  },
+  "stable": 7
+}

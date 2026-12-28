@@ -1,0 +1,17 @@
+{
+  ".attest/generator-pairs/diag.log": "94c8914fa4e9e54be66f1cd0be26c27b3515154c7bbc4d31a60fe43895543a0a",
+  "benchmarks/studies/generator-pairs/protocol.md": "f87c81a0b3bac7fd84fc3e0f6ea250b40dc2617867163ab79812a4a0831a4131",
+  "docs/acceptance/evidence/2026-12-28-generator-pairs/first.json": "c3c60a98ca91b62f353a7b70fef89a3c2027b4c8c6b2bd03f541cc27d769721f",
+  "scripts/corpus/copy_audit.py": "a5d4e072c46112c6c7abf99c81eecb0cea561216934ad376c2a3e2b95b0cd3b2",
+  "scripts/corpus/generator_pair_audit.py": "a450d66300cb564a3caae7ad787ac523370b38bb643f3436430294abc8bbb812",
+  "src/attest/cli/main.py": "6e6917ad078fec6099a5e18789b239050605f98fbd664b4cb46c5718118172b2",
+  "src/attest/review/callback_pairs.py": "698131c2a446f35fd747e23d2b5aaed8f7a0e26c6d28f2fac8c7823da4e5ffbf",
+  "src/attest/review/client_pairs.py": "f8ca5a0ad2ac667daec43d1323c98b56c26974c2e6fc2e7935e432ebf41b7db1",
+  "src/attest/review/generator_pairs.py": "9e4fd9361ab20e2b8464e7fdb7cf9f33c3f70dd28b2da5b3828d269d5f4d2ebe",
+  "src/attest/review/position_pairs.py": "bdf2f43a91d421aa346c1bdfa195bce40f7eccb4b37a18325e35b9b15e52970f",
+  "src/attest/review/relation_shadow.py": "6254734849129bd3e4677db2c479c85e7daf6a69683ead435d813932518f128c",
+  "src/attest/review/state_pairs.py": "efb79b80f4ce9d49dffd1519797d7d3e53b809d2db6f22288091c2a05b550307",
+  "src/attest/review/usage_traces.py": "b3a9b8e1249b2ff7f0dc2ae543b1a830912ca2948ff4f1c38537a3e6751b87ce",
+  "tests/test_generator_pairs.py": "3abfb639699219e71c19589263d925f9159de2c03131019f10b38360fdcb071d",
+  "tests/test_relation_shadow.py": "4a06e210e63d1324b761d5df6c7124c0497c07f7c10b7eb49c9e506fbd7637c2"
+}

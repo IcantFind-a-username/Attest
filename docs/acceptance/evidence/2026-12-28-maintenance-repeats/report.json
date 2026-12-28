@@ -1,0 +1,42 @@
+{
+  "confirmed": 25,
+  "discovery": {
+    "boundary": 25,
+    "empty": 32,
+    "missing": 1,
+    "no_adjacent": 1,
+    "no_bracket": 175,
+    "no_node": 559,
+    "no_prior": 8
+  },
+  "either_endpoint_in_repairs": 8,
+  "exits": {
+    "-1": 4,
+    "0": 293,
+    "1": 1250,
+    "137": 4,
+    "3": 7,
+    "4": 962
+  },
+  "image": "sha256:95f5503d345b561c259b4861c327a861a8113f26654e5b6a34347eb8c3478aa6",
+  "introductions_also_sampled_as_repairs": 6,
+  "inventory": "e7b9eb1e55f5c8af8e3669d57ddfc13fedf88bfcd0cc6c5a0c59ee8a6ddc2891",
+  "major_recall": null,
+  "plan": "ddb7a35441b0d71711e8124de534c03d75584cf322a34a1912fa3e61ba74ef1a",
+  "precision": null,
+  "projects": 14,
+  "repeats": 300,
+  "selection": {
+    "clipped": 5,
+    "count": 801,
+    "prefixes": 2377,
+    "projects": 48,
+    "status": {
+      "empty": 32,
+      "missing": 1,
+      "ready": 768
+    }
+  },
+  "severity": null,
+  "unique_introductions": 24
+}

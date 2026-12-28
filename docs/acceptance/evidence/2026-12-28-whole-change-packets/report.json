@@ -1,0 +1,18 @@
+{
+  "changes": 34,
+  "controller": "a7a07d0e9937da5ade0b27fd6fe8ce3761be8a30c3723cefdf5f13f48f447d13",
+  "copies": 68,
+  "delivered": 0,
+  "limitations": {
+    "complete_text": 34
+  },
+  "major_recall": null,
+  "paired_ledgers": [
+    "a765e34d68b891fe8fc991a503e805a0d0cb6d9ae992617338487d18fe1f2204",
+    "6cb25a040da84ceca32ea62fec53f51f6c6f32da64aabb420c9068fcc4c9913d"
+  ],
+  "precision": null,
+  "projects": 14,
+  "rubric": "d545a03084583376f26abedd8a0bc842fed536eb73b5ec66d38bc42d709da926",
+  "votes": 0
+}

@@ -1,0 +1,44 @@
+{
+  "candidates_in_pilot_versions": 129,
+  "confirmed": 50,
+  "confirmed_with_any_pilot_overlap": 23,
+  "discovery": {
+    "boundary": 50,
+    "empty": 198,
+    "missing": 8,
+    "no_adjacent": 4,
+    "no_bracket": 775,
+    "no_node": 1026,
+    "no_prior": 29
+  },
+  "exits": {
+    "0": 1654,
+    "1": 4842,
+    "137": 33,
+    "3": 6,
+    "4": 1228,
+    "refused": 19
+  },
+  "image": "sha256:95f5503d345b561c259b4861c327a861a8113f26654e5b6a34347eb8c3478aa6",
+  "introductions_also_sampled_as_repairs": 39,
+  "introductions_in_pilot_versions": 12,
+  "inventory": "9502b72687f6915c94e51383d3c88438ae47edee1ca5916417705c7032b39c50",
+  "major_recall": null,
+  "plan": "7127dd1b6c125a0e00bee3ca5c434a47a0ebdf8b8f9700d1f64a46c0a5066c74",
+  "precision": null,
+  "projects": 18,
+  "repeats": 600,
+  "selection": {
+    "clipped": 28,
+    "count": 2090,
+    "prefixes": 6680,
+    "projects": 34,
+    "status": {
+      "empty": 198,
+      "missing": 8,
+      "ready": 1884
+    }
+  },
+  "severity": null,
+  "unique_introductions": 46
+}

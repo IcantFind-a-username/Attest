@@ -1,0 +1,35 @@
+{
+  "major_recall": null,
+  "plan": "cfb3ceb3c16b96c82c8ccbe5dab6646e8eef29f5220769ddf3d625c289fb727e",
+  "population": 156,
+  "precision": null,
+  "results": [
+    {
+      "key": "c06b42d140ca562c129525fd94f650bffb28f243cde135b19134370dc4d1eb6f",
+      "ledger": "5a7ede68d2663b66cb144c6a498cf75c86e04c5caea2fb877ae33e4c6470ca03",
+      "observations": [
+        {
+          "basis": "base_callback",
+          "calls": [],
+          "family": "iterator",
+          "line": 453,
+          "outcome": "deferred",
+          "path": "src/attr/_make.py",
+          "reason": "incomplete_run",
+          "runs": 1,
+          "symbol": "_transform_attrs",
+          "test_digests": [
+            "48fe8936be382b25039d8171bd55a2ac60cad51f95e2fa65e56719503dd8cf9e",
+            "6aab232081a687dcdf68b5813dca5c50c31d15b31e3266cb09138526d39f8581"
+          ]
+        }
+      ],
+      "reason": null
+    }
+  ],
+  "states": {
+    "no_site": 141,
+    "ready": 1,
+    "scope": 14
+  }
+}

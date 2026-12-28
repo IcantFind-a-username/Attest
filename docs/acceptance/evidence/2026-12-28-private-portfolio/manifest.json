@@ -1,0 +1,41 @@
+{
+  "base": "5ecbdb769ae78cff0a86fb44bde72c6de65fb8b4",
+  "human_labels": 0,
+  "local": {
+    "after-check.txt": "d48e399f16c07c21545c28199fa408ce83d2f0e2883afabfbdfe457e9b29b536",
+    "before-check.txt": "d48e399f16c07c21545c28199fa408ce83d2f0e2883afabfbdfe457e9b29b536",
+    "before.sha256": "7bce3aa64a7a35369701e81e466fcf37ff92acfb991a1eec927c6f4daf3577ee",
+    "check.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "collector.sha256": "5ef368e627dab3c2a9b5224ef18ad1b2103e0eb68fd2dd515881102501ce6609",
+    "frozen.sha256": "28dacaeb2844a7f73bcc65a10e0b94c69f637da3f4042b14fbeb742139b7c9b2",
+    "initial-check.txt": "c7f8d05e6713a1542b568031dc1ef5e36aac438aba7834fbc5f02115336b4836",
+    "initial.py": "ed84f89bdffcb2b490ee6d61ba5fc8a9f6e4250aad366b7cc9928c1fa7469914",
+    "plan.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "plan.log": "139aeaacf7c0f1f3b988a791ed5e736a8f0e6e427afbfa1a2ad0aa5d4afb7d12",
+    "resume.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "resume.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run.err": "01085486613e28f06fcd82d893fd394ae62c73d51c89fa9d87dc0ecf0a136b50",
+    "run.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "upstream.txt": "e277a5d544c89d67e723db213db41e27fa5da8a4973356da87f30f167b9837bf",
+    "verified.txt": "c7f8d05e6713a1542b568031dc1ef5e36aac438aba7834fbc5f02115336b4836"
+  },
+  "members": {
+    ".attest/runtime-extra/abi/plan.jsonl": "e0cba5615ebf468acf9c1d10e20479e080a5dbe9b3b2745f671c04f1ec1648ba",
+    "benchmarks/studies/private-portfolio/protocol.md": "f6b3a78d1ab0269c6f8e5eff765d30831afb41d1cf0c533267708d95eff40f6d",
+    "docs/acceptance/2026-12-28-private-portfolio.md": "2792be45a9fa083cf068d1cd8fc6b6beb8bb2c94a4ef74b51dd6c8019670cfbb",
+    "docs/acceptance/evidence/2026-12-28-private-portfolio/report.json": "a194bce336b1ca99216949d20e617ae726fa8563881566af6fe3c4b34b9034cd",
+    "scripts/corpus/joint_policy.py": "51ad0522f0dd63cdbdad301610173c790579963f95b73c90ab6dda0e83d4c94e",
+    "scripts/corpus/position_audit.py": "42241e7c7a7752cda9c0e5d677a017ddb6e9efd6c14a13bc43c8cdb812bcf075",
+    "scripts/corpus/private_portfolio.py": "c865c68b3fdf8835ffe9f39cb1c3c219a1f177ffd0e9fad2f8c579de1045fec9",
+    "scripts/corpus/sequence_audit.py": "087ef55b1ae11f8c85824d3ebf9d42ea9645f0623f169c49352ea7dd4b15a096",
+    "scripts/corpus/transfer_replay.py": "a770f2f5708a648359b719e086e2356136ba5fc4ab20195f52ca061ff865f4b3",
+    "src/attest/review/callback_pairs.py": "698131c2a446f35fd747e23d2b5aaed8f7a0e26c6d28f2fac8c7823da4e5ffbf",
+    "src/attest/review/client_pairs.py": "f8ca5a0ad2ac667daec43d1323c98b56c26974c2e6fc2e7935e432ebf41b7db1",
+    "src/attest/review/position_pairs.py": "bdf2f43a91d421aa346c1bdfa195bce40f7eccb4b37a18325e35b9b15e52970f",
+    "src/attest/review/relation_shadow.py": "6533eac67367c1136d7829601a1a475afccf7ac6629a228709bf76e1e31287b2",
+    "src/attest/review/relations.py": "6fce742884de03f02ab27a32fbf78fb911929287091b27ae5796a6ffcf01824d",
+    "src/attest/review/usage_traces.py": "09dcf4ba556f68a22df4ecca72604771e7351697238a5bbe5fe548733938d07b"
+  },
+  "model_calls": 0,
+  "published": false
+}

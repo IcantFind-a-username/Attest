@@ -1,0 +1,57 @@
+{
+  "base": "5ecbdb769ae78cff0a86fb44bde72c6de65fb8b4",
+  "human_labels": 0,
+  "local": {
+    "build.log": "76d3eb355b07ba66e29c2908f55ca322dcb4582996e86ad13402b941555e4de9",
+    "build.py": "ef767d3e723e525f35ff17dde1a25cd26ef2696772eb189dc50961f1e911fce8",
+    "check.json": "f0df6bfe3d06262af0e0f75c76107babe5fa60c2a8558eb51d58b245b48d3d44",
+    "cleanup.py": "b00f26adbd1060a7cc9d4d01ef93dc09d052f5be0004cf11b8ac884056b1e6a4",
+    "fetch.py": "0e2c2398a706a9c874fdf6f1ed173a6aa1a21e727238d7fd8fcb40cdf0c1cd56",
+    "frozen.sha256": "dd25d575b5cdd4768db5ab981be249245337f2848ffb0e212092dfca62f59184",
+    "image.json": "27a4d32a4fb7a1110df756218c943d269a7ccf16b8cb1e0cdbf1b9d72eda74bd",
+    "order.md": "04bf5a0c97bd9e67a7fba5f5fab2eee7ba3f06787212ecc7fe42fdcb135a0e7c",
+    "packages.txt": "5e146aa2dff8eb7c1f8753deccbe7b4d3db0e4af326bfac13b1bbb3d52f6ae2b",
+    "plan.log": "306d2a6be4dc6a26dad01e88c2167086737494e2bede8f023998c1119e6f4fc0",
+    "report.json": "f0df6bfe3d06262af0e0f75c76107babe5fa60c2a8558eb51d58b245b48d3d44",
+    "run-0.log": "3c7b84ac89c2913f4192e7769b6c0ff1a080a1e6aab80fa1b04414102e20c374",
+    "run-1.log": "6422951aac63060a797a5f6c7d12f3d2df158e918a21a6e6d35dff0c8e48fd04",
+    "run-2.log": "274da727b6684f58a807c056c23f4ac218aa491fa60ee3c5b6686ee5fb6c32b0",
+    "run-3.log": "9b715e567af52c7b5c84117c7303e524571f5196c71edcd4b7e0e34f27f9df34",
+    "run.sh": "e8b1b9b5dbf5a09884960e5c62d2392fc802ff5ad454f804c904c57cecfe9199",
+    "verified-0.txt": "fd811a58fa863818527dba9df46d516918b815b50a06658e79b218fe0f252b6e",
+    "verified-1.txt": "fd811a58fa863818527dba9df46d516918b815b50a06658e79b218fe0f252b6e",
+    "verified-2.txt": "fd811a58fa863818527dba9df46d516918b815b50a06658e79b218fe0f252b6e",
+    "verified-3.txt": "fd811a58fa863818527dba9df46d516918b815b50a06658e79b218fe0f252b6e",
+    "verified-all.txt": "fd811a58fa863818527dba9df46d516918b815b50a06658e79b218fe0f252b6e",
+    "verified-post.txt": "fd811a58fa863818527dba9df46d516918b815b50a06658e79b218fe0f252b6e",
+    "wheels.json": "6da379fe5b13ddfe867592b7a273c7c40db48a77c54a4930b6e83e0026f34504"
+  },
+  "materials": {
+    "benchmarks/studies/forward-audit/observe.py": "650a667d8e357317c0a90f51a6a8680ac2ebac1a1b248c2803c78296f391897f",
+    "benchmarks/studies/history-extension/Dockerfile": "6033d8e4b6b602b028b08cd05cf37fea8660ed83a000696b89b01769281984b6",
+    "benchmarks/studies/history-extension/protocol.md": "f0571a2fcd7399fffc90b6bce7a06ed6787323112be731e7232ecd92a184fd47",
+    "benchmarks/studies/history-extension/wheels.json": "6da379fe5b13ddfe867592b7a273c7c40db48a77c54a4930b6e83e0026f34504",
+    "docs/acceptance/2026-12-28-history-extension.md": "382d8e5fdfc01db943f0414440275e182d448b0abed6930b104d2f4976276159",
+    "docs/acceptance/evidence/2026-12-28-history-extension/report.json": "f0df6bfe3d06262af0e0f75c76107babe5fa60c2a8558eb51d58b245b48d3d44",
+    "pyproject.toml": "911e8399ddf9ebf7a5154d6c95e55b8811de495bb85a3efa24426e6f32991be9",
+    "requirements-toolchain.lock": "76908dd8dc527b59e95ab856cf67656946a4c1bf8eecbb0d95430a2161341c11",
+    "scripts/corpus/forward_oracles.py": "e25607ffced2cc7afd95aeca83a1221c93c46f38e30b1d4347d9843c708dac5f",
+    "scripts/corpus/history_extension.py": "f1eba37cb491869402f48616be599147055b1d140d93dafc6f1bdfd39266e312",
+    "scripts/corpus/history_inputs.py": "7aca1dbd111682709af28affcb757c813ab97a05d96877af5430a8a280fa0be6",
+    "scripts/corpus/history_oracles.py": "b63bc76d16cdce6df84001b8966f9e6447bd4662ef587967fd12786e0c6bcab7",
+    "scripts/corpus/maintenance_nodes.py": "15f5903200820506697900c80b5b620ae4d9fd1c042389e67a94ac92d15e43cf",
+    "scripts/corpus/runtime_contract_shadow.py": "a2d819aa01f765a0f497b70e6b3b213de40fcde430c9bae65b41a7d537984596"
+  },
+  "observations": {
+    "discovery": {
+      "count": 9872,
+      "sha256": "64a30efd97e4af301c4fe71b68d151688503195c621111d739667c349e0e079f"
+    },
+    "repetitions": {
+      "count": 600,
+      "sha256": "fdb6f30edc0262c1cdb8f99388ce442995e614c64e669eb4363d21cb9642d7b2"
+    }
+  },
+  "paid_calls": 0,
+  "publication": false
+}

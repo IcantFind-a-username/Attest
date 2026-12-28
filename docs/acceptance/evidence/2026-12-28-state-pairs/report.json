@@ -1,0 +1,42 @@
+{
+  "changes": 225,
+  "major_recall": null,
+  "plan": "846d32ae186141269cd46908d6659631a36d6cce0db1eaf5e7e6fa05893a82ea",
+  "precision": null,
+  "results": [
+    {
+      "key": "f32f05b9a4fe34547c049c1bab293579f2768d33730cba8c34984bbfc89cf448",
+      "ledger": "4f95ca36bdf2cf4f2b52087fec553fab8e76bbb0781cb3bdd3d6aaad2725700b",
+      "observations": [
+        {
+          "base": [
+            "value",
+            "value"
+          ],
+          "basis": "base_copy",
+          "executed_change": [
+            false,
+            true
+          ],
+          "head": [
+            "value",
+            "value"
+          ],
+          "outcome": "lost_agreement",
+          "reason": null,
+          "runs": 12,
+          "test_digests": [
+            "6fa95b1f8e53eb9e37f91a4a4fdd4dab6ca14d56e4027b866fe636b70c210d6c",
+            "39eb8470588a5e7e3b093f5e0851a8b872fcbc21627bde27ef54caed83248ef2"
+          ]
+        }
+      ],
+      "reason": null
+    }
+  ],
+  "states": {
+    "no_site": 197,
+    "ready": 1,
+    "scope": 27
+  }
+}

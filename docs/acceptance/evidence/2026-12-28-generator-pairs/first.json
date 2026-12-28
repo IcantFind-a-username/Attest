@@ -1,0 +1,74 @@
+{
+  "changes": 225,
+  "major_recall": null,
+  "plan": "7ab4d8588f34846369a53c44ef1f40c45d9971399bf91b636959ce6562ac1779",
+  "precision": null,
+  "results": [
+    {
+      "key": "70017f538e86fbb9d85862904198b410860311c4bf76a09dabed8020d54e430e",
+      "ledger": "10a558635e0dc4d8829da90efb2337e2820e3bd1d6e8748ee6ec1f214ddaaa94",
+      "observations": [
+        {
+          "base": null,
+          "basis": "base_generator",
+          "executed_change": null,
+          "head": null,
+          "outcome": "deferred",
+          "reason": "missing_marker",
+          "runs": 1,
+          "test_digests": [
+            "86cdcf38622a4ff557506470e453ea3e450a5f782db1624c1a36ea08d81825c2",
+            "7470a875fb7900a5b49989381fb005635e97d4cb3584c9e2a7446465edba23ab"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    {
+      "key": "55c22a20dd2e8c747df10fbc6a139e3768d8e4a8e0390d196423a3767bb9cc48",
+      "ledger": "686503deb477823294a51480243d5d5ff81fd2fcd0b4fd4d5a66c3c033d2ed44",
+      "observations": [
+        {
+          "base": null,
+          "basis": "base_generator",
+          "executed_change": null,
+          "head": null,
+          "outcome": "deferred",
+          "reason": "missing_marker",
+          "runs": 1,
+          "test_digests": [
+            "86cdcf38622a4ff557506470e453ea3e450a5f782db1624c1a36ea08d81825c2",
+            "7470a875fb7900a5b49989381fb005635e97d4cb3584c9e2a7446465edba23ab"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    {
+      "key": "afac81374b21b20487ddad4f72ebcb043bf4bdbe28eedcdc760c583a890f299d",
+      "ledger": "561cbd467f9b4bd7016e1d062c9df1d3d2039f8b7f755de47a53c529782b67f6",
+      "observations": [
+        {
+          "base": null,
+          "basis": "base_generator",
+          "executed_change": null,
+          "head": null,
+          "outcome": "deferred",
+          "reason": "missing_marker",
+          "runs": 1,
+          "test_digests": [
+            "86cdcf38622a4ff557506470e453ea3e450a5f782db1624c1a36ea08d81825c2",
+            "7470a875fb7900a5b49989381fb005635e97d4cb3584c9e2a7446465edba23ab"
+          ]
+        }
+      ],
+      "reason": null
+    }
+  ],
+  "states": {
+    "no_example": 4,
+    "no_site": 191,
+    "ready": 3,
+    "scope": 27
+  }
+}

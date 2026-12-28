@@ -1,0 +1,176 @@
+{
+  "changes": 225,
+  "excluded": 27,
+  "input_calls": 98,
+  "major_recall": null,
+  "outcomes": {
+    "same": 15
+  },
+  "plan": "90fed555b5327dd60a9c6a2317df6d2b5b01edde75d74fe6428e6fc0c55977c9",
+  "precision": null,
+  "results": [
+    {
+      "key": "90af045e308e459607a6c34365c4db32b056d624d619a3aad3651d90ed1415b8",
+      "results": [
+        {
+          "base": [],
+          "classified": false,
+          "elapsed": 2.38,
+          "head": [],
+          "sealed": null,
+          "source": "generator_text",
+          "status": "same"
+        },
+        {
+          "base": [],
+          "classified": false,
+          "elapsed": 1.99,
+          "head": [],
+          "sealed": null,
+          "source": "generator_text",
+          "status": "same"
+        },
+        {
+          "base": [],
+          "classified": false,
+          "elapsed": 1.94,
+          "head": [],
+          "sealed": null,
+          "source": "generator_text",
+          "status": "same"
+        },
+        {
+          "base": [],
+          "classified": false,
+          "elapsed": 1.71,
+          "head": [],
+          "sealed": null,
+          "source": "generator_text",
+          "status": "same"
+        },
+        {
+          "base": [],
+          "classified": false,
+          "elapsed": 1.88,
+          "head": [],
+          "sealed": null,
+          "source": "generator_text",
+          "status": "same"
+        },
+        {
+          "base": [],
+          "classified": false,
+          "elapsed": 1.8,
+          "head": [],
+          "sealed": null,
+          "source": "generator_text",
+          "status": "same"
+        }
+      ]
+    },
+    {
+      "key": "32cf184b6cc77093847a22bcf81dbbac6c9bdac0dd9af04208ff57d793baba8c",
+      "results": [
+        {
+          "base": [],
+          "classified": false,
+          "elapsed": 2.43,
+          "head": [],
+          "sealed": null,
+          "source": "generator_text",
+          "status": "same"
+        },
+        {
+          "base": [],
+          "classified": false,
+          "elapsed": 2.13,
+          "head": [],
+          "sealed": null,
+          "source": "generator_text",
+          "status": "same"
+        },
+        {
+          "base": [],
+          "classified": false,
+          "elapsed": 2.2,
+          "head": [],
+          "sealed": null,
+          "source": "generator_text",
+          "status": "same"
+        }
+      ]
+    },
+    {
+      "key": "70017f538e86fbb9d85862904198b410860311c4bf76a09dabed8020d54e430e",
+      "results": [
+        {
+          "base": [],
+          "classified": false,
+          "elapsed": 2.38,
+          "head": [],
+          "sealed": null,
+          "source": "generator_text",
+          "status": "same"
+        },
+        {
+          "base": [],
+          "classified": false,
+          "elapsed": 2.13,
+          "head": [],
+          "sealed": null,
+          "source": "generator_text",
+          "status": "same"
+        }
+      ]
+    },
+    {
+      "key": "55c22a20dd2e8c747df10fbc6a139e3768d8e4a8e0390d196423a3767bb9cc48",
+      "results": [
+        {
+          "base": [],
+          "classified": false,
+          "elapsed": 2.13,
+          "head": [],
+          "sealed": null,
+          "source": "generator_text",
+          "status": "same"
+        },
+        {
+          "base": [],
+          "classified": false,
+          "elapsed": 1.86,
+          "head": [],
+          "sealed": null,
+          "source": "generator_text",
+          "status": "same"
+        }
+      ]
+    },
+    {
+      "key": "afac81374b21b20487ddad4f72ebcb043bf4bdbe28eedcdc760c583a890f299d",
+      "results": [
+        {
+          "base": [],
+          "classified": false,
+          "elapsed": 2.23,
+          "head": [],
+          "sealed": null,
+          "source": "generator_text",
+          "status": "same"
+        },
+        {
+          "base": [],
+          "classified": false,
+          "elapsed": 1.9,
+          "head": [],
+          "sealed": null,
+          "source": "generator_text",
+          "status": "same"
+        }
+      ]
+    }
+  ],
+  "selected_calls": 15,
+  "selected_changes": 5,
+  "source": "8473a602a66dc50bfe4bdb58cf2bfc8d63a3a6292d0e6984dbbd684d01d26d5d"
+}

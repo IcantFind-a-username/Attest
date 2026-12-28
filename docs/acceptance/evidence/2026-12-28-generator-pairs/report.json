@@ -1,0 +1,101 @@
+{
+  "changes": 225,
+  "major_recall": null,
+  "plan": "88c4a1eba41f59d199e5903766a2ecdc2dd149157ddfa0ff92838a5966008949",
+  "precision": null,
+  "results": [
+    {
+      "key": "70017f538e86fbb9d85862904198b410860311c4bf76a09dabed8020d54e430e",
+      "ledger": "9656b1794146f31446566d49ee5436b0f7efa844e230132e05d7f47c7ebbcfce",
+      "observations": [
+        {
+          "base": [
+            "value",
+            "value"
+          ],
+          "basis": "base_generator",
+          "executed_change": [
+            true,
+            true
+          ],
+          "head": [
+            "value",
+            "value"
+          ],
+          "outcome": "agreement",
+          "reason": null,
+          "runs": 12,
+          "test_digests": [
+            "506cf9d394868012880997f2bca1fb18b48efd75b17725305de25f6a6b9b2d2a",
+            "f3fb96de9b0a43de92e4f7d20de8a887ca0360a13a20759b825e125fcf684e7d"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    {
+      "key": "55c22a20dd2e8c747df10fbc6a139e3768d8e4a8e0390d196423a3767bb9cc48",
+      "ledger": "9ccbfc64af20ef381cc035c34883f3b4fa7b21e1a523e5011398c1debd7a2335",
+      "observations": [
+        {
+          "base": [
+            "value",
+            "value"
+          ],
+          "basis": "base_generator",
+          "executed_change": [
+            true,
+            true
+          ],
+          "head": [
+            "value",
+            "value"
+          ],
+          "outcome": "agreement",
+          "reason": null,
+          "runs": 12,
+          "test_digests": [
+            "506cf9d394868012880997f2bca1fb18b48efd75b17725305de25f6a6b9b2d2a",
+            "f3fb96de9b0a43de92e4f7d20de8a887ca0360a13a20759b825e125fcf684e7d"
+          ]
+        }
+      ],
+      "reason": null
+    },
+    {
+      "key": "afac81374b21b20487ddad4f72ebcb043bf4bdbe28eedcdc760c583a890f299d",
+      "ledger": "29357efd662ec0e41c4d1cf3b6204a63d293ed15a6e9a068c2993ed09f52fe5e",
+      "observations": [
+        {
+          "base": [
+            "value",
+            "value"
+          ],
+          "basis": "base_generator",
+          "executed_change": [
+            true,
+            true
+          ],
+          "head": [
+            "value",
+            "value"
+          ],
+          "outcome": "agreement",
+          "reason": null,
+          "runs": 12,
+          "test_digests": [
+            "506cf9d394868012880997f2bca1fb18b48efd75b17725305de25f6a6b9b2d2a",
+            "f3fb96de9b0a43de92e4f7d20de8a887ca0360a13a20759b825e125fcf684e7d"
+          ]
+        }
+      ],
+      "reason": null
+    }
+  ],
+  "states": {
+    "no_example": 4,
+    "no_site": 191,
+    "ready": 3,
+    "scope": 27
+  }
+}

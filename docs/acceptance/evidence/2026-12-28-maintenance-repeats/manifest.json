@@ -1,0 +1,29 @@
+{
+  "base": "5ecbdb769ae78cff0a86fb44bde72c6de65fb8b4",
+  "human_labels": 0,
+  "local": {
+    "before.sha256": "47443f8fef56190a88fd1a508ccf9bf0e119f9864bd79fb0cbfe096bc51aa3eb",
+    "check.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cleanup.log": "3988fbabf107e85027138e46c97adc6f1c5c07681c8850adcb055441ad7937ad",
+    "freeze.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "freeze.log": "200a047b0bd4e0762616b278136a4cd6fdb8c03dc1ae43a109bf10e953d0b654",
+    "frozen.sha256": "7b567fa39a75cb5be8ddc44f165ccd12c33c2c61aa2d95b7a2a661b165f02f03",
+    "report.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run.log": "3386fc843e313c672a576efb689aaff0efe9cd971db4a548babc7dca59fb62c4"
+  },
+  "members": {
+    "benchmarks/studies/maintenance-repeats/protocol.md": "4e1ffb16e4a0f91579130a5c01e3815ae36d0d63d876226ff26517ea4a060d71",
+    "docs/acceptance/2026-12-28-maintenance-repeats.md": "30196286e19798ce728bb52d956badabc6b91acbf2dada4c7d351fe164faf29a",
+    "docs/acceptance/evidence/2026-12-28-maintenance-repeats/report.json": "8c9abbb07dc49cdfb784e12807d5fcd3bdb9169a128575797019906f7116536b",
+    "scripts/corpus/forward_oracles.py": "e25607ffced2cc7afd95aeca83a1221c93c46f38e30b1d4347d9843c708dac5f",
+    "scripts/corpus/history_extension.py": "f1eba37cb491869402f48616be599147055b1d140d93dafc6f1bdfd39266e312",
+    "scripts/corpus/history_inputs.py": "7aca1dbd111682709af28affcb757c813ab97a05d96877af5430a8a280fa0be6",
+    "scripts/corpus/history_oracles.py": "b63bc76d16cdce6df84001b8966f9e6447bd4662ef587967fd12786e0c6bcab7",
+    "scripts/corpus/maintenance_catalog.py": "24b406f60e6f7224f37048930db7f7d2f94cdd32c0ba9669255155ce080b8d3e",
+    "scripts/corpus/maintenance_nodes.py": "15f5903200820506697900c80b5b620ae4d9fd1c042389e67a94ac92d15e43cf",
+    "scripts/corpus/maintenance_repeats.py": "c362793a2d6d66065a0393b70f0d65c562af735b49ee4c2f6796c420b32cc2f4"
+  },
+  "model_calls": 0,
+  "published": false
+}

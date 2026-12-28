@@ -1,0 +1,29 @@
+{
+  "base": "5ecbdb769ae78cff0a86fb44bde72c6de65fb8b4",
+  "human_labels": 0,
+  "local": {
+    "check.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "first.md": "50cad30afbe2540fd3e526755fb5c85abfae8356c40a4ae06815f451650279be",
+    "first.py": "068d3cd54ae9dc26b2e88dd5c20f03ce5a9b07dcb616e22fbbf59f5babe7e166",
+    "frozen.sha256": "ed5baf1c86697354e5665a0da2e25fc3f9de0d44316bf51148722dd473bde20c",
+    "full.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "full.sha256": "adb2fe68a75abb9090c7049cc763c25c87f3aca1326346d7f6ba7886f7b188f9",
+    "retest.log": "bec93347c91c00e388afb07057bb0971cf4cb329cd306d04df6f1dc1db3674a1",
+    "run.err": "1c63f440716f2a8408b27de1986f488224d87877eaf0025d8bd478749caac79a",
+    "tests.log": "194b9d717475489cd90ce5e1ad4f4537cf87fecfa83569e68c7fd4a342160b15",
+    "verified-full.txt": "9a011a821f9b8ca1bb88df4a2efc68f56944266f2e439608f07e26df823ed84b"
+  },
+  "members": {
+    "benchmarks/studies/shallow-inputs/protocol.md": "4979343b59e3561922fdaedeb77b91edcd4085c32d90b45582b32e6fc7c96276",
+    "docs/acceptance/2026-12-28-shallow-inputs.md": "602674411503638b72676298556bc6d81b931a8b436a409c0646e330215e1385",
+    "docs/acceptance/evidence/2026-12-28-shallow-inputs/report.json": "99b131b89b0f825d7dcc5e66c0843203c772fcca09a654d3b3ba838f2aca645f",
+    "scripts/corpus/recovery_inputs.py": "39fc05a1507cce83fbc1e8c7a11c255ab5b6f67eed5ce1308016ca46b7fef08b",
+    "scripts/corpus/shallow_inputs.py": "5a706b80a7f1f72089035396b4cd803a42355731fcff9c49dfe4c5bfe64b84ba",
+    "scripts/corpus/transfer_replay.py": "a770f2f5708a648359b719e086e2356136ba5fc4ab20195f52ca061ff865f4b3",
+    "scripts/corpus/transfer_repository.py": "835e1b5b20b54ed31d9605d92e905f160ba398e01f0b8b03b4da347d80d1d389",
+    "src/attest/review/diffs.py": "93fb8d03dd0cc84140e5961bd80d18cca7b88264d3b5b833d66231678d43aec8",
+    "tests/test_shallow_inputs.py": "1275ab774f6f366fd436ea10e193c5a9b3aee06676e737e8bd34bff65768d384"
+  },
+  "model_calls": 0,
+  "published": false
+}

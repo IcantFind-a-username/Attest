@@ -2921,3 +2921,188 @@ Experimental R-01 follow-up for local, committed Python changes. Supersedes none
 Two pairs at most, up to 12 executions each. Lost agreement is a private observation with no ranking, certification, publication or recall authority (INV-CERT-001, INV-TRUTH-001, G-CODE-001).
 Omit `--relations` to disable it. Remove the experiment if usable comparisons remain sparse or consume too much execution time. Promotion requires separate evidence.
 Files under `src/attest/review/{relations,relation_shadow,run}.py`, `src/attest/cli/main.py`, `tests/test_relation*.py`, `scripts/probe/relations_demo.py` and `docs/contributing.md`.
+
+### D-285 — 2026-12-27 — Replay client calls around changed Python definitions
+Experimental R-01 instrument only. Supersedes none. D-283, D-284 and the default review policy stand.
+Freeze historical, test-derived and client calls before execution. Require sealed v6.1 receipts, count each changed site once and keep missing cases (INV-CERT-001, INV-TRUTH-001).
+[Development replay](docs/acceptance/2026-12-27-client-replay.md) found 33/40 with 188 calls and zero receipts on 40 spacing controls. G-RECALL-002 remains unproven by this sample.
+The extra runtime and sample-specific inputs rule out default adoption. Omit the scripts to revert. Reconsider only after independent evaluation with frozen generation and cost.
+Files in `benchmarks/studies/client-replay/`, `scripts/corpus/client_*.py` and `tests/test_client_replay.py`. No product, kernel or publication changes.
+
+### D-286 — 2026-12-28 — Keep the frozen client portfolio experimental after real-history replay
+Measurement only, supersedes none. [Forward audit](docs/acceptance/2026-12-28-forward-audit.md) found 0 receipts on 11 historical introductions, including 10 with independently reproducible non-warning failures.
+Preserve silence as missing precision and retain every uncovered edge. The fixed calls reached too few changes. G-RECALL-002, G-NULL-001 and G-CORPUS-001 remain unestablished.
+D-285 stays offline. Reconsider only on blinded natural regressions with a paired precision comparison. Removing the diagnostic leaves review behavior unchanged.
+Study files in `benchmarks/studies/forward-audit/`, `scripts/corpus/forward_{replay,oracles,score}.py` and `tests/test_forward_audit.py`. No release or policy change.
+
+### D-287 — 2026-12-28 — Try single-pass inputs in the existing private relation check
+R-01 opt-in extension of D-284. Supersedes none. Old pairs keep priority and the shared two-pair cap. Docstring literals stay out of the shadow ledger.
+[Transfer study](docs/acceptance/2026-12-28-iterable-examples.md) found 2 private divergences on 11 known changes. Only 1 variant earned an offline receipt. Just 19/1,844 secondary changes supplied a candidate.
+No pricing, evidence or publication change. G-RECALL-002 and G-NULL-001 remain unestablished. Omit the flag to disable. Reconsider after independent evaluation on new repositories.
+Files in `src/attest/review/{relations,iterable_examples,relation_shadow}.py`, `src/attest/cli/main.py`, `tests/test_{example_pairs,relation_shadow}.py`, `scripts/corpus/example_*.py` and the linked study.
+
+### D-288 — 2026-12-28 — Keep old-client traces in R-01 offline discovery
+No supersession. Add literal test clients, receiver properties and remaining input to D-287's existing variants with a six-call limit. Certification and containment remain unchanged.
+[Development evidence](docs/acceptance/2026-12-28-usage-traces.md) covers 7 of 11 introductions with calls, up from 3. One sealed receipt, no new detection. G-RECALL-002 and G-NULL-001 remain open.
+Default use would consume execution budget with no demonstrated net benefit. Omit the experimental adapter to revert. Reconsider after blind detection and precision evidence.
+Files in review/usage_traces.py, scripts/corpus/usage_audit.py, tests/test_usage_*.py and benchmarks/studies/usage-traces/.
+
+### D-289 — 2026-12-28 — Reserve public Python PR inventories from development
+E-02 metadata preparation only. Supersedes none. [Overlap check](docs/acceptance/2026-12-28-pr-inventory.md) identified 1,041 PRs, including 10 present in an earlier split.
+Reserve both sources, preserve exposure history and require snapshot and independent truth qualification before any evaluation. No changes to G-MEASURE-004 or G-CORPUS-001.
+Disable the inventory to revert the diagnostic. Reconsider suitability after temporal and semantic review. No release, defaults, execution or spend change.
+Files in benchmarks/studies/e02-pr-inventory-v1/ and the linked report. Byte-identical repeat checked offline against both pinned blobs.
+
+### D-290 — 2026-12-28 — Isolate individual maintenance tests before admitting historical boundaries
+E-02 preparation only. Supersedes none. The earlier-window protocol uses per-node discovery and three fresh four-revision confirmations. The later window stays unchanged.
+[Window evidence](docs/acceptance/2026-12-28-forward-window.md) found 12 stable boundaries, 9 outside the prior 1,936 heads. None has independent major-defect adjudication.
+Keep the records away from generation. G-CORPUS-001 and G-MEASURE-004 remain open. Omit the study to revert. Reconsider after independent semantic qualification.
+Files in benchmarks/studies/forward-window/, scripts/corpus/window_audit.py and linked evidence. No product, fee or remote changes.
+
+### D-291 — 2026-12-28 — Match test dependencies to the actual interpreter in startup diagnostics
+R-01 diagnostic only. Supersedes none. Missing Hypothesis blocked pytest before any call. File hashes alone did not establish binary compatibility.
+[Preflight](docs/acceptance/2026-12-28-runtime-extra.md) went from 0/4 to 4/4 ready on known failures. No review was retried. G-RECALL-002, G-NULL-001 and isolation policy stand.
+Keep the original image in production. Reconsider only after broader evaluation, dependency review and a distinct versioned execution policy. Stop using the extra images to revert.
+Files in benchmarks/studies/runtime-extra/, scripts/corpus/startup_audit.py and linked evidence. No publication or approval for automatic package installation.
+
+### D-292 — 2026-12-28 — Use prior test calls in free slots of the private relation check
+R-01 opt-in extension of D-287. Supersedes none. Keep prior pairs first, cap of two, both signatures, hidden literal arguments, immutable base tree and secretless execution.
+[Development evidence](docs/acceptance/2026-12-28-client-pairs.md) shows two additional completed pairs on 156 historical changes, zero extra receipts. G-RECALL-002 and G-NULL-001 remain open.
+Omit the optional flag to disable. Reconsider scope after blinded evidence. No release, publication, default, kernel or pricing change.
+Files in review/{client_pairs,iterable_examples,relation_shadow}.py, cli/main.py, tests/test_{client_pairs,relation_shadow}.py, scripts/corpus/client_pair_audit.py and the linked study.
+
+### D-293 — 2026-12-28 — Examine repeated traversal of callback results offline
+R-01 instrument only. Supersedes none. Keep D-291's supplemental base runtime separate. One frozen application of the same callback rule on 156 development changes.
+[Callback study](docs/acceptance/2026-12-28-callback-visits.md) found one sealed attrs regression with a matching later repair. No pooled recall or precision. G-RECALL-002, G-NULL-001 and G-CORPUS-001 remain open.
+Disable by omitting the adapter. Reconsider only with proof on different projects. No product or publication change.
+Files in scripts/corpus/callback_{clients,audit}.py, benchmarks/studies/callback-visits/ and linked evidence. No charge or external write.
+
+### D-294 — 2026-12-28 — Freeze a single offline development policy across 220 changes
+R-01 measurement only. Supersedes none. Keep all prior methods under one cap and environment rule. Preserve 186 changes without calls and two missing runtimes.
+[Replay audit](docs/acceptance/2026-12-28-joint-policy.md) matched two of eleven known introductions through later repairs, one kept and one gained. No precision estimate. G-RECALL-002, G-NULL-001, G-CORPUS-001 still open.
+Files in scripts/corpus/joint_{policy,repairs}.py and benchmarks/studies/joint-policy/. No product change, paid work, policy relaxation or publication.
+Reconsider after broader independent coverage. Disable by omitting this offline experiment.
+
+### D-295 — 2026-12-28 — Measure where historical inputs disappear
+R-01 observation only. Supersedes none. Of 186 changes with no calls, 41 include a matching lexical call of literal shape. No inferred bindings, true negatives or gate status change.
+[Input census](docs/acceptance/2026-12-28-usage-gap.md), scripts/corpus/usage_gap.py. No product change, paid work, external writes or execution of project tests. Recheck after discovery changes.
+
+### D-296 — 2026-12-28 — Replay nested base calls and documented examples offline
+R-01 development measurement only. Supersedes none. Freeze client slices with bounded literal forms, consume selected observers and vary old keyword spelling. No policy change.
+[Study](docs/acceptance/2026-12-28-client-slices.md) found 10 newly comparable changes but no new receipts on 220 changes, 152 attempts. No precision or recall gate met.
+Files in scripts/corpus/{client_slices,slice_audit}.py, tests/test_client_slices.py and benchmarks/studies/client-slices/. No spend or publication. Keep offline pending evidence of new defects.
+
+### D-297 — 2026-12-28 — Isolate new source histories for four-state oracle checks
+E-02 qualification only. Supersedes none. New git-only acquisition screen, independent of development. No product execution, paid calls or external writes.
+[Report](docs/acceptance/2026-12-28-independent-history.md) finds nine four-state witnesses on six projects in a 299-change pilot. One role overlap. No severity or precision labels. G-CORPUS-001 and G-MEASURE-004 remain open.
+Files in scripts/corpus/{history_inputs,history_oracles,maintenance_nodes}.py, tests/test_history_oracles.py and benchmarks/studies/independent-history/. Keep isolated pending independent adjudication.
+
+### D-298 — 2026-12-28 — Exercise previously accepted Python argument spellings offline
+R-01 measurement. Supersedes none. No new certificate class, default change, paid work or publication. Do not promote the result.
+[Compatibility audit](docs/acceptance/2026-12-28-api-drift.md) registered 1,936 changes. No new introduction receipts. One ambiguous grouper change on unlabelled data stays unresolved. G-RECALL-002 and precision gates remain open.
+Files in scripts/corpus/call_{drift,audit}.py, tests/test_call_drift.py and benchmarks/studies/api-drift/. Revisit with independent evidence for interface intent.
+
+### D-301 — 2026-12-28 — Count durable changes for future matched controls
+E-02 data only. Supersedes none. [Census](docs/acceptance/2026-12-28-natural-source-controls.md) rechecked 2,271 changes, 451 retained all additions and 353 had distinct endpoints. No human labels, release gate change, product execution, spending or network.
+Files scripts/corpus/source_controls.py and benchmarks/studies/natural-source-controls/. Revisit after complete cross-role deduplication and independent review. G-NULL-001 remains open.
+
+### D-303 — 2026-12-28 — Validate blind ballot completeness before measurement
+E-02 controller tooling only. Supersedes none. [Procedure](benchmarks/studies/blind-review/protocol.md) binds two distinct ballots and mandatory resolution to every disputed item. Withhold on missing evidence, duplicate IDs, agreement failure or any remaining unresolved label.
+scripts/corpus/blind_ballots.py and tests/test_blind_ballots.py. Fourteen synthetic process checks passed. No human ballots submitted. No authority to infer identity, compute performance, adjudicate or release. G-MEASURE-004 remains open.
+Reassess after an actual independent roster and complete delivery trace exist. No production, spending or external changes.
+
+### D-300 — 2026-12-28 — Compare positional and named calls privately when a parameter moves
+R-01 opt-in extension of D-292. Supersedes none. Last priority only, both forms bind on both versions, no argument text in logs, same two-pair cap, no publication.
+[Development evidence](docs/acceptance/2026-12-28-position-pairs.md) records one lost agreement across 2,012 changes, the same unresolved grouper issue as D-298. No performance claim. Disable by omitting the option.
+Files src/attest/review/{position_pairs,relation_shadow}.py, cli/main.py, tests/test_{position_pairs,relation_shadow}.py and scripts/corpus/position_audit.py. No spend or change of trust, defaults or release status.
+
+### D-302 — 2026-12-28 — Revisit earlier unbracketed development repairs
+R-01/E-02 data preparation only. Supersedes none. Use pinned full histories, exclude all D-290 reserved revisions and keep the same four-state confirmation on all 501 previous misses.
+[Audit](docs/acceptance/2026-12-28-history-recovery.md) found seven distinct introductions after 84 repeat checks. Four introductions appear in the older D-298 screen. All development only.
+Scripts scripts/corpus/recovery_{inputs,trials}.py. No claims, product invocation, policy edits, publication or spend. Require separate blind assessment for future performance claims.
+
+### D-304 — 2026-12-28 — Transfer the frozen D-294 reviewer onto recovered development changes
+R-01 development evidence only. Supersedes none. Restore original sources, project the two exact revisions separately and freeze all inputs before scoring. Preserve empty plans and nonanswers.
+[Audit](docs/acceptance/2026-12-28-recovered-transfer.md) recorded five calls across three introductions, zero seals on seven. Source and repair inventories rechecked. No default or trust change.
+scripts/corpus/transfer_{repository,replay,repairs}.py and two tests. Eight synthetic checks passed. Revisit input generation, never pool earlier scores or count these as holdout.
+
+### D-306 — 2026-12-28 — Try empty sequences at newly changed first or last reads
+R-01 development only. Supersedes none. [Experiment](docs/acceptance/2026-12-28-sequence-boundaries.md) includes an initial zero-request scan and a traversal correction, 20 focused tests passed.
+scripts/corpus/{empty_sequence,sequence_audit,sequence_diagnostic}.py and tests/test_empty_sequence.py. One Click behavior change on 225 changes, confirmed on later repair. Intent unknown, zero receipts.
+Retain the abstention. No pooling, payment, policy or default change. Reconsider with a supported old input contract, never promote a heuristic flow match.
+
+### D-308 — 2026-12-28 — Measure complete private relations with the fixed D-294 runtime rule
+Development study only. Supersedes none. [All 225 changes](docs/acceptance/2026-12-28-private-portfolio.md) retained, 11 comparable, four private lost agreements, zero author output. No control comparison or performance claim.
+scripts/corpus/private_portfolio.py. Corrected collector confusion between fixed and extracted calls. Hashes of both existing ledgers stayed unchanged, no second attempt. No trust, production image or default changes.
+
+### D-309 — 2026-12-28 — Validate two-level Git copies for standard merge-base resolution
+Development input preparation only. Supersedes none. scripts/corpus/shallow_inputs.py and tests/test_shallow_inputs.py require exact objects, original parents and nonabbreviated patch equality.
+[Seven of seven](docs/acceptance/2026-12-28-shallow-inputs.md) merge bases resolved. Two merges require a sibling parent and its tree. Never substitute for two-commit-only input. Three tests passed. No product reruns or changes to D-308.
+
+### D-299 — 2026-12-28 — Qualify the rest of the fixed unseen histories
+E-02 preparation only. Supersedes none. [Audit](docs/acceptance/2026-12-28-history-extension.md) used pinned extra wheels on all 2,090 remaining changes. Fifty confirmations across 46 heads, 600 repeats, 39 heads also sampled as repairs.
+scripts/corpus/history_extension.py, benchmarks/studies/history-extension. No product execution, reviewed truth, cross-batch score or default changes. Preserve overlap before pairing.
+
+### D-305 — 2026-12-28 — Screen version reuse before constructing annotation pairs
+E-02 preparation only. Supersedes none. [Study](docs/acceptance/2026-12-28-history-pairing.md) removes observed version reuse across roles and pairs within each project. Eight unadjudicated pairs in seven projects. No product access.
+scripts/corpus/history_pairing.py and tests/test_history_pairing.py. Four synthetic tests passed. No admission, label substitution, precision or recall estimate.
+
+### D-307 — 2026-12-28 — Check callback result consumption on the private relation surface
+R-01. Last available slot only. [Evidence](docs/acceptance/2026-12-28-callback-pairs.md) records the ordinary runtime's abstention on the single D-293 development opportunity. 83 focused, 180 adjacent, all six shards passed.
+src/attest/review/{callback_pairs,relation_shadow}.py, src/attest/cli/main.py, tests/test_{callback_pairs,relation_shadow}.py and scripts/corpus/callback_pair_audit.py.
+No default, certification, isolation or publication change. Omit the option to disable. No performance claim.
+
+### D-310 — 2026-12-28 — Detect dropped state by comparing a deep copy against the original
+R-01 development only. Supersedes none. [Study](docs/acceptance/2026-12-28-copy-state.md) found one lost agreement in 225 changes. Confirmed the same value loss at the repair parent and restoration after repair. No credit for a private result.
+scripts/corpus/copy_{state,audit,confirmation}.py and tests/test_copy_state.py. Nine tests passed. No change to product, certification, release or spend.
+
+### D-311 — 2026-12-28 — Reexecute the complete fixed offline development policy
+R-01. [Audit](docs/acceptance/2026-12-28-development-policy.md) over 225 exposed changes. Preserve 27 scope refusals, all other abstentions and all 18 previously diagnosed introductions. Require original exact diff and full binary equivalence.
+scripts/corpus/development_{policy,repairs}.py. 98 new trials, two offline receipts, both reproduced across the later fix, twelve repair checks. Both new behavior checks deferred by intent.
+No independent labels, permissions, policy or public output changes. No major recall or precision estimate.
+
+### D-312 — 2026-12-28 — Check deep copy preservation on the existing opt-in relation surface
+R-01. Only use remaining slots, require separately bound constructor and property usage, defer on an unobserved setting. [Study](docs/acceptance/2026-12-28-state-pairs.md) confirms one previously known private difference. 120 focused, 189 adjacent, 2,971 total passed.
+src/attest/review/{state_pairs,relation_shadow}.py, src/attest/cli/main.py, tests/test_{state_pairs,relation_shadow}.py and scripts/corpus/state_pair_audit.py.
+Omit the option to disable. No change to authorization, intent policy, isolation or publishing.
+
+### D-313 — 2026-12-28 — Qualify a separate historical source population
+E-02. [Metadata study](docs/acceptance/2026-12-28-maintenance-window.md). scripts/corpus/maintenance_catalog.py. Freeze named public projects, reject prior sources and preserve inaccessible rows. Independent of development. Correction words are selection evidence only.
+801 possible repairs and 3,183 possible controls. No observations, labels, reviewer inputs or scores.
+
+### D-315 — 2026-12-28 — Repeat control screening in the new maintenance window
+E-02 only. [Census](docs/acceptance/2026-12-28-maintenance-controls.md) with scripts/corpus/maintenance_controls.py. All 3,183 outcomes matched on a second run. 403 non-overlapping candidates. Zero adjudicated controls.
+No product, measurement gate or release change.
+
+### D-317 — 2026-12-28 — Execute a bounded prefix of a lazily produced result
+R-01. [D-311 intervention](docs/acceptance/2026-12-28-generator-consumption.md). scripts/corpus/generator_{consumption,audit}.py and tests/test_generator_consumption.py. Twenty checks passed. 15 calls, 9 comparable prefixes, 6 unstable old representations.
+No seal, product change, independent result or observed precision.
+
+### D-318 — 2026-12-28 — Observe yielded types and public text directly
+R-01. scripts/corpus/generator_values.py and tests/test_generator_values.py. [Separate run](docs/acceptance/2026-12-28-generator-values.md) on every D-317 call. 15 comparable prefixes and zero differences, 47 tests passed.
+Keep D-317's unstable recordings, no relaxation of stability or product change. Prefix equality alone supplies no score.
+
+### D-314 — 2026-12-28 — Qualify maintenance candidates by isolated repeated execution
+E-02. [Study](docs/acceptance/2026-12-28-maintenance-repeats.md), scripts/corpus/maintenance_repeats.py. All 801 D-313 candidates retained. 25 reproducible four-state sequences, 24 distinct introduction revisions, 300 fresh confirmations.
+Identical D-299 runtime and selectors. No admission, semantic label, product access or score.
+
+### D-316 — 2026-12-28 — Disallow either introduction endpoint in the repair census
+E-02. [Nine more pairs](docs/acceptance/2026-12-28-maintenance-pairing.md) in seven new projects. Preserve earlier D-305 results unmodified. Combined 17 pairs in 14 projects awaiting semantic review.
+scripts/corpus/maintenance_pairing.py and tests/test_maintenance_pairing.py, 18 checks passed. No gate or product change.
+
+### D-320 — 2026-12-28 — Prepare separate local whole-change review materials
+E-02. [Drafts](docs/acceptance/2026-12-28-whole-change-packets.md) for 34 changes, two independently shuffled orders. scripts/corpus/whole_change_packets.py and tests/test_whole_change_packets.py. 36 checks passed. Kept local.
+No assignment, dispatch, ballot, permission, human judgment or performance result. D-303 still applies.
+
+### D-321 — 2026-12-28 — Check the broader exposed generator history
+R-01. [Study](docs/acceptance/2026-12-28-lazy-expansion.md) with scripts/corpus/lazy_expansion.py. Frozen membership, existing slots, exclusions and production selection. 2,012 records, 16 attempted changes and 13 comparable changes. Four of 19 pairs lacked changed-line evidence.
+Keep overlaps with D-319 separate. No new difference, promotion or performance claim.
+
+### D-322 — 2026-12-28 — Rerun the entire opt-in policy without a substitute backend
+R-01. [Full census](docs/acceptance/2026-12-28-current-relations.md), scripts/corpus/current_relations.py. Freeze the entire product tree. 225 development changes, 27 scope exclusions, 198 planner runs, 15 comparable changes and four private differences.
+No receipt, new policy, actual delivery or independent accuracy claim. D-311 offline results remain separate.
+
+### D-319 — 2026-12-28 — Compare yielded prefixes for two forms of an iterable
+R-01. [Study](docs/acceptance/2026-12-28-generator-pairs.md). src/attest/review/{generator_pairs,usage_traces,relation_shadow}.py, src/attest/cli/main.py, tests/test_{generator_pairs,relation_shadow}.py and scripts/corpus/generator_pair_audit.py.
+First three deferred for incomplete markers. Digest the full type and text prefix inside the isolated call. New full run produced three agreements. Preserve the refusals. 226 focused, 143 adjacent, 3,039 across six shards. No execution, policy, publishing or default change.
+Disable by omitting the option. Prefix behavior is private and supplies no performance estimate.

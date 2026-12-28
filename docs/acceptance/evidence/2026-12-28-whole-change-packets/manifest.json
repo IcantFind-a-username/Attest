@@ -1,0 +1,28 @@
+{
+  "base": "5ecbdb769ae78cff0a86fb44bde72c6de65fb8b4",
+  "human_labels": 0,
+  "local": {
+    "adjacent.log": "3d11039a4cd2ce304e2797a6da5c3017e96d51bd4a90a2df053928a35c1e7306",
+    "before.sha256": "806251abc3504717ca288d72c55eb4616cf5765a9c28ff653f5fc8c334181654",
+    "check.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "frozen.sha256": "31190c83f2f92268c529df12f97c8516111faec6e0c434d6011a390c64c94cca",
+    "green.log": "ead6ea1b45858fc3310646eaf3a52de2766c76a38864c6f36e0c8fd4e2fb10a3",
+    "order.md": "f438b22e6c04bb6cc226a19c10383b60af0b5149493807a0e35c6af397d6e520",
+    "red.log": "5016347d8ef0b76009a37947bcd83298bd0930f5c75966eacd5740355ca603b6",
+    "run.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "test_whole_change_packets.py": "539f40b2dccf9db244b737969feb5f9b82e84a29f8cb6a996d7d3202e1033d33"
+  },
+  "members": {
+    "benchmarks/studies/blind-review/protocol.md": "d545a03084583376f26abedd8a0bc842fed536eb73b5ec66d38bc42d709da926",
+    "benchmarks/studies/whole-change-packets/protocol.md": "f13d20e876412436c4edd7fd373239a73606eb9730578ad883a9ae8ee2608642",
+    "docs/acceptance/2026-12-28-whole-change-packets.md": "a9fc970c403c6cd3dbe2a1fba432459f6329cf787cfb9b0b67878211e42a2469",
+    "docs/acceptance/evidence/2026-12-28-whole-change-packets/report.json": "10236e912762e15a60074f6e4d99049edc6c01b7c27f79c7742ec84611318836",
+    "scripts/corpus/blind_ballots.py": "75257c3e53237cf36627dff0c4ca8760505b4e2ecdf63187063e8899facfb892",
+    "scripts/corpus/history_pairing.py": "d116067e1112042a00c0d53eb422cfb27dc71f8192b5bc4c13b2353a23df07c9",
+    "scripts/corpus/maintenance_pairing.py": "3bf7adde7ee85364fcdd68fd698ad8779fb557754d95127676bc7814ab0af90e",
+    "scripts/corpus/whole_change_packets.py": "b6ced395366e16537d2290532fbababf5681febcc861d37d1767da25a592f203",
+    "tests/test_whole_change_packets.py": "cde0f771c8cc339cfad75b477157f73a1fd4a11eb73c5cb30398db36a5012d30"
+  },
+  "model_calls": 0,
+  "published": false
+}
