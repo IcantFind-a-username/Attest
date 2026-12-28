@@ -115,6 +115,11 @@ class _Builder:
         self.shared = _declared(source) if project else {}
         self.packaged = "build-system" in self.config or (source / project / "setup.py").is_file()
         self.python = str(target / "venv")
+        self.which: tuple[str, ...] = ()  # the interpreter to take; uv's own choice by default
+
+    def venv(self, place: str) -> None:
+        shutil.rmtree(place, ignore_errors=True)
+        self.run("venv", *self.which, place, network=True)
 
     def run(self, *args: str, network: bool, program: str = "/opt/uv") -> None:
         argv = [
@@ -124,7 +129,8 @@ class _Builder:
             "--ro-bind", str(self.uv), "/opt/uv", "--bind", str(self.source), "/src",
             "--bind", str(self.target), str(self.target), "--chdir", self.cwd,
         ]
-        for name in NETWORK_FILES if network else ():
+        # on Debian /usr/bin/cc is a link to a link in /etc
+        for name in NETWORK_FILES if network else ("/etc/alternatives",):
             if Path(name).exists():
                 argv += ["--ro-bind", str(Path(name).resolve()), name]
         for key, value in {
@@ -152,11 +158,25 @@ class _Builder:
         ready_made = ("--only-binary", ":all:", "--no-sources")
         self.run("pip", "install", "--python", python, *ready_made, *what, network=True)
 
-    def wheel(self) -> Path:
+    def wheel(self, progress: Callable[[str], None]) -> Path:
+        """The Python of the system often cannot compile a module: its headers are a package of
+        their own. A ready-made Python of the same version brings them along."""
+        try:
+            return self.build()
+        except EnvironmentUnavailable as exc:
+            if "Python.h" not in str(exc) or self.which:
+                raise
+        progress("this Python has no headers to compile with; taking a ready-made one")
+        version = next(Path(self.python, "lib").glob("python3*")).name.removeprefix("python")
+        self.which = ("--managed-python", "--python", version)
+        self.venv(self.python)
+        return self.build()
+
+    def build(self) -> Path:
         system = self.config.get("build-system", {})
         requires = system.get("requires") or ["setuptools>=40.8.0"]
         build = str(self.target / "build-venv")
-        self.run("venv", build, network=True)
+        self.venv(build)
         self.install(build, *(str(item) for item in requires))
         answer = self.target / "build-requires.json"
         backend = system.get("build-backend") or "setuptools.build_meta:__legacy__"
@@ -409,11 +429,11 @@ def _install(
         source = Path(scratch) / "src"
         _source(repo, head_sha, source)
         builder = _Builder(target, source, project, uv)
-        builder.run("venv", builder.python, network=True)
+        builder.venv(builder.python)
         wheel, gaps = None, []
         if builder.packaged:
             try:
-                wheel = builder.wheel()
+                wheel = builder.wheel(progress)
             except EnvironmentUnavailable as exc:
                 if "dependencies" not in builder.config.get("project", {}):
                     raise

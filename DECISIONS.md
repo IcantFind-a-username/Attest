@@ -3162,3 +3162,7 @@ Why: boltons and markdown-it-py pin pytest 3, which does not start on Python 3.1
 ### D-334 — 2026-12-28 — A review waits for a login that is about to end, and renews it
 R-01. src/attest/review/agents.py, src/attest/data/agents.toml and tests/test_investigation.py. A session starts only when the token outlasts its time limit. Otherwise the review waits, uses the program once outside the sandbox when 4 minutes are left, and goes on.
 Why: in the last 40 minutes of every 8 hours each session of that agent failed at once. Three reviews lost one judge that way and so could not report what the other judge accepted. The advice to use the program once was wrong: it renews its login only in the last 5 minutes (measured). Reverse: raise in `await_login()` instead of waiting.
+
+### D-335 — 2026-12-28 — A project with C code gets a Python that can compile it
+R-01. src/attest/review/environment.py and tests/test_environment.py. When the build finds no Python.h, the environment is made once more with a ready-made Python of the same version, which has its headers. The build also sees /etc/alternatives, where Debian keeps the link to the compiler.
+Why: the Python of a Debian or Ubuntu system has no headers, so a project with C code and no fallback in Python could not be reviewed at all. Two of 17 prepared changes failed that way. Cost: 108 MB per environment. Reverse: raise the first error in `wheel()`.

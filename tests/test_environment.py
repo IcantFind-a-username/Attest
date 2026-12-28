@@ -172,6 +172,39 @@ def test_a_pytest_that_does_not_start_is_replaced_with_its_plugins(
     assert len(installed) == 1
 
 
+def test_a_project_with_c_code_gets_a_python_that_can_compile(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    builder = environment._Builder(tmp_path, tmp_path, "", tmp_path)
+    Path(builder.python, "lib", "python3.12").mkdir(parents=True)
+    fault = "error: This error likely indicates that a library that provides `Python.h` is needed"
+    steps: list[tuple[str, ...]] = []
+
+    def run(self: Any, *args: str, network: bool, program: str = "/opt/uv") -> None:
+        steps.append(args)
+        if args[0] == "-c":
+            Path(args[2]).write_text("[]")
+        elif args[0] == "build":
+            if fault and not (self.which and "Python.h" in fault):
+                raise environment.EnvironmentUnavailable(fault)
+            (tmp_path / "wheel").mkdir(exist_ok=True)
+            (tmp_path / "wheel" / "a-1-cp312-cp312-linux_x86_64.whl").touch()
+
+    monkeypatch.setattr(environment._Builder, "run", run)
+    said: list[str] = []
+    assert builder.wheel(said.append).name.startswith("a-1-")
+    ready_made = ("venv", "--managed-python", "--python", "3.12")
+    places = [builder.python, str(tmp_path / "build-venv")]
+    assert [step for step in steps if step[0] == "venv"][1:] == [(*ready_made, p) for p in places]
+    assert len(said) == 1
+
+    fault, builder.which = "error: expected ';'", ()  # a fault of the project's own code
+    Path(builder.python, "lib", "python3.12").mkdir(parents=True)
+    with pytest.raises(environment.EnvironmentUnavailable, match="expected"):
+        builder.wheel(said.append)
+    assert len(said) == 1
+
+
 def test_two_reviews_of_one_project_build_its_environment_once(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
