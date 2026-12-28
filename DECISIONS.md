@@ -3158,3 +3158,7 @@ Why: a markdown-it-py change could not be reviewed at all, because its extras fo
 ### D-333 — 2026-12-28 — A pytest that cannot start is replaced by the newest one
 R-01. src/attest/review/environment.py and tests/test_environment.py. After the installation the pinned pytest is started once. If it fails, it and its plugins are replaced by their newest releases; a project under review is never replaced.
 Why: boltons and markdown-it-py pin pytest 3, which does not start on Python 3.12, so no existing test could be run there. Reverse: drop `working_pytest()`.
+
+### D-334 — 2026-12-28 — A review waits for a login that is about to end, and renews it
+R-01. src/attest/review/agents.py, src/attest/data/agents.toml and tests/test_investigation.py. A session starts only when the token outlasts its time limit. Otherwise the review waits, uses the program once outside the sandbox when 4 minutes are left, and goes on.
+Why: in the last 40 minutes of every 8 hours each session of that agent failed at once. Three reviews lost one judge that way and so could not report what the other judge accepted. The advice to use the program once was wrong: it renews its login only in the last 5 minutes (measured). Reverse: raise in `await_login()` instead of waiting.

@@ -172,7 +172,7 @@ so and is `INCOMPLETE`. System libraries that a package needs must be on the mac
 
 A role that crashes, runs out of time or skips a finding makes the review `INCOMPLETE` (exit code 3); it never counts as silence.
 Agents and default models are in `src/attest/data/agents.toml`; `--finder` and `--judge` take `AGENT[:MODEL[:EFFORT]]` and can be
-repeated. An agent sees the system libraries, its program, its login file, the change and its own folder. Its shell commands have
+repeated. When an agent's login would end during a session, the review waits until it can be renewed and says so. An agent sees the system libraries, its program, its login file, the change and its own folder. Its shell commands have
 no network, and project code runs only in Attest's sandbox.
 
 The output is reproduced and reviewed, not certified: there is no receipt, and nothing is posted to a pull request. Two judges

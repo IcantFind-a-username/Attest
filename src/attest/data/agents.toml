@@ -38,6 +38,11 @@ login = "~/.claude/.credentials.json"
 login_env = "CLAUDE_CODE_OAUTH_TOKEN"
 login_token = ["claudeAiOauth", "accessToken"]
 login_expiry = ["claudeAiOauth", "expiresAt"]
+# Run outside of the sandbox when that login is about to end: any use then renews it.
+renew = [
+    "-p", "--model", "haiku", "--tools", "", "--strict-mcp-config", "--setting-sources", "",
+    "--no-session-persistence", "Reply with: ok",
+]
 argv = [
     "-p", "--output-format", "stream-json", "--verbose", "--no-session-persistence",
     "--setting-sources", "", "--strict-mcp-config", "--disable-slash-commands",

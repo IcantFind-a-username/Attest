@@ -6,13 +6,16 @@ the reviewed repository, its history, or anything else in the operator's home di
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import shutil
 import subprocess
+import tempfile
+import threading
 import time
 import tomllib
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from functools import reduce
 from importlib import resources
@@ -23,6 +26,8 @@ from attest.review.sandbox import NETWORK_FILES, QUEUE_DIR, require_sandbox, sys
 
 HOME = "/home/agent"
 WORK = "/work"
+RENEWABLE_S = 240  # a program renews its own login only when that is about to run out
+RENEWAL = threading.Lock()  # one use is enough for all sessions
 
 
 class AgentUnavailable(RuntimeError):
@@ -51,34 +56,59 @@ class Agent:
     login_env: str = ""  # then: the variable that carries the short-lived token alone
     login_token: tuple[str, ...] = ()
     login_expiry: tuple[str, ...] = ()  # milliseconds since the epoch
+    renew: tuple[str, ...] = ()  # a use of the program that costs next to nothing
     env: tuple[tuple[str, str], ...] = ()
 
     @property
     def label(self) -> str:
         return f"{self.name}:{self.model}:{self.effort}"
 
-    def _token(self, needed_s: float) -> str:
-        """The token of the login file. The program cannot renew it, so it must outlast the run."""
+    def _token(self) -> tuple[str, float]:
+        """The token of the login file, and for how many more seconds it is valid."""
         try:
             data = json.loads(self.login.read_text(encoding="utf-8"))
             token, expiry = (
                 reduce(lambda part, key: part[key], path, data)
                 for path in (self.login_token, self.login_expiry)
             )
-            left = float(expiry) / 1000 - time.time()
+            return str(token), float(expiry) / 1000 - time.time()
         except (OSError, ValueError, KeyError, TypeError) as exc:
             raise AgentUnavailable(f"cannot read the login of {self.name}") from exc
-        if left < needed_s:
-            raise AgentUnavailable(
-                f"the login of {self.name} is valid for {max(left, 0) / 60:.0f} more min, the time "
-                f"limit is {needed_s / 60:.0f} min; use the program once to renew it"
-            )
-        return str(token)
 
-    def environment(self, needed_s: float) -> dict[str, str]:
+    def await_login(self, needed_s: float, progress: Callable[[str], None]) -> None:
+        """A session cannot renew the token it got, so the token must outlast it. Otherwise wait
+        until the program can renew its login, and use it once, outside and without any task."""
+        if not self.login_env:
+            return
+        with RENEWAL:
+            uses, told = 0, False
+            while (left := self._token()[1]) < needed_s:
+                if not told:
+                    told = True
+                    progress(f"the login of {self.name} ends in {max(left, 0) / 60:.0f} min; "
+                             "waiting until it can be renewed")
+                if left > RENEWABLE_S:
+                    time.sleep(min(30.0, left - RENEWABLE_S))
+                    continue
+                if not self.renew or uses == 10:
+                    raise AgentUnavailable(
+                        f"the login of {self.name} ran out and was not renewed; log in again"
+                    )
+                if uses:
+                    time.sleep(30)
+                uses += 1
+                with tempfile.TemporaryDirectory() as empty, contextlib.suppress(
+                    subprocess.TimeoutExpired
+                ):
+                    subprocess.run(
+                        [str(self.program), *self.renew], cwd=empty, stdin=subprocess.DEVNULL,
+                        capture_output=True, timeout=120,
+                    )
+
+    def environment(self) -> dict[str, str]:
         """Everything the program sees. A token goes here: a command line is visible to others."""
         values = {"HOME": HOME, "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", **dict(self.env)}
-        return values | ({self.login_env: self._token(needed_s)} if self.login_env else {})
+        return values | ({self.login_env: self._token()[0]} if self.login_env else {})
 
     def command(
         self, workspace: Path, prompt: str, reads: Mapping[str, Path], queue: Path
@@ -109,15 +139,16 @@ class Agent:
 
     def run(
         self, workspace: Path, prompt: str, reads: Mapping[str, Path], queue: Path, log: Path,
-        timeout_s: float,
+        timeout_s: float, progress: Callable[[str], None] = lambda _: None,
     ) -> AgentRun:
         """One uninterrupted session. The transcript stays on this machine, next to the result."""
-        started = time.monotonic()
-        timed_out = False
         try:
-            environment = self.environment(timeout_s)
+            self.await_login(timeout_s, progress)
+            environment = self.environment()
         except AgentUnavailable as exc:
             return AgentRun(1, 0.0, {}, error=str(exc))
+        started = time.monotonic()
+        timed_out = False
         with log.open("wb") as sink:
             process = subprocess.Popen(
                 self.command(workspace, prompt, reads, queue), env=environment,
@@ -185,6 +216,6 @@ def load_agent(spec: str) -> Agent:
         model=model or preset["model"], effort=effort or preset["effort"],
         login=login, login_target=preset.get("login_target", ""), argv=tuple(preset["argv"]),
         login_env=preset.get("login_env", ""), login_token=tuple(preset.get("login_token", ())),
-        login_expiry=tuple(preset.get("login_expiry", ())),
+        login_expiry=tuple(preset.get("login_expiry", ())), renew=tuple(preset.get("renew", ())),
         env=tuple(preset.get("env", {}).items()),
     )

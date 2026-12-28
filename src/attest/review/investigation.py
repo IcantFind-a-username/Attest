@@ -241,6 +241,7 @@ class _Runner:
                 "Read TASK.md in the current directory and carry it out completely. "
                 f"You are stopped after {self.timeout_s / 60:.0f} minutes.",
                 {"/change": self.change}, queue, self.record / f"{name}.log", self.timeout_s,
+                self.progress,
             )
         self.result.roles.append({
             "role": name, "agent": agent.label, "exit": run.exit_code, "tokens": run.tokens,

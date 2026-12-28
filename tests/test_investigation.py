@@ -10,10 +10,11 @@ import time
 from dataclasses import replace
 from functools import partial
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
-from attest.review import investigation
+from attest.review import agents, investigation
 from attest.review.agents import Agent, AgentUnavailable
 from attest.review.investigation import (
     Finding,
@@ -204,18 +205,40 @@ def test_a_group_named_by_either_judge_makes_one_alert() -> None:
     assert group_alerts(found) == [["a", "b", "c"], ["d"]]
 
 
-def test_a_token_login_shows_the_program_the_token_and_not_the_renewal_key(tmp_path: Path) -> None:
+def token_agent(tmp_path: Path, minutes: float) -> Agent:
     given = replace(
         agent(tmp_path, "yes"), login_target="", login_env="TOKEN", login_token=("o", "access"),
         login_expiry=("o", "until"), env=(("QUIET", "1"),),
     )
-    until = (time.time() + 600) * 1000
+    until = (time.time() + minutes * 60) * 1000
     given.login.write_text(json.dumps({"o": {"access": "a1", "renew": "r1", "until": until}}))
-    values = given.environment(needed_s=300)
-    assert values == {"HOME": "/home/agent", "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8",
-                      "QUIET": "1", "TOKEN": "a1"}
+    return given
+
+
+def test_a_token_login_shows_the_program_the_token_and_not_the_renewal_key(tmp_path: Path) -> None:
+    given = token_agent(tmp_path, 10)
+    assert given.environment() == {"HOME": "/home/agent", "PATH": "/usr/bin:/bin",
+                                   "LANG": "C.UTF-8", "QUIET": "1", "TOKEN": "a1"}
     command = " ".join(given.command(tmp_path, "p", {}, tmp_path))
     assert "a1" not in command and str(given.login) not in command
-    # it could not renew a token that ends during the run, so it does not start
-    with pytest.raises(AgentUnavailable, match="valid for (9|10) more min"):
-        given.environment(needed_s=3600)
+
+
+def test_a_session_waits_until_the_login_can_be_renewed_and_outlasts_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    given = token_agent(tmp_path, 10)
+    later = json.dumps({"o": {"access": "a2", "until": (time.time() + 30000) * 1000}})
+    given.program.write_text(f"#!/bin/sh\ntest $1 = hello && echo '{later}' > {given.login}\n")
+    clock, slept = time.time, [0.0]
+    said: list[str] = []
+    # not the functions of the module itself: subprocess sleeps while it waits, too
+    monkeypatch.setattr(agents, "time", SimpleNamespace(
+        time=lambda: clock() + sum(slept), sleep=slept.append))
+    given.await_login(300, said.append)
+    assert (slept, said) == ([0.0], [])  # long enough
+    with pytest.raises(AgentUnavailable, match="log in again"):
+        given.await_login(3600, said.append)  # this program has no way to renew it
+    assert 355 < sum(slept) < 365 and "ends in 10 min" in said[0]
+    given = replace(given, renew=("hello",))
+    given.await_login(3600, said.append)
+    assert given.environment()["TOKEN"] == "a2" and sum(slept) < 365
