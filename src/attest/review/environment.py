@@ -1,0 +1,387 @@
+"""Prepare an interpreter with a project's dependencies, so that any project can be reviewed.
+
+No step has both a network and foreign code to run:
+
+1. network, no code: fetch the project's build tools as ready-made wheels;
+2. no network: the project's own build runs and makes a wheel;
+3. network, no code: install that wheel's dependencies, again only as ready-made wheels.
+
+The modules of every project in the repository are then taken out of the installed packages. They
+must come from the base or head tree; a copy left behind would answer for both sides and hide every
+difference.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+import tomllib
+import zipfile
+from collections import Counter
+from collections.abc import Callable, Sequence
+from dataclasses import replace
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+from attest.review.sandbox import (
+    NETWORK_FILES,
+    Interpreter,
+    SandboxUnavailable,
+    export_tree,
+    require_sandbox,
+    system_mounts,
+)
+
+STEP_TIMEOUT_S = 900
+COMPILED = (".c", ".cc", ".cpp", ".cxx", ".h", ".hpp", ".pyx", ".pxd", ".pxi", ".rs", ".f90")
+DECLARATIONS = re.compile(
+    r"(.*/)?(pyproject\.toml|setup\.(py|cfg)|[^/]*requirements[^/]*\.(txt|in))"
+)
+REQUIREMENTS = ("*requirements*.txt", "requirements/*.txt", "tests/*requirements*.txt")
+NO_WHEEL = re.compile(r"Wheels are required for `([A-Za-z0-9._-]+)`")
+VERSION_FILES = ("version.py", "_version.py")
+# what a build backend says it needs besides the declared requirements
+ASK_BACKEND = """
+import functools, importlib, json, sys
+answer, backend, *paths = sys.argv[1:]
+sys.path[:] = [*paths, *filter(None, sys.path)]
+module, _, attribute = backend.partition(":")
+found = importlib.import_module(module)
+found = functools.reduce(getattr, filter(None, attribute.split(".")), found)
+hook = getattr(found, "get_requires_for_build_wheel", lambda: [])
+wanted = list(hook())
+with open(answer, "w") as file:
+    json.dump(wanted, file)
+"""
+
+
+class EnvironmentUnavailable(SandboxUnavailable):
+    """The project's dependencies could not be installed, so its code cannot be run."""
+
+
+def _git(repo: Path, *args: str) -> str:
+    done = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, check=True)
+    return done.stdout.decode("utf-8", errors="replace")
+
+
+def project_dir(files: Sequence[str], changed: Sequence[str]) -> str:
+    """The directory of the project that most changed Python files belong to; "" is the root."""
+    homes = {
+        str(PurePosixPath(name).parent) for name in files
+        if PurePosixPath(name).name in ("pyproject.toml", "setup.py")
+    }
+    votes = Counter(
+        next((str(up) for up in PurePosixPath(name).parents if str(up) in homes), ".")
+        for name in changed if name.endswith(".py")
+    )
+    best = votes.most_common(1)[0][0] if votes else "."
+    return "" if best == "." else best
+
+
+def import_roots(tracked: Sequence[str], modules: Sequence[str]) -> list[str]:
+    """The tree directories from which the wheel's ``modules`` are imported, the largest first."""
+    by_name: dict[str, list[str]] = {}
+    for path in tracked:
+        by_name.setdefault(PurePosixPath(path).name, []).append(path)
+    places = [
+        [
+            path[: -len(module)].rstrip("/") for path in by_name.get(PurePosixPath(module).name, [])
+            if path == module or path.endswith("/" + module)
+        ]
+        for module in modules
+    ]
+    votes = Counter(homes[0] for homes in places if len(homes) == 1)
+    for homes in places:
+        if len(homes) > 1:  # it goes where the others went, else to the outermost place
+            votes[max(homes, key=lambda home: (votes[home], -len(home)))] += 1
+    return [root for root, _ in votes.most_common()]
+
+
+def _declared(home: Path) -> dict[str, Any]:
+    path = home / "pyproject.toml"
+    return tomllib.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+
+class _Builder:
+    def __init__(self, target: Path, source: Path, project: str, uv: Path) -> None:
+        self.target, self.source, self.uv = target, source, uv
+        self.cwd = str(PurePosixPath("/src", project))
+        self.config = _declared(source / project)
+        self.shared = _declared(source) if project else {}
+        self.packaged = "build-system" in self.config or (source / project / "setup.py").is_file()
+        self.python = str(target / "venv")
+
+    def run(self, *args: str, network: bool, program: str = "/opt/uv") -> None:
+        argv = [
+            require_sandbox(), "--unshare-all", *(["--share-net"] if network else []),
+            "--die-with-parent", "--new-session", "--clearenv", *system_mounts(),
+            "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
+            "--ro-bind", str(self.uv), "/opt/uv", "--bind", str(self.source), "/src",
+            "--bind", str(self.target), str(self.target), "--chdir", self.cwd,
+        ]
+        for name in NETWORK_FILES if network else ():
+            if Path(name).exists():
+                argv += ["--ro-bind", str(Path(name).resolve()), name]
+        for key, value in {
+            "PATH": "/usr/bin:/bin", "HOME": "/tmp", "LANG": "C.UTF-8",
+            "UV_CACHE_DIR": str(self.target / "cache"), "UV_NO_PROGRESS": "1",
+            "UV_PYTHON_INSTALL_DIR": str(self.target / "python"), "UV_LINK_MODE": "copy",
+            # the project's settings for its own developers, such as a pinned uv version
+            "UV_NO_CONFIG": "1",
+            **({} if network else {"UV_OFFLINE": "1"}),
+        }.items():
+            argv += ["--setenv", key, value]
+        step = f"{Path(program).name} {' '.join(args[:2])[:40]}".split("\n")[0]
+        try:
+            done = subprocess.run(
+                [*argv, program, *args], stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                errors="replace", timeout=STEP_TIMEOUT_S,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise EnvironmentUnavailable(f"{step} took over {STEP_TIMEOUT_S} s") from exc
+        if done.returncode != 0:
+            tail = "\n".join((done.stdout + done.stderr).strip().splitlines()[-12:])
+            raise EnvironmentUnavailable(f"{step} failed:\n{tail}")
+
+    def install(self, python: str, *what: str) -> None:
+        ready_made = ("--only-binary", ":all:", "--no-sources")
+        self.run("pip", "install", "--python", python, *ready_made, *what, network=True)
+
+    def wheel(self) -> Path:
+        system = self.config.get("build-system", {})
+        requires = system.get("requires") or ["setuptools>=40.8.0"]
+        build = str(self.target / "build-venv")
+        self.run("venv", build, network=True)
+        self.install(build, *(str(item) for item in requires))
+        answer = self.target / "build-requires.json"
+        backend = system.get("build-backend") or "setuptools.build_meta:__legacy__"
+        self.run("-c", ASK_BACKEND, str(answer), str(backend), *system.get("backend-path", []),
+                 network=False, program=f"{build}/bin/python")
+        if more := json.loads(answer.read_text(encoding="utf-8")):
+            self.install(build, *(str(item) for item in more))
+        self.run("build", "--wheel", "--python", self.python, "--out-dir",
+                 str(self.target / "wheel"), network=False)
+        found = sorted((self.target / "wheel").glob("*.whl"))
+        if len(found) != 1:
+            raise EnvironmentUnavailable("the project's build made no single wheel")
+        return found[0]
+
+    def tests(self) -> list[str]:
+        """What the project declares for its tests, as arguments for an installation."""
+        # a monorepo often declares them once, at its root
+        places = {"/src/pyproject.toml": self.shared, f"{self.cwd}/pyproject.toml": self.config}
+        groups = [
+            f"{path}:{name}" for path, config in places.items()
+            for name in config.get("dependency-groups", {})
+            if "test" in name.lower() or name.lower() == "dev"
+        ]
+        files = self.requirement_files()
+        return [
+            *(part for name in groups for part in ("--group", name)),
+            *(part for name in files for part in ("-r", name)),
+        ]
+
+    def install_project(self, wheel: Path | None, progress: Callable[[str], None]) -> None:
+        """The project's dependencies, with all extras. A package without a ready-made wheel is
+        left out, and all of the tests' needs when they contradict the rest."""
+        listed = self.config.get("project", {})
+        extras = ",".join(_extras(wheel)) if wheel else ""
+        own = [f"{wheel}[{extras}]" if extras else str(wheel)] if wheel else (
+            ["-r", "pyproject.toml", "--all-extras"] if listed else []
+        )
+        tests = self.tests()
+        skipped = self.target / "skipped.txt"
+        skipped.touch()
+        while True:
+            try:
+                return self.install(
+                    self.python, "--excludes", str(skipped), "pytest", *own, *tests
+                )
+            except EnvironmentUnavailable as exc:
+                names = skipped.read_text(encoding="utf-8").split()
+                missing = set(NO_WHEEL.findall(str(exc))) - {*names, "pytest"}
+                if not missing and not tests:
+                    raise
+                if not missing:
+                    progress(f"installing without the needs of the tests: {exc}")
+                    tests = []
+                else:
+                    progress(f"no ready-made wheel, left out: {', '.join(sorted(missing))}")
+                    skipped.write_text("\n".join([*names, *sorted(missing)]), encoding="utf-8")
+
+    def requirement_files(self) -> list[str]:
+        home = Path(self.source, self.cwd.removeprefix("/src").lstrip("/"))
+        named = [
+            path.relative_to(home).as_posix() for pattern in REQUIREMENTS
+            for path in sorted(home.glob(pattern)) if path.is_file()
+        ]
+        chosen = [name for name in named if "test" in name.lower()]
+        if not self.packaged or not chosen:
+            chosen += [name for name in named if PurePosixPath(name).stem == "requirements"]
+        for name in chosen:
+            # the project itself is there already
+            lines = (home / name).read_text(encoding="utf-8", errors="replace").splitlines()
+            kept = [line for line in lines if not re.match(r"\s*(-e|--editable|\.)", line)]
+            (home / name).write_text("\n".join(kept) + "\n", encoding="utf-8")
+        return list(dict.fromkeys(chosen))
+
+
+def _extras(wheel: Path) -> list[str]:
+    with zipfile.ZipFile(wheel) as archive:
+        name = next(n for n in archive.namelist() if n.endswith(".dist-info/METADATA"))
+        lines = archive.read(name).decode("utf-8", errors="replace").splitlines()
+    return [line.partition(":")[2].strip() for line in lines if line.startswith("Provides-Extra:")]
+
+
+def _normal(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def _own_projects(source: Path, tracked: Sequence[str]) -> set[str]:
+    """The names of all projects that live in the repository."""
+    names = set()
+    for path in tracked:
+        if PurePosixPath(path).name == "pyproject.toml":
+            try:
+                config = tomllib.loads((source / path).read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue  # such as a fixture of the project's own tests
+            names.add(_normal(str(config.get("project", {}).get("name", ""))))
+    return names - {""}
+
+
+def _separate(target: Path, source: Path, wheel: Path | None, tracked: Sequence[str]) -> list[str]:
+    """Take the repository's modules out of the installed packages. Files that only a build makes
+    (compiled modules, version files) are kept aside for both trees. Returns the import roots."""
+    packages = next((target / "venv" / "lib").glob("python*/site-packages"))
+    built = _normal(wheel.name.split("-")[0]) if wheel else ""
+    names = _own_projects(source, tracked) | {built}
+    known = set(tracked)
+    roots: list[str] = []
+    for info in sorted(packages.glob("*.dist-info"), key=lambda p: _normal(p.name) != built):
+        name = _normal(info.name.removesuffix(".dist-info").rsplit("-", 1)[0])
+        if name not in names or not (info / "RECORD").is_file():
+            continue
+        lines = (info / "RECORD").read_text(encoding="utf-8").splitlines()
+        own = [
+            path for line in lines if (path := line.rsplit(",", 2)[0].strip('"'))
+            and not {"..", "__pycache__", "/"} & set(PurePosixPath(path).parts)
+            and not PurePosixPath(path).parts[0].endswith((".dist-info", ".data"))
+        ]
+        found = import_roots(tracked, [path for path in own if path.endswith(".py")])
+        if not found:
+            if name == built:
+                raise EnvironmentUnavailable("cannot tell where the project's modules are")
+            continue  # something else that only shares the name
+        for path in own:
+            installed = packages / path
+            if not installed.is_file():
+                continue
+            # next to the package it belongs to, wherever that is in the tree
+            top = PurePosixPath(path).parts[0]
+            home = next(
+                (r for r in found if any(k.startswith(str(PurePosixPath(r, top))) for k in known)),
+                found[0],
+            )
+            # a sibling comes from its last release, so only what no tree can hold is taken from it
+            made = name == built or installed.suffix == ".so" or installed.name in VERSION_FILES
+            if made and not any(str(PurePosixPath(r, path)) in known for r in found):
+                kept = target / "generated" / home / path
+                kept.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(installed, kept)
+            installed.unlink()
+        roots += [root for root in found if root not in roots]
+    return roots
+
+
+def _source(repo: Path, sha: str, target: Path) -> None:
+    """The tree of ``sha`` as a repository of one commit with the project's nearest tag: many
+    builds list their files and derive their version with git. A real clone would fail wherever
+    ``repo`` itself is a partial one."""
+    export_tree(repo, sha, target)
+    identity = ("-c", "user.name=attest", "-c", "user.email=attest@localhost")
+    plain = ("core.hooksPath=/dev/null", "commit.gpgSign=false", "tag.gpgSign=false")
+    quiet = [part for setting in plain for part in ("-c", setting)]
+    _git(target, "init", "-q", "--template=")
+    # the files as they are: the tree's own attributes may ask for conversions
+    (target / ".git" / "info").mkdir()
+    (target / ".git" / "info" / "attributes").write_text(
+        "* -text !eol !filter !working-tree-encoding\n", encoding="utf-8"
+    )
+    _git(target, *quiet, "add", "-A", "-f")
+    _git(target, *identity, *quiet, "commit", "-q", "--no-verify", "-m", "reviewed tree")
+    try:
+        tag = _git(repo, "describe", "--tags", "--abbrev=0", sha).strip()
+    except subprocess.CalledProcessError:
+        return
+    _git(target, *quiet, "tag", tag)
+
+
+def _compared(python: Interpreter, changed: Sequence[str]) -> Interpreter:
+    """Both trees run the compiled modules of head, so a change to their sources stays unseen."""
+    sources = [name for name in changed if name.endswith(COMPILED)]
+    if not sources or not any(Path(python.generated or "/dev/null").rglob("*.so")):
+        return python
+    gap = f"changes to compiled sources were not compared: {', '.join(sources[:5])}"
+    return replace(python, gaps=[*python.gaps, gap])
+
+
+def prepare(
+    repo: Path, base_sha: str, head_sha: str, progress: Callable[[str], None] = lambda _: None
+) -> Interpreter:
+    """An interpreter for the project changed at ``head_sha``, built once per set of
+    declarations."""
+    program = shutil.which("uv")
+    if program is None:
+        raise EnvironmentUnavailable("no interpreter for this project: install uv or give --python")
+    listing = [line.split("\t", 1) for line in _git(repo, "ls-tree", "-r", head_sha).splitlines()]
+    tracked = [path for _, path in listing]
+    changed = _git(repo, "diff", "--name-only", base_sha, head_sha).splitlines()
+    project = project_dir(tracked, changed)
+    inputs = [
+        f"{blob} {path}" for blob, path in listing
+        if DECLARATIONS.fullmatch(path) or path.endswith(COMPILED)
+    ]
+    key = hashlib.sha256("\n".join(["v5", project, *inputs]).encode()).hexdigest()[:16]
+    target = repo / ".attest" / "environments" / key
+    ready = target / "ready.json"
+    if ready.is_file():
+        values = json.loads(ready.read_text(encoding="utf-8"))
+        return _compared(Interpreter(**values), changed)
+
+    progress(f"installing the dependencies of {project or 'the project'}")
+    shutil.rmtree(target, ignore_errors=True)
+    target.mkdir(parents=True)
+    with tempfile.TemporaryDirectory(prefix="source-", dir=target) as scratch:
+        source = Path(scratch) / "src"
+        _source(repo, head_sha, source)
+        builder = _Builder(target, source, project, Path(program).resolve())
+        builder.run("venv", builder.python, network=True)
+        wheel, gaps = None, []
+        if builder.packaged:
+            try:
+                wheel = builder.wheel()
+            except EnvironmentUnavailable as exc:
+                if "dependencies" not in builder.config.get("project", {}):
+                    raise
+                progress(f"continuing without a build of the project: {exc}")
+                gaps.append("the project's build failed, so nothing that it makes can be run")
+        builder.install_project(wheel, progress)
+        roots = _separate(target, source, wheel, tracked)
+        if wheel is None:
+            own = [str(PurePosixPath(project, "src")), project]
+            roots = [*own, *(root for root in roots if root not in own)]
+    for waste in ("cache", "build-venv", "wheel"):
+        shutil.rmtree(target / waste, ignore_errors=True)
+    found = Interpreter.inspect(str(target / "venv" / "bin" / "python"))
+    made = target / "generated"
+    values = {
+        "program": found.program, "prefix": found.prefix, "packages": found.packages,
+        "roots": roots, "generated": str(made) if made.is_dir() else "", "gaps": gaps,
+    }
+    ready.write_text(json.dumps(values, indent=1), encoding="utf-8")
+    return _compared(Interpreter(**values), changed)

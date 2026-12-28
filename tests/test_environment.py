@@ -1,0 +1,63 @@
+"""How an environment is taken apart, so that both trees supply their own modules."""
+
+from __future__ import annotations
+
+import zipfile
+from pathlib import Path
+
+from attest.review.environment import _extras, _separate, import_roots, project_dir
+
+
+def test_the_changed_project_of_a_monorepo_is_the_one_prepared() -> None:
+    files = ["pyproject.toml", "core/pyproject.toml", "core/src/a.py", "tools/x.py"]
+    assert project_dir(files, ["core/src/a.py", "core/src/b.py", "tools/x.py"]) == "core"
+    assert project_dir(files, ["tools/x.py", "README.md"]) == ""
+    assert project_dir(files, ["README.md"]) == ""
+
+
+def test_import_roots_follow_the_built_modules() -> None:
+    tracked = ["core/src/pkg/__init__.py", "core/src/pkg/a.py", "tests/pkg/a.py", "plug/ext/b.py"]
+    assert import_roots(tracked, ["pkg/__init__.py"]) == ["core/src"]
+    assert import_roots(tracked, ["pkg/a.py", "pkg/__init__.py"]) == ["core/src"]
+    assert import_roots(tracked, ["ext/b.py", "ext/generated.py"]) == ["plug"]
+
+
+def _install(packages: Path, name: str, files: dict[str, str]) -> None:
+    info = packages / f"{name}-1.0.dist-info"
+    info.mkdir(parents=True)
+    for path, text in files.items():
+        (packages / path).parent.mkdir(parents=True, exist_ok=True)
+        (packages / path).write_text(text)
+    (info / "RECORD").write_text("".join(f"{path},,\n" for path in files))
+
+
+def test_no_installed_copy_of_the_reviewed_code_is_left(tmp_path: Path) -> None:
+    packages = tmp_path / "venv" / "lib" / "python3.12" / "site-packages"
+    _install(packages, "my_lib", {
+        "lib/__init__.py": "", "lib/a.py": "", "lib/_version.py": "v = 1", "lib/fast.so": "",
+    })
+    _install(packages, "my_plugin", {"plugin/__init__.py": "", "plugin/gone.py": ""})
+    _install(packages, "other", {"other/__init__.py": ""})
+    source = tmp_path / "source"
+    projects = {"pyproject.toml": "my-lib", "plugin/pyproject.toml": "my.plugin"}
+    for path, name in projects.items():
+        (source / path).parent.mkdir(parents=True, exist_ok=True)
+        (source / path).write_text(f'[project]\nname = "{name}"\n')
+    tracked = [*projects, "src/lib/__init__.py", "src/lib/a.py", "plugin/src/plugin/__init__.py"]
+
+    roots = _separate(tmp_path, source, Path("my_lib-1.0-py3-none-any.whl"), tracked)
+
+    assert roots == ["src", "plugin/src"]
+    left = {p.relative_to(packages).as_posix() for p in packages.rglob("*") if p.is_file()}
+    assert {path for path in left if "dist-info" not in path} == {"other/__init__.py"}
+    made = tmp_path / "generated"
+    kept = {p.relative_to(made).as_posix() for p in made.rglob("*") if p.is_file()}
+    # what the tree lacks comes from the build; a sibling's removed module does not come back
+    assert kept == {"src/lib/_version.py", "src/lib/fast.so"}
+
+
+def test_extras_are_read_from_the_wheel(tmp_path: Path) -> None:
+    wheel = tmp_path / "a-1-py3-none-any.whl"
+    with zipfile.ZipFile(wheel, "w") as archive:
+        archive.writestr("a-1.dist-info/METADATA", "Name: a\nProvides-Extra: http2\n\ntext\n")
+    assert _extras(wheel) == ["http2"]

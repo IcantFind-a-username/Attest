@@ -3111,3 +3111,8 @@ Disable by omitting the option. Prefix behavior is private and supplies no perfo
 R-01. [Usage](docs/contributing.md). src/attest/review/{sandbox,agents,investigation}.py, src/attest/data/{agents.toml,finder.md,judge.md}, src/attest/cli/main.py and tests/test_investigation.py.
 Finders with full access to both trees, replay by Attest (three runs per side), two blind judges who must both agree. Local login, no paid API call. No receipt, gate, default or Action change.
 Why: the fixed pipeline hits 2 of 18 known introductions (D-311). Recall and precision of this command are not measured. Posting its alerts needs an owner decision, because judges are not a certificate. Reverse: remove the command.
+
+### D-324 — 2026-12-28 — Build a project's environment without giving foreign code a network
+R-01. [Usage](docs/contributing.md). src/attest/review/{environment,sandbox,investigation}.py, src/attest/cli/main.py and tests/test_environment.py.
+`uv` in three sandbox steps: fetch build tools (network, no code), build (code, no network), fetch dependencies as wheels (network, no code). The repository's own modules are removed from the result.
+Why: a review needed a hand-made interpreter, so no unknown project could be reviewed. A left-over installed copy would answer for base and head alike and hide each difference. Reverse: require `--python`.

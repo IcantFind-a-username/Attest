@@ -19,14 +19,10 @@ from importlib import resources
 from pathlib import Path
 from typing import Any
 
-from attest.review.sandbox import QUEUE_DIR, require_sandbox, system_mounts
+from attest.review.sandbox import NETWORK_FILES, QUEUE_DIR, require_sandbox, system_mounts
 
 HOME = "/home/agent"
 WORK = "/work"
-HOST_FILES = (
-    "/etc/ssl", "/etc/ca-certificates", "/etc/resolv.conf", "/etc/hosts", "/etc/nsswitch.conf",
-    "/etc/passwd", "/etc/group",
-)
 
 
 class AgentUnavailable(RuntimeError):
@@ -98,7 +94,7 @@ class Agent:
         if self.login_target:
             # writable, because the program renews its own login in place
             argv += ["--bind", str(self.login), str(Path(HOME, self.login_target))]
-        for name in HOST_FILES:
+        for name in NETWORK_FILES:
             if Path(name).exists():
                 argv += ["--ro-bind", str(Path(name).resolve()), name]
         return [

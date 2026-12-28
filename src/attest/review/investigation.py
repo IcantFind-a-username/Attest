@@ -279,13 +279,15 @@ def investigate(
     if not finders or len(judges) < 2:
         raise InvestigationError("at least one finder and two judges are needed")
     started = time.monotonic()
-    result = Investigation(make_task_id(f"{base_sha}:{head_sha}"), base_sha, head_sha)
+    result = Investigation(
+        make_task_id(f"{base_sha}:{head_sha}"), base_sha, head_sha, problems=[*interpreter.gaps]
+    )
     record = repo / ".attest" / "investigations" / result.task_id
     record.mkdir(parents=True)
     change = work_root(repo) / "investigation" / result.task_id
     try:
         for side, sha in (("base", base_sha), ("head", head_sha)):
-            export_tree(repo, sha, change / side, interpreter.packages)
+            export_tree(repo, sha, change / side, interpreter)
         diff = _git_text(repo, "diff", "--no-color", "--no-ext-diff", base_sha, head_sha)
         title = _git_text(repo, "log", "--reverse", "--format=%B", f"{base_sha}..{head_sha}")
         (change / "change.diff").write_text(diff, encoding="utf-8")

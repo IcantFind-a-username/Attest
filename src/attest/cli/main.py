@@ -691,8 +691,9 @@ def cmd_investigate(args: argparse.Namespace) -> int:
     """A local, opt-in review by the operator's own command-line agents. Posts nothing."""
     from attest.review import investigation
     from attest.review.agents import AgentUnavailable, default_roles, load_agent
+    from attest.review.environment import prepare
     from attest.review.run import resolve_full_sha
-    from attest.review.sandbox import Interpreter, SandboxUnavailable, default_interpreter
+    from attest.review.sandbox import Interpreter, SandboxUnavailable, local_interpreter
 
     repo = Path(args.repo).resolve()
     if args.base.startswith("-") or args.head.startswith("-"):
@@ -703,14 +704,19 @@ def cmd_investigate(args: argparse.Namespace) -> int:
     if not base or not head or base == head:
         print("error: --base and --head must name two different, related commits", file=sys.stderr)
         return 2
+
+    def progress(line: str) -> None:
+        print(line, file=sys.stderr, flush=True)
+
     try:
+        python = args.python or local_interpreter(repo)
         result = investigation.investigate(
             repo, base_sha=base, head_sha=head,
             finders=[load_agent(spec) for spec in args.finder or default_roles("finders")],
             judges=[load_agent(spec) for spec in args.judge or default_roles("judges")],
-            interpreter=Interpreter.inspect(args.python or default_interpreter(repo)),
-            timeout_s=args.agent_timeout,
-            progress=lambda line: print(line, file=sys.stderr, flush=True),
+            interpreter=Interpreter.inspect(python) if python
+            else prepare(repo, base, head, progress),
+            timeout_s=args.agent_timeout, progress=progress,
         )
     except (AgentUnavailable, SandboxUnavailable, investigation.InvestigationError) as exc:
         print(f"error: not reviewed: {exc}", file=sys.stderr)
@@ -781,7 +787,8 @@ def main(argv: list[str] | None = None) -> int:
     p_inv.add_argument("--head", default="HEAD")
     p_inv.add_argument(
         "--python", default=None,
-        help="interpreter with the project's dependencies (default: .venv/bin/python of the repo)",
+        help="interpreter with the project's dependencies (default: .venv/bin/python of the repo; "
+        "without one, uv installs the declared dependencies into .attest/environments)",
     )
     p_inv.add_argument(
         "--finder", action="append", metavar="AGENT[:MODEL[:EFFORT]]", help="repeat for several"

@@ -13,12 +13,11 @@ import os
 import shutil
 import stat
 import subprocess
-import sys
 import tarfile
 import tempfile
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -31,6 +30,11 @@ MAX_SCRIPT_BYTES = 200_000
 MAX_OUTPUT_CHARS = 20_000
 QUEUE_DIR = ".queue"
 CLIENT_NAME = "run.py"
+# what a program needs from /etc to reach the network
+NETWORK_FILES = (
+    "/etc/ssl", "/etc/ca-certificates", "/etc/resolv.conf", "/etc/hosts", "/etc/nsswitch.conf",
+    "/etc/passwd", "/etc/group",
+)
 
 # The client only needs the standard library, and it is the one path from the agent's shell to
 # project code. It carries the script's text, so no path crosses the namespace boundary.
@@ -102,6 +106,9 @@ class Interpreter:
     program: str
     prefix: str
     packages: str
+    roots: Sequence[str] = ("src", "")  # where the tree's modules are imported from
+    generated: str = ""  # files that only the project's build makes, laid out like the tree
+    gaps: Sequence[str] = ()  # why some of the project's code cannot be run or compared
 
     @classmethod
     def inspect(cls, python: str) -> Interpreter:
@@ -123,14 +130,23 @@ def _git(repo: Path, *args: str) -> bytes:
     return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, check=True).stdout
 
 
-def export_tree(repo: Path, sha: str, target: Path, packages: str = "") -> None:
-    """The committed files of ``sha``. Version modules written at build time are missing from a
-    commit; the installed package supplies them when there is one."""
+def export_tree(repo: Path, sha: str, target: Path, python: Interpreter | None = None) -> None:
+    """The committed files of ``sha``. Modules written at build time are missing from a commit;
+    the prepared build, or the installed package, supplies them when there is one."""
     target.mkdir(parents=True)
     with tarfile.open(fileobj=io.BytesIO(_git(repo, "archive", sha))) as archive:
         archive.extractall(target, filter="data")
-    if not packages:
+    if python is None:
         return
+    if python.generated:
+        made = Path(python.generated)
+        for path in made.rglob("*"):
+            inside = target / path.relative_to(made)
+            if path.is_file() and not inside.exists():
+                inside.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(path, inside)
+        return
+    packages = python.packages
     for root in (target / "src", target):
         for package in sorted(root.iterdir()) if root.is_dir() else ():
             installed = Path(packages) / package.name
@@ -162,7 +178,9 @@ class Sandbox:
         for key, value in {
             "PATH": "/usr/bin:/bin", "HOME": "/tmp", "LANG": "C.UTF-8",
             "PYTHONDONTWRITEBYTECODE": "1",
-            "PYTHONPATH": f"/tree/src:/tree:{python.packages}",
+            "PYTHONPATH": ":".join(
+                [*(f"/tree/{root}".rstrip("/") for root in python.roots), python.packages]
+            ),
         }.items():
             argv += ["--setenv", key, value]
         return argv
@@ -262,6 +280,7 @@ def broker(workspace: Path, sandbox: Sandbox, workers: int = 2) -> Iterator[Path
         shutil.rmtree(queue, ignore_errors=True)
 
 
-def default_interpreter(repo: Path) -> str:
+def local_interpreter(repo: Path) -> str | None:
+    """The interpreter of the project's own virtual environment, if it has one."""
     local = repo / ".venv" / "bin" / "python"
-    return str(local) if local.exists() else sys.executable
+    return str(local) if local.exists() else None

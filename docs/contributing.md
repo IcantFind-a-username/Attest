@@ -151,8 +151,13 @@ offsets.py:6  zone(1) vs zone(1.0)  lost_agreement (base: same repr, head: value
 key and has no entry in the spend ledger. It needs Linux with `bwrap`; Docker is not used.
 
 ```bash
-.venv/bin/attest --repo /path/to/project investigate --base main --python /path/to/project/.venv/bin/python
+.venv/bin/attest --repo /path/to/project investigate --base main
 ```
+
+The project's dependencies come from `--python`, else from the project's `.venv`, else Attest installs them with `uv`. It keeps
+network and foreign code apart: build tools and dependencies are fetched as ready-made wheels, and the project's own build runs
+without network. A package without a wheel is left out and named. If the build fails or compiled sources changed, the review says
+so and is `INCOMPLETE`. System libraries that a package needs must be on the machine.
 
 1. Two finders each read the diff and both trees and hand in findings with a standalone script.
 2. Attest replays every script three times on base and three times on head, without network or secrets. Base must pass every
