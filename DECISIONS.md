@@ -3166,3 +3166,7 @@ Why: in the last 40 minutes of every 8 hours each session of that agent failed a
 ### D-335 — 2026-12-28 — A project with C code gets a Python that can compile it
 R-01. src/attest/review/environment.py and tests/test_environment.py. When the build finds no Python.h, the environment is made once more with a ready-made Python of the same version, which has its headers. The build also sees /etc/alternatives, where Debian keeps the link to the compiler.
 Why: the Python of a Debian or Ubuntu system has no headers, so a project with C code and no fallback in Python could not be reviewed at all. Two of 17 prepared changes failed that way. Cost: 108 MB per environment. Reverse: raise the first error in `wheel()`.
+
+### D-336 — 2026-12-28 — Another agent goes on when a finder's session is cut short
+R-01. src/attest/review/investigation.py and tests/test_investigation.py. The findings of the cut session are kept, and the next agent reads the change from the start. The pass is complete when one of its sessions ended whole. A session stopped at its time limit is not repeated.
+Why: 9 of 28 first sessions of development reviews were cut by their service and handed in 5.2 findings on average, whole ones 14.4; 7 of the first 9 reviews of the fixed version were INCOMPLETE for this reason. The effect on recall is not measured. Cost: one more session for each cut one. Reverse: return after the first readable list in `find()`.

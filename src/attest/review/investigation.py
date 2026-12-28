@@ -260,11 +260,13 @@ class _Runner:
 
     def find(
         self, name: str, agents: Sequence[Agent], known: Sequence[Finding] | None = None
-    ) -> list[Finding]:
+    ) -> list[Finding] | None:
         """What the first agent hands in. With ``known`` it looks for what those findings miss.
-        When its service ends the session without a result, for example because it takes the change
-        for an attack, the next agent reads the change."""
+        When its service ends the session, for example because it takes the change for an attack,
+        the next agent reads the change as well, and what the first one had handed in is kept.
+        None means that no agent handed in a list."""
         problems: list[str] = []
+        found: list[Finding] | None = None
         task, files = _prompt("finder.md"), {}
         if known is not None:
             task += _prompt("finder-again.md")
@@ -275,18 +277,22 @@ class _Runner:
         for number, agent in enumerate(agents, 1):
             place = name if number == 1 else f"{name}-{number}"
             workspace, run = self.role(place, agent, task, files)
+            trouble = self.trouble(place, run)
             try:
-                findings, dropped = read_findings(workspace, name)
+                findings, dropped = read_findings(workspace, place)
             except (OSError, ValueError) as exc:
-                problems += [*self.trouble(name, run), f"{name}: no usable result: {exc}"]
-                if run.timed_out:
-                    break
-                self.progress(f"{name}: {agent.label} gave no result")
-                continue
-            self.result.problems += [*self.trouble(name, run), *dropped]
-            return findings
+                trouble.append(f"{place}: no usable result: {exc}")
+            else:
+                found = [*(found or []), *findings]
+                self.result.problems += dropped
+            if not trouble:
+                return found  # one whole session is enough
+            problems += trouble
+            if run.timed_out:
+                break
+            self.progress(f"{place}: {agent.label} did not finish")
         self.result.problems += problems
-        return []
+        return found
 
     def judge(
         self, name: str, agent: Agent, findings: Sequence[Finding], again: bool
@@ -377,17 +383,16 @@ def investigate(
         agents = [[a, *[b for b in finders if b.label != a.label][:1]] for a in finders]
         names = [f"finder{n}" for n in range(1, len(finders) + 1)]
         with ThreadPoolExecutor(len(finders)) as pool:
-            for found in pool.map(runner.find, names, agents):
-                result.findings.extend(found)
-        lost = {p.split(":")[0] for p in result.problems if ": no usable result" in p}
-        if lost == set(names):
+            lists = list(pool.map(runner.find, names, agents))
+        if all(found is None for found in lists):
             raise InvestigationError("; ".join(result.problems))
+        result.findings.extend(f for found in lists for f in found or [])
         progress(f"{len(finders)} finder(s) look for what {len(result.findings)} finding(s) miss")
         known = list(result.findings)
         with ThreadPoolExecutor(len(finders)) as pool:
             again = [f"{name}-again" for name in names]
             for found in pool.map(lambda n, a: runner.find(n, a, known), again, agents):
-                result.findings.extend(found)
+                result.findings.extend(found or [])
 
         progress(f"replaying {len(result.findings)} finding(s), {REPLAYS} times on each side")
         with ThreadPoolExecutor(3) as pool:

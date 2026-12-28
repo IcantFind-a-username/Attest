@@ -72,6 +72,9 @@ else:
                  "correction": "only odd numbers", "reason": ""} for f in findings]
     pathlib.Path("verdicts.json").write_text(json.dumps(verdicts if model != "omit" else []))
 print(json.dumps({"usage": {"input_tokens": 5}}))
+if model == "cut" and "finder" in task.splitlines()[0]:
+    print(json.dumps({"type": "error", "message": "cut short by the service"}))
+    sys.exit(1)
 '''
 
 
@@ -189,6 +192,16 @@ def test_another_agent_takes_the_place_of_a_finder_that_was_refused(repo: Path) 
     assert len(result.alerts) == 2 and result.complete
     ends = {r["role"]: (r["exit"], r["error"]) for r in result.roles}
     assert ends["finder2"] == (7, "refused by the service") and ends["finder2-2"] == (0, "")
+
+
+def test_another_agent_goes_on_when_a_finder_is_cut_short_and_its_list_is_kept(repo: Path) -> None:
+    result = run(repo, ["cut", "yes"], ["yes", "yes"])
+    names = {f.id.rsplit("-", 1)[0] for f in result.findings}
+    assert names == {"finder1", "finder1-2", "finder2",
+                     "finder1-again", "finder1-again-2", "finder2-again"}
+    assert result.complete and len({f.id for f in result.findings}) == len(result.findings)
+    result = run(repo, ["cut", "crash"], ["yes", "yes"])  # nobody finishes: found, but not whole
+    assert len(result.alerts) == 2 and not result.complete
 
 
 def test_a_review_without_a_working_finder_is_an_error(repo: Path) -> None:
