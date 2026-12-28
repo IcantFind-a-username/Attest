@@ -8,10 +8,12 @@ import subprocess
 import sys
 import time
 from dataclasses import replace
+from functools import partial
 from pathlib import Path
 
 import pytest
 
+from attest.review import investigation
 from attest.review.agents import Agent, AgentUnavailable
 from attest.review.investigation import (
     Finding,
@@ -21,7 +23,7 @@ from attest.review.investigation import (
     investigate,
     render,
 )
-from attest.review.sandbox import Interpreter
+from attest.review.sandbox import Interpreter, Sandbox
 
 # The scripted agent plays both roles. As a finder it hands in one real regression, one script that
 # fails in the same way on base, one that head passes and one defect in a function that base lacks.
@@ -48,6 +50,8 @@ if "finder" in task.splitlines()[0]:
         known = [f["title"] for f in json.loads(pathlib.Path("found.json").read_text())]
         assert {*scripts} <= {*known}, known
         scripts = {"late.py": "from lib import half\\nassert half(-1) == -0.5, half(-1)\\n"}
+    if model == "slow":
+        scripts["slow.py"] = "import time\\ntime.sleep(60)\\n"
     for name, text in scripts.items():
         pathlib.Path(name).write_text(text)
     exits = [subprocess.run([sys.executable, "run.py", side, [*scripts][0]]).returncode
@@ -165,6 +169,17 @@ def test_judges_who_differ_judge_once_more_and_must_still_agree(
         item = json.loads((seen / "findings.json").read_text())[0]
         assert item["your_verdict"]["report"] is False
         assert [v["report"] for v in item["other_verdicts"]] == [True]
+
+
+def test_a_replay_that_is_cut_off_is_a_gap_and_not_silence(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(investigation, "Sandbox", partial(Sandbox, timeout_s=4))
+    result = run(repo, ["slow"], ["yes", "yes"])
+    slow = [f for f in result.findings if f.title == "slow.py"]
+    assert [f.replay for f in slow] == [{"base": [124]}] * 2  # not tried again after the first cut
+    assert [p.split(":")[0] for p in result.problems] == [f.id for f in slow]
+    assert result.alerts and not result.complete
 
 
 def test_another_agent_takes_the_place_of_a_finder_that_was_refused(repo: Path) -> None:

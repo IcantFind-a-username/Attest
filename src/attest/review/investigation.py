@@ -140,20 +140,21 @@ def read_findings(workspace: Path, finder: str) -> tuple[list[Finding], list[str
     return findings, dropped
 
 
-def replay(sandbox: Sandbox, finding: Finding) -> None:
-    """Valid means: head fails every time, nothing was cut off, and base always does otherwise.
+def replay(sandbox: Sandbox, finding: Finding) -> bool:
+    """Valid means: head fails every time, and base always does otherwise.
     When base passes, the finding is a regression. When base fails in another way, for example
-    because it lacks the feature, the finding is about behavior that the change adds."""
-    runs: dict[str, list[RunResult]] = {
-        side: [sandbox.script(side, finding.script) for _ in range(REPLAYS)]
-        for side in ("base", "head")
-    }
-    finding.replay = {side: [run.exit_code for run in done] for side, done in runs.items()}
-    finding.failure = runs["head"][0].output[-1500:]
-    if any(run.timed_out for done in runs.values() for run in done) or not all(
-        run.exit_code for run in runs["head"]
-    ):
-        return
+    because it lacks the feature, the finding is about behavior that the change adds.
+    Returns False when a run was cut off: then nothing is known about the finding."""
+    runs: dict[str, list[RunResult]] = {"base": [], "head": []}
+    for side, done in runs.items():
+        while len(done) < REPLAYS and not (done and done[-1].timed_out):
+            done.append(sandbox.script(side, finding.script))
+        finding.replay[side] = [run.exit_code for run in done]
+        finding.failure = done[-1].output[-1500:]
+        if done[-1].timed_out:
+            return False
+    if not all(run.exit_code for run in runs["head"]):
+        return True
     if all(run.exit_code == 0 for run in runs["base"]):
         finding.valid = True
     elif all(run.exit_code for run in runs["base"]):
@@ -161,6 +162,7 @@ def replay(sandbox: Sandbox, finding: Finding) -> None:
         finding.base_failure = runs["base"][0].output[-1500:]
         ends = [{_last_line(run.output) for run in runs[side]} for side in ("base", "head")]
         finding.valid = not ends[0] & ends[1]  # the same end is an old defect or a broken script
+    return True
 
 
 def _last_line(text: str) -> str:
@@ -388,7 +390,11 @@ def investigate(
 
         progress(f"replaying {len(result.findings)} finding(s), {REPLAYS} times on each side")
         with ThreadPoolExecutor(3) as pool:
-            list(pool.map(lambda f: replay(runner.sandbox, f), result.findings))
+            ended = list(pool.map(lambda f: replay(runner.sandbox, f), result.findings))
+        result.problems += [
+            f"{f.id}: the replay was cut off at the time limit"
+            for f, whole in zip(result.findings, ended, strict=True) if not whole
+        ]
         valid = [f for f in result.findings if f.valid]
         if valid:
             progress(f"{len(judges)} judges at work on {len(valid)} reproduced finding(s)")
