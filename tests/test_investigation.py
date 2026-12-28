@@ -6,11 +6,13 @@ import json
 import shutil
 import subprocess
 import sys
+import time
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
-from attest.review.agents import Agent
+from attest.review.agents import Agent, AgentUnavailable
 from attest.review.investigation import (
     Finding,
     Investigation,
@@ -142,3 +144,20 @@ def test_a_group_named_by_either_judge_makes_one_alert() -> None:
 
     found = [finding("a", 1, 1), finding("b", 1, 2), finding("c", 2, 2), finding("d", 3, 3)]
     assert group_alerts(found) == [["a", "b", "c"], ["d"]]
+
+
+def test_a_token_login_shows_the_program_the_token_and_not_the_renewal_key(tmp_path: Path) -> None:
+    given = replace(
+        agent(tmp_path, "yes"), login_target="", login_env="TOKEN", login_token=("o", "access"),
+        login_expiry=("o", "until"), env=(("QUIET", "1"),),
+    )
+    until = (time.time() + 600) * 1000
+    given.login.write_text(json.dumps({"o": {"access": "a1", "renew": "r1", "until": until}}))
+    values = given.environment(needed_s=300)
+    assert values == {"HOME": "/home/agent", "PATH": "/usr/bin:/bin", "LANG": "C.UTF-8",
+                      "QUIET": "1", "TOKEN": "a1"}
+    command = " ".join(given.command(tmp_path, "p", {}, tmp_path))
+    assert "a1" not in command and str(given.login) not in command
+    # it could not renew a token that ends during the run, so it does not start
+    with pytest.raises(AgentUnavailable, match="valid for (9|10) more min"):
+        given.environment(needed_s=3600)

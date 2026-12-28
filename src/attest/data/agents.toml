@@ -24,3 +24,31 @@ argv = [
     "-c", "approval_policy=\"never\"", "--color", "never", "--json",
     "--model", "{model}", "--effort", "{effort}", "{prompt}",
 ]
+
+[agents.claude]
+program = "claude"
+search = ["~/.local/bin/claude"]
+program_root_levels = 1
+model = "claude-opus-5-6"
+effort = "high"
+login = "~/.claude/.credentials.json"
+# Only the short-lived token goes in. Every session on the machine shares the renewal key of
+# this login; a program that renewed it in here would log all of them out.
+login_env = "CLAUDE_CODE_OAUTH_TOKEN"
+login_token = ["claudeAiOauth", "accessToken"]
+login_expiry = ["claudeAiOauth", "expiresAt"]
+argv = [
+    "-p", "--output-format", "stream-json", "--verbose", "--no-session-persistence",
+    "--setting-sources", "", "--strict-mcp-config", "--disable-slash-commands",
+    "--tools", "Bash,Read,Write,Edit", "--allowedTools", "Bash,Read,Write,Edit",
+    "--settings", """{"sandbox": {"enabled": true, "failIfUnavailable": true,
+        "autoAllowBashIfSandboxed": true, "allowUnsandboxedCommands": false,
+        "network": {"allowedDomains": []}}}""",
+    "--model", "{model}", "--effort", "{effort}", "{prompt}",
+]
+
+[agents.claude.env]
+CLAUDE_CODE_SUBPROCESS_ENV_SCRUB = "1"  # keeps the token out of the shell commands
+CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1"
+CLAUDE_CODE_DISABLE_AUTO_MEMORY = "1"
+DISABLE_AUTOUPDATER = "1"
