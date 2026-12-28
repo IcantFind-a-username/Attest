@@ -3150,3 +3150,7 @@ The final yes is no independent agreement: each judge has read the other. Develo
 ### D-331 — 2026-12-28 — A cut-off replay is a gap, and a wrong side remark no longer holds a finding
 R-01. src/attest/review/investigation.py and src/attest/data/judge.md. A script that hits the time limit is named and makes the review INCOMPLETE. A judge corrects a wrong side remark in `correction`, which is printed with the alert.
 Why: a finding whose script ran too long vanished without a word. A real crash was held because its claim overstated how many other calls are affected. Reverse: return nothing from `replay()`, and restore the former question 1.
+
+### D-332 — 2026-12-28 — An extra that contradicts the rest is left out
+R-01. src/attest/review/environment.py and tests/test_environment.py. When the installer names extras that cannot go together, one is left out at a time and said so; the extras for tests stay longest.
+Why: a markdown-it-py change could not be reviewed at all, because its extras for tests and for documentation contradict each other. Reverse: let the installation with all extras decide.

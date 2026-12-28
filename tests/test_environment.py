@@ -123,6 +123,30 @@ def test_extras_are_read_from_the_wheel(tmp_path: Path) -> None:
     assert _extras(wheel) == ["http2"]
 
 
+def test_extras_that_contradict_each_other_do_not_stop_the_review(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    wheel = tmp_path / "a-1-py3-none-any.whl"
+    with zipfile.ZipFile(wheel, "w") as archive:
+        extras = "".join(f"Provides-Extra: {name}\n" for name in ("testing", "r_t_d", "cli"))
+        archive.writestr("a-1.dist-info/METADATA", f"Name: a\n{extras}\ntext\n")
+    tried: list[str] = []
+
+    def install(_: Any, python: str, *what: str) -> None:
+        tried.append(next(part for part in what if part.startswith(str(wheel))))
+        if "testing" in tried[-1] and "r_t_d" in tried[-1]:
+            raise environment.EnvironmentUnavailable(
+                "pip install failed:\nAnd because you require a[testing] and a[r-t-d], we can "
+                "conclude that your requirements are unsatisfiable."
+            )
+
+    monkeypatch.setattr(environment._Builder, "install", install)
+    said: list[str] = []
+    environment._Builder(tmp_path, tmp_path, "", tmp_path).install_project(wheel, said.append)
+    assert tried == [f"{wheel}[testing,r_t_d,cli]", f"{wheel}[testing,cli]"]
+    assert said == ["left out, because it contradicts the rest: the extra r_t_d"]
+
+
 def test_two_reviews_of_one_project_build_its_environment_once(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

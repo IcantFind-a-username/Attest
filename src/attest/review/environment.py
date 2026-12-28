@@ -188,16 +188,16 @@ class _Builder:
 
     def install_project(self, wheel: Path | None, progress: Callable[[str], None]) -> None:
         """The project's dependencies, with all extras. A package without a ready-made wheel is
-        left out, and all of the tests' needs when they contradict the rest."""
+        left out, an extra that contradicts the rest as well, and at last the tests' needs."""
         listed = self.config.get("project", {})
-        extras = ",".join(_extras(wheel)) if wheel else ""
-        own = [f"{wheel}[{extras}]" if extras else str(wheel)] if wheel else (
-            ["-r", "pyproject.toml", "--all-extras"] if listed else []
-        )
+        extras = _extras(wheel) if wheel else []
         tests = self.tests()
         skipped = self.target / "skipped.txt"
         skipped.touch()
         while True:
+            own = [f"{wheel}[{','.join(extras)}]" if extras else str(wheel)] if wheel else (
+                ["-r", "pyproject.toml", "--all-extras"] if listed else []
+            )
             try:
                 return self.install(
                     self.python, "--excludes", str(skipped), "pytest", *own, *tests
@@ -205,14 +205,18 @@ class _Builder:
             except EnvironmentUnavailable as exc:
                 names = skipped.read_text(encoding="utf-8").split()
                 missing = set(NO_WHEEL.findall(str(exc))) - {*names, "pytest"}
-                if not missing and not tests:
-                    raise
-                if not missing:
+                clash = [name for name in extras if f"[{_normal(name)}]" in str(exc)]
+                if missing:
+                    progress(f"no ready-made wheel, left out: {', '.join(sorted(missing))}")
+                    skipped.write_text("\n".join([*names, *sorted(missing)]), encoding="utf-8")
+                elif clash:  # one at a time, and what the tests need stays longest
+                    extras.remove(out := min(reversed(clash), key=lambda name: "test" in name))
+                    progress(f"left out, because it contradicts the rest: the extra {out}")
+                elif tests:
                     progress(f"installing without the needs of the tests: {exc}")
                     tests = []
                 else:
-                    progress(f"no ready-made wheel, left out: {', '.join(sorted(missing))}")
-                    skipped.write_text("\n".join([*names, *sorted(missing)]), encoding="utf-8")
+                    raise
 
     def requirement_files(self) -> list[str]:
         home = Path(self.source, self.cwd.removeprefix("/src").lstrip("/"))
