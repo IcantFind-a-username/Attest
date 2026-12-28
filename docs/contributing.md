@@ -159,11 +159,12 @@ network and foreign code apart: build tools and dependencies are fetched as read
 without network. A package without a wheel is left out and named. If the build fails or compiled sources changed, the review says
 so and is `INCOMPLETE`. System libraries that a package needs must be on the machine.
 
-1. Two finders each read the diff and both trees and hand in findings with a standalone script.
+1. Two finders each read the diff and both trees and hand in findings with a standalone script. A finding is a regression, or
+   new behavior that does not do what the project promises.
    When a service ends a finder without a result, for example because it takes the change for an attack, the other agent takes
    its place.
-2. Attest replays every script three times on base and three times on head, without network or secrets. Base must pass every
-   time, head must fail every time.
+2. Attest replays every script three times on base and three times on head, without network or secrets. Head must fail
+   every time. Base must pass every time (a regression) or fail every time in a different way (new behavior).
 3. Two judges who do not see each other answer six questions about each finding that is left. One "no" holds it back.
 4. Findings with one root cause become one alert. Everything stays in `.attest/investigations/<task>/` of the reviewed project.
 

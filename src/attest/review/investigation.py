@@ -34,10 +34,10 @@ from attest.review.sandbox import (
 )
 from attest.review.workdir import work_root
 
-SCHEMA = "attest.investigation.v1"
+SCHEMA = "attest.investigation.v2"
 REPLAYS = 3
 MAX_FINDINGS_PER_FINDER = 40
-QUESTIONS = ("reproduced", "supported", "base_right", "caused", "unintended", "harm")
+QUESTIONS = ("reproduced", "supported", "expected_right", "caused", "unintended", "harm")
 IMPACTS = ("major", "minor", "rare")
 
 
@@ -56,8 +56,10 @@ class Finding:
     trigger: str
     severity: str
     script: str  # the source text
+    kind: str = "regression"  # or "new": wrong behavior that base did not have yet
     replay: dict[str, list[int]] = field(default_factory=dict)
     failure: str = ""
+    base_failure: str = ""  # only for the kind "new"
     valid: bool = False
     verdicts: list[dict[str, Any]] = field(default_factory=list)
     endorsed: bool = False
@@ -136,18 +138,30 @@ def read_findings(workspace: Path, finder: str) -> tuple[list[Finding], list[str
 
 
 def replay(sandbox: Sandbox, finding: Finding) -> None:
-    """Valid means: base passes every time, head fails every time, and nothing was cut off."""
+    """Valid means: head fails every time, nothing was cut off, and base always does otherwise.
+    When base passes, the finding is a regression. When base fails in another way, for example
+    because it lacks the feature, the finding is about behavior that the change adds."""
     runs: dict[str, list[RunResult]] = {
         side: [sandbox.script(side, finding.script) for _ in range(REPLAYS)]
         for side in ("base", "head")
     }
     finding.replay = {side: [run.exit_code for run in done] for side, done in runs.items()}
     finding.failure = runs["head"][0].output[-1500:]
-    finding.valid = (
-        not any(run.timed_out for done in runs.values() for run in done)
-        and all(run.exit_code == 0 for run in runs["base"])
-        and all(run.exit_code != 0 for run in runs["head"])
-    )
+    if any(run.timed_out for done in runs.values() for run in done) or not all(
+        run.exit_code for run in runs["head"]
+    ):
+        return
+    if all(run.exit_code == 0 for run in runs["base"]):
+        finding.valid = True
+    elif all(run.exit_code for run in runs["base"]):
+        finding.kind = "new"
+        finding.base_failure = runs["base"][0].output[-1500:]
+        ends = [{_last_line(run.output) for run in runs[side]} for side in ("base", "head")]
+        finding.valid = not ends[0] & ends[1]  # the same end is an old defect or a broken script
+
+
+def _last_line(text: str) -> str:
+    return (text.strip().splitlines() or [""])[-1]
 
 
 def read_verdicts(workspace: Path, expected: Sequence[str]) -> dict[str, dict[str, Any]]:
@@ -261,8 +275,9 @@ class _Runner:
     def judge(self, name: str, agent: Agent, findings: list[Finding]) -> bool:
         listed = [
             {
-                "id": f.id, "title": f.title, "claim": f.claim, "file": f.file, "line": f.line,
-                "trigger": f.trigger, "script": f"{f.id}.py", "head_output": f.failure,
+                "id": f.id, "kind": f.kind, "title": f.title, "claim": f.claim, "file": f.file,
+                "line": f.line, "trigger": f.trigger, "script": f"{f.id}.py",
+                "head_output": f.failure, "base_output": f.base_failure,
             }
             for f in findings
         ]
@@ -362,11 +377,11 @@ def render(result: Investigation) -> str:
     for number, group in enumerate(result.alerts, 1):
         first, *others = [result.finding(name) for name in group]
         lines += [
-            f"{number}. [{first.impact}] {first.title}",
+            f"{number}. [{first.impact}, {first.kind}] {first.title}",
             f"   {first.file}:{first.line}",
             f"   {first.claim}",
             f"   Trigger: {first.trigger}",
-            f"   Head says: {(first.failure.splitlines() or ['(no output)'])[-1][:300]}",
+            f"   Head says: {(_last_line(first.failure) or '(no output)')[:300]}",
             f"   Reproduce: python .attest/investigations/{result.task_id}/alert-{number}.py",
             *(f"   Same cause: {other.title}" for other in others),
             "",
@@ -376,7 +391,7 @@ def render(result: Investigation) -> str:
     lines += [
         f"{len(result.alerts)} alert(s) from {len(result.findings)} finding(s): {invalid} did not "
         f"replay, {held} held back by a judge. {result.elapsed_s / 60:.1f} min.",
-        "Reproduced on base and head and endorsed by every judge; not certified.",
+        "Reproduced by execution and endorsed by every judge; not certified.",
     ]
     if not result.complete:
         lines += ["INCOMPLETE REVIEW:", *(f"  {problem}" for problem in result.problems)]

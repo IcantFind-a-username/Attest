@@ -3121,3 +3121,9 @@ Why: a review needed a hand-made interpreter, so no unknown project could be rev
 R-01. src/attest/review/investigation.py, src/attest/data/finder.md and tests/test_investigation.py.
 The replacement gets the unchanged task. A finder that ran out of time is not replaced, and judges are never replaced: two makers must agree on an alert. Finders know their time limit and write each finding at once.
 Why: one service refused 4 of 16 finder sessions on ordinary changes; the review then went on with one reader. Reverse: drop the second entry of `agents` in `investigate`.
+
+### D-326 — 2026-12-28 — Look for defects in new behavior, not only for regressions
+R-01. src/attest/review/investigation.py, src/attest/data/{finder,judge}.md, docs/contributing.md and tests/test_investigation.py.
+A script that fails on base in another way than on head is a finding of the kind `new`. A failure with the same last line on both sides is dropped: old defect or broken script. Judges need a written promise, a sibling feature or a plain failure (internal error, hang, lost data) as the measure of what is right.
+Why: of 79 recent fixes traced in 10 public projects, 31 repaired a function that the introducing commit had added. Judged by title, at least 13 of these concern behavior that base did not have; a search for regressions cannot see them.
+Reverse: drop the branch for `new` in `replay` and the paragraphs for that kind in the two prompts.

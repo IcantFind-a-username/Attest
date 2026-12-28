@@ -24,7 +24,8 @@ from attest.review.investigation import (
 from attest.review.sandbox import Interpreter
 
 # The scripted agent plays both roles. As a finder it hands in one real regression, one script that
-# also fails on base and one that head passes. As a judge it answers with what MODEL names.
+# fails in the same way on base, one that head passes and one defect in a function that base lacks.
+# As a judge it answers with what MODEL names.
 AGENT = '''\
 #!/usr/bin/python3
 import json, os, pathlib, subprocess, sys
@@ -40,6 +41,7 @@ if "finder" in task.splitlines()[0]:
         "real.py": "from lib import half\\nassert half(3) == 1.5, half(3)\\n",
         "both.py": "raise SystemExit(1)\\n",
         "fine.py": "import lib\\n",
+        "new.py": "from lib import third\\nassert third(6) == 2\\nassert third(4) > 1, third(4)\\n",
     }
     for name, text in scripts.items():
         pathlib.Path(name).write_text(text)
@@ -52,10 +54,10 @@ if "finder" in task.splitlines()[0]:
 else:
     findings = json.loads(pathlib.Path("findings.json").read_text())
     yes = model != "no"
-    answers = dict.fromkeys(
-        ["reproduced", "supported", "base_right", "caused", "unintended", "harm", "report"], True)
+    answers = dict.fromkeys(["reproduced", "supported", "expected_right", "caused", "unintended",
+                             "harm", "report"], True)
     answers["supported"] = answers["report"] = yes
-    verdicts = [{"id": f["id"], **answers, "group": 1, "impact": "major", "objection": "",
+    verdicts = [{"id": f["id"], **answers, "group": f["kind"], "impact": "major", "objection": "",
                  "reason": ""} for f in findings]
     pathlib.Path("verdicts.json").write_text(json.dumps(verdicts if model != "omit" else []))
 print(json.dumps({"usage": {"input_tokens": 5}}))
@@ -79,8 +81,9 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     repo = tmp_path / "repo"
     repo.mkdir()
     git(repo, "init", "-q")
-    for body in ("n / 2", "n // 2"):
-        (repo / "lib.py").write_text(f"def half(n):\n    return {body}\n")
+    third = "\n\ndef third(n):\n    return n // 3\n"
+    for body, more in (("n / 2", ""), ("n // 2", third)):
+        (repo / "lib.py").write_text(f"def half(n):\n    return {body}\n{more}")
         git(repo, "add", "lib.py")
         git(repo, "commit", "-qm", f"half is {body}")
     return repo
@@ -110,8 +113,13 @@ def test_only_the_replayed_and_endorsed_finding_is_reported(repo: Path) -> None:
     replays = {f.title: (f.replay, f.valid) for f in result.findings if f.finder == "finder1"}
     assert replays["real.py"] == ({"base": [0, 0, 0], "head": [1, 1, 1]}, True)
     assert not replays["both.py"][1] and not replays["fine.py"][1]
-    assert result.alerts == [["finder1-1", "finder2-1"]]  # one cause, one alert
-    assert result.complete and "1. [major] real.py" in render(result)
+    assert replays["new.py"] == ({"base": [1, 1, 1], "head": [1, 1, 1]}, True)
+    new = result.finding("finder1-4")
+    assert (new.kind, new.failure.splitlines()[-1]) == ("new", "AssertionError: 1")
+    assert "cannot import name 'third'" in new.base_failure
+    # one cause, one alert
+    assert result.alerts == [["finder1-1", "finder2-1"], ["finder1-4", "finder2-4"]]
+    assert result.complete and "1. [major, regression] real.py" in render(result)
 
     record = repo / ".attest" / "investigations" / result.task_id
     assert "Head says: AssertionError: 1" in render(result)
@@ -120,7 +128,7 @@ def test_only_the_replayed_and_endorsed_finding_is_reported(repo: Path) -> None:
     assert seen["home"] == ["agent"] and "change" in seen["root"]
     assert not {"root", "srv", "var"} & set(seen["root"])
     row = json.loads((repo / ".attest" / "ledger.jsonl").read_text().splitlines()[-1])
-    assert (row["kind"], row["valid"], row["alerts"]) == ("investigation", 2, 1)
+    assert (row["kind"], row["valid"], row["alerts"]) == ("investigation", 4, 2)
     assert not list(repo.parent.glob("attest-*/**/base"))  # the exported trees are gone
 
 
@@ -134,7 +142,7 @@ def test_one_judge_is_enough_to_hold_a_finding_back(repo: Path, second: str) -> 
 
 def test_another_agent_takes_the_place_of_a_finder_that_was_refused(repo: Path) -> None:
     result = run(repo, ["yes", "crash"], ["yes", "yes"])
-    assert result.alerts == [["finder1-1", "finder2-1"]] and result.complete
+    assert len(result.alerts) == 2 and result.complete
     ends = {r["role"]: (r["exit"], r["error"]) for r in result.roles}
     assert ends["finder2"] == (7, "refused by the service") and ends["finder2-2"] == (0, "")
 
