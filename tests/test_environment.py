@@ -5,7 +5,17 @@ from __future__ import annotations
 import zipfile
 from pathlib import Path
 
-from attest.review.environment import _extras, _separate, import_roots, project_dir
+import pytest
+
+from attest.review.environment import (
+    EnvironmentUnavailable,
+    _compared,
+    _extras,
+    _separate,
+    import_roots,
+    project_dir,
+)
+from attest.review.sandbox import Interpreter
 
 
 def test_the_changed_project_of_a_monorepo_is_the_one_prepared() -> None:
@@ -45,15 +55,57 @@ def test_no_installed_copy_of_the_reviewed_code_is_left(tmp_path: Path) -> None:
         (source / path).write_text(f'[project]\nname = "{name}"\n')
     tracked = [*projects, "src/lib/__init__.py", "src/lib/a.py", "plugin/src/plugin/__init__.py"]
 
-    roots = _separate(tmp_path, source, Path("my_lib-1.0-py3-none-any.whl"), tracked)
+    roots, released = _separate(tmp_path, source, Path("my_lib-1.0-py3-none-any.whl"), tracked)
 
     assert roots == ["src", "plugin/src"]
+    assert released == []
     left = {p.relative_to(packages).as_posix() for p in packages.rglob("*") if p.is_file()}
     assert {path for path in left if "dist-info" not in path} == {"other/__init__.py"}
     made = tmp_path / "generated"
     kept = {p.relative_to(made).as_posix() for p in made.rglob("*") if p.is_file()}
     # what the tree lacks comes from the build; a sibling's removed module does not come back
     assert kept == {"src/lib/_version.py", "src/lib/fast.so"}
+
+
+def _workspace(source: Path, projects: dict[str, str]) -> None:
+    for path, name in projects.items():
+        (source / path).parent.mkdir(parents=True, exist_ok=True)
+        (source / path).write_text(f'[project]\nname = "{name}"\n')
+
+
+def test_a_project_without_modules_gets_those_of_its_members(tmp_path: Path) -> None:
+    packages = tmp_path / "venv" / "lib" / "python3.12" / "site-packages"
+    wheel = Path("lib-1.0-py3-none-any.whl")
+    projects = {"pyproject.toml": "lib", "slim/pyproject.toml": "lib-slim"}
+    _workspace(tmp_path / "source", projects)
+    _install(packages, "lib", {})
+    with pytest.raises(EnvironmentUnavailable):
+        _separate(tmp_path, tmp_path / "source", wheel, [*projects])
+    _install(packages, "lib_slim", {"lib/__init__.py": ""})
+
+    found = _separate(tmp_path, tmp_path / "source", wheel, [*projects, "slim/lib/__init__.py"])
+
+    assert found == (["slim"], [])
+    assert not (packages / "lib/__init__.py").exists()
+
+
+def test_a_compiled_sibling_stays_as_released_and_its_changes_are_a_gap(tmp_path: Path) -> None:
+    packages = tmp_path / "venv" / "lib" / "python3.12" / "site-packages"
+    projects = {"pyproject.toml": "lib", "core/pyproject.toml": "lib_core"}
+    _workspace(tmp_path / "source", projects)
+    _install(packages, "lib", {"lib/__init__.py": ""})
+    _install(packages, "lib_core", {"lib_core/__init__.py": "", "lib_core/fast.so": ""})
+    tracked = [*projects, "lib/__init__.py", "core/python/lib_core/__init__.py"]
+
+    roots, released = _separate(
+        tmp_path, tmp_path / "source", Path("lib-1.0-py3-none-any.whl"), tracked
+    )
+
+    assert (roots, released) == ([""], ["core"])
+    assert (packages / "lib_core/__init__.py").exists()
+    python = Interpreter("python", "", str(packages), roots)
+    assert not _compared(python, released, ["lib/__init__.py"]).gaps
+    assert "core/python/x.py" in _compared(python, released, ["core/python/x.py"]).gaps[0]
 
 
 def test_extras_are_read_from_the_wheel(tmp_path: Path) -> None:

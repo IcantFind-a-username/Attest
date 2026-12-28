@@ -23,7 +23,7 @@ import tomllib
 import zipfile
 from collections import Counter
 from collections.abc import Callable, Sequence
-from dataclasses import replace
+from dataclasses import asdict, replace
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -241,30 +241,36 @@ def _normal(name: str) -> str:
     return re.sub(r"[-_.]+", "-", name).lower()
 
 
-def _own_projects(source: Path, tracked: Sequence[str]) -> set[str]:
-    """The names of all projects that live in the repository."""
-    names = set()
+def _own_projects(source: Path, tracked: Sequence[str]) -> dict[str, str]:
+    """The names of all projects that live in the repository, and their directories."""
+    found = {}
     for path in tracked:
         if PurePosixPath(path).name == "pyproject.toml":
             try:
                 config = tomllib.loads((source / path).read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 continue  # such as a fixture of the project's own tests
-            names.add(_normal(str(config.get("project", {}).get("name", ""))))
-    return names - {""}
+            if name := _normal(str(config.get("project", {}).get("name", ""))):
+                found[name] = str(PurePosixPath(path).parent)
+    return found
 
 
-def _separate(target: Path, source: Path, wheel: Path | None, tracked: Sequence[str]) -> list[str]:
+def _separate(
+    target: Path, source: Path, wheel: Path | None, tracked: Sequence[str]
+) -> tuple[list[str], list[str]]:
     """Take the repository's modules out of the installed packages. Files that only a build makes
-    (compiled modules, version files) are kept aside for both trees. Returns the import roots."""
+    (compiled modules, version files) are kept aside for both trees. Returns the import roots, and
+    the directories of the compiled siblings: these stay as they were released, because the Python
+    files of the tree may need a newer build."""
     packages = next((target / "venv" / "lib").glob("python*/site-packages"))
     built = _normal(wheel.name.split("-")[0]) if wheel else ""
-    names = _own_projects(source, tracked) | {built}
+    projects = _own_projects(source, tracked)
     known = set(tracked)
     roots: list[str] = []
+    released = []
     for info in sorted(packages.glob("*.dist-info"), key=lambda p: _normal(p.name) != built):
         name = _normal(info.name.removesuffix(".dist-info").rsplit("-", 1)[0])
-        if name not in names or not (info / "RECORD").is_file():
+        if name not in {*projects, built} or not (info / "RECORD").is_file():
             continue
         lines = (info / "RECORD").read_text(encoding="utf-8").splitlines()
         own = [
@@ -272,11 +278,15 @@ def _separate(target: Path, source: Path, wheel: Path | None, tracked: Sequence[
             and not {"..", "__pycache__", "/"} & set(PurePosixPath(path).parts)
             and not PurePosixPath(path).parts[0].endswith((".dist-info", ".data"))
         ]
-        found = import_roots(tracked, [path for path in own if path.endswith(".py")])
+        if name != built and any(path.endswith(".so") for path in own):
+            released.append(projects[name])
+            continue
+        modules = [path for path in own if path.endswith(".py")]
+        found = import_roots(tracked, modules)
         if not found:
-            if name == built:
+            if name == built and modules:
                 raise EnvironmentUnavailable("cannot tell where the project's modules are")
-            continue  # something else that only shares the name
+            continue  # a project that only names its parts, or another one of the same name
         for path in own:
             installed = packages / path
             if not installed.is_file():
@@ -288,14 +298,16 @@ def _separate(target: Path, source: Path, wheel: Path | None, tracked: Sequence[
                 found[0],
             )
             # a sibling comes from its last release, so only what no tree can hold is taken from it
-            made = name == built or installed.suffix == ".so" or installed.name in VERSION_FILES
+            made = name == built or installed.name in VERSION_FILES
             if made and not any(str(PurePosixPath(r, path)) in known for r in found):
                 kept = target / "generated" / home / path
                 kept.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(installed, kept)
             installed.unlink()
         roots += [root for root in found if root not in roots]
-    return roots
+    if wheel and not roots:
+        raise EnvironmentUnavailable("cannot tell where the project's modules are")
+    return roots, released
 
 
 def _source(repo: Path, sha: str, target: Path) -> None:
@@ -321,12 +333,17 @@ def _source(repo: Path, sha: str, target: Path) -> None:
     _git(target, *quiet, "tag", tag)
 
 
-def _compared(python: Interpreter, changed: Sequence[str]) -> Interpreter:
-    """Both trees run the compiled modules of head, so a change to their sources stays unseen."""
-    sources = [name for name in changed if name.endswith(COMPILED)]
-    if not sources or not any(Path(python.generated or "/dev/null").rglob("*.so")):
+def _compared(python: Interpreter, released: Sequence[str], changed: Sequence[str]) -> Interpreter:
+    """Both trees run the compiled modules of head and the last release of a compiled sibling, so
+    a change to their sources stays unseen."""
+    compiled = any(Path(python.generated or "/dev/null").rglob("*.so"))
+    unseen = [
+        name for name in changed if (compiled and name.endswith(COMPILED))
+        or any(PurePosixPath(name).is_relative_to(home) for home in released)
+    ]
+    if not unseen:
         return python
-    gap = f"changes to compiled sources were not compared: {', '.join(sources[:5])}"
+    gap = f"changes to compiled packages were not compared: {', '.join(unseen[:5])}"
     return replace(python, gaps=[*python.gaps, gap])
 
 
@@ -346,12 +363,12 @@ def prepare(
         f"{blob} {path}" for blob, path in listing
         if DECLARATIONS.fullmatch(path) or path.endswith(COMPILED)
     ]
-    key = hashlib.sha256("\n".join(["v5", project, *inputs]).encode()).hexdigest()[:16]
+    key = hashlib.sha256("\n".join(["v6", project, *inputs]).encode()).hexdigest()[:16]
     target = repo / ".attest" / "environments" / key
     ready = target / "ready.json"
     if ready.is_file():
         values = json.loads(ready.read_text(encoding="utf-8"))
-        return _compared(Interpreter(**values), changed)
+        return _compared(Interpreter(**values["python"]), values["released"], changed)
 
     progress(f"installing the dependencies of {project or 'the project'}")
     shutil.rmtree(target, ignore_errors=True)
@@ -371,7 +388,7 @@ def prepare(
                 progress(f"continuing without a build of the project: {exc}")
                 gaps.append("the project's build failed, so nothing that it makes can be run")
         builder.install_project(wheel, progress)
-        roots = _separate(target, source, wheel, tracked)
+        roots, released = _separate(target, source, wheel, tracked)
         if wheel is None:
             own = [str(PurePosixPath(project, "src")), project]
             roots = [*own, *(root for root in roots if root not in own)]
@@ -379,9 +396,9 @@ def prepare(
         shutil.rmtree(target / waste, ignore_errors=True)
     found = Interpreter.inspect(str(target / "venv" / "bin" / "python"))
     made = target / "generated"
-    values = {
-        "program": found.program, "prefix": found.prefix, "packages": found.packages,
-        "roots": roots, "generated": str(made) if made.is_dir() else "", "gaps": gaps,
-    }
+    python = replace(
+        found, roots=roots, generated=str(made) if made.is_dir() else "", gaps=gaps
+    )
+    values = {"python": asdict(python), "released": released}
     ready.write_text(json.dumps(values, indent=1), encoding="utf-8")
-    return _compared(Interpreter(**values), changed)
+    return _compared(python, released, changed)
