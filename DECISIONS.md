@@ -3154,3 +3154,7 @@ Why: a finding whose script ran too long vanished without a word. A real crash w
 ### D-332 — 2026-12-28 — An extra that contradicts the rest is left out
 R-01. src/attest/review/environment.py and tests/test_environment.py. When the installer names extras that cannot go together, one is left out at a time and said so; the extras for tests stay longest.
 Why: a markdown-it-py change could not be reviewed at all, because its extras for tests and for documentation contradict each other. Reverse: let the installation with all extras decide.
+
+### D-333 — 2026-12-28 — A pytest that cannot start is replaced by the newest one
+R-01. src/attest/review/environment.py and tests/test_environment.py. After the installation the pinned pytest is started once. If it fails, it and its plugins are replaced by their newest releases; a project under review is never replaced.
+Why: boltons and markdown-it-py pin pytest 3, which does not start on Python 3.12, so no existing test could be run there. Reverse: drop `working_pytest()`.

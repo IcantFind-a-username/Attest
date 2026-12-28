@@ -147,6 +147,31 @@ def test_extras_that_contradict_each_other_do_not_stop_the_review(
     assert said == ["left out, because it contradicts the rest: the extra r_t_d"]
 
 
+def test_a_pytest_that_does_not_start_is_replaced_with_its_plugins(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for name in ("pytest-3.10.1", "pytest_cov-2.9.0", "py-1.5.4", "pyasn-1.6"):
+        (tmp_path / f"venv/lib/python3.12/site-packages/{name}.dist-info").mkdir(parents=True)
+    installed: list[tuple[str, ...]] = []
+    works = False
+
+    def run(*_: Any, **__: Any) -> None:
+        if not works:
+            raise environment.EnvironmentUnavailable("No module named 'imp'")
+
+    monkeypatch.setattr(environment._Builder, "run", run)
+    monkeypatch.setattr(environment._Builder, "install", lambda *args: installed.append(args[2:]))
+    builder = environment._Builder(tmp_path, tmp_path, "", tmp_path)
+    said: list[str] = []
+    builder.working_pytest(tmp_path / "pytest_cov-2.9.0-py3-none-any.whl", said.append)
+    assert (installed, said) == ([], [])  # never the project under review
+    builder.working_pytest(tmp_path / "a-1-py3-none-any.whl", said.append)
+    assert installed == [("--upgrade", "py", "pytest", "pytest-cov")] and len(said) == 1
+    works = True
+    builder.working_pytest(None, said.append)
+    assert len(installed) == 1
+
+
 def test_two_reviews_of_one_project_build_its_environment_once(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

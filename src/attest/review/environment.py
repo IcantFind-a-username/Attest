@@ -218,6 +218,23 @@ class _Builder:
                 else:
                     raise
 
+    def working_pytest(self, wheel: Path | None, progress: Callable[[str], None]) -> None:
+        """Old pins name a pytest that this Python cannot start. The newest one takes its place,
+        and so do its plugins and its former helper ``py``."""
+        start = ("-I", "-m", "pytest", "--version", "-c", "/dev/null")
+        installed = {
+            _normal(info.name.removesuffix(".dist-info").rsplit("-", 1)[0])
+            for name in ("pytest*", "py-*")
+            for info in Path(self.python, "lib").glob(f"python*/site-packages/{name}.dist-info")
+        }
+        if wheel and _normal(wheel.name.split("-")[0]) in installed:
+            return  # the project under review is one of them
+        try:
+            self.run(*start, network=False, program=f"{self.python}/bin/python")
+        except EnvironmentUnavailable:
+            progress("the project's pytest does not start on this Python; installing the newest")
+            self.install(self.python, "--upgrade", *sorted({*installed, "pytest"}))
+
     def requirement_files(self) -> list[str]:
         home = Path(self.source, self.cwd.removeprefix("/src").lstrip("/"))
         named = [
@@ -403,6 +420,7 @@ def _install(
                 progress(f"continuing without a build of the project: {exc}")
                 gaps.append("the project's build failed, so nothing that it makes can be run")
         builder.install_project(wheel, progress)
+        builder.working_pytest(wheel, progress)
         roots, released = _separate(target, source, wheel, tracked)
         if wheel is None:
             own = [str(PurePosixPath(project, "src")), project]
