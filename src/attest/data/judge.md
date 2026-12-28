@@ -43,9 +43,12 @@ objection against the sources. Then answer six questions, each true or false:
    rewrites; if base already gave the user the same wrong result, answer false.
 5. `unintended`: the new behavior is neither the stated purpose, nor announced in changelog, docs, comments or tests of the change,
    nor a necessary consequence of it that the author plainly accepted. A documented limitation of the new approach counts as
-   accepted. So does behavior that a sibling class or function of the project has long had by design, and what the change's own
-   tests or fixtures assert. When the change replaces a general mechanism by a narrower one on purpose, separate what any reader of
-   the diff sees being given up (accepted) from what slipped through (not accepted); if you cannot tell which it is, answer false.
+   accepted. So does behavior that a sibling class or function of the project has long had by design, and a result that the change's
+   own tests or fixtures demand: with the right result that test would fail. A test accepts nothing when it would also pass with the
+   right result, or when it only checks a step on the way, such as the command handed to a mock, while the user still gets a wrong
+   result. Name the assertion and say what it does with the right result. When the change replaces a general mechanism by a narrower
+   one on purpose, separate what any reader of the diff sees being given up (accepted) from what slipped through (not accepted); if
+   you cannot tell which it is, answer false.
 6. `harm`: the head result is wrong for the user: an exception, lost or wrong data, a hang, a wrong exit status, broken output. Not
    merely different wording, order or timing.
 

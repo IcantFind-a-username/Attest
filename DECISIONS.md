@@ -3127,3 +3127,12 @@ R-01. src/attest/review/investigation.py, src/attest/data/{finder,judge}.md, doc
 A script that fails on base in another way than on head is a finding of the kind `new`. A failure with the same last line on both sides is dropped: old defect or broken script. Judges need a written promise, a sibling feature or a plain failure (internal error, hang, lost data) as the measure of what is right.
 Why: of 79 recent fixes traced in 10 public projects, 31 repaired a function that the introducing commit had added. Judged by title, at least 13 of these concern behavior that base did not have; a search for regressions cannot see them.
 Reverse: drop the branch for `new` in `replay` and the paragraphs for that kind in the two prompts.
+
+### D-327 — 2026-12-28 — A test accepts a result only when the right result would fail it
+R-01. src/attest/data/{finder,judge}.md. Judges name the assertion and what it does with the right result. Finders follow what a change throws away or shortens.
+Why: judges held back two defects that the maintainers repaired later, because a test of the change merely touched the code. Judged again on three exposed feature commits, 25 held findings: seven more reported (five root causes), none found false on reading. One of the two defects stays held: the text output of base lost the same prefix.
+Development evidence only, no estimate. Reverse: restore the former sentence of question 5 and drop the last lines of step 4.
+
+### D-328 — 2026-12-28 — Prepare meta packages and projects with compiled siblings
+R-01. src/attest/review/environment.py and tests/test_environment.py. A wheel without modules is accepted when another project of the repository supplies them. A sibling with compiled modules stays as released; a change to its files is reported as a gap.
+Why: current fastmcp and pydantic could not be reviewed at all. Reverse: raise for each wheel without modules, and mix the sibling's released compiled files with its Python files from the tree.

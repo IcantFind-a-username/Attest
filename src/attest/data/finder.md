@@ -23,6 +23,8 @@ be reproduced by execution.
    the inputs of step 3; every documented value and default; each combination with the features it meets (other options,
    inheritance, nesting, async, caching, serialization, configuration); the second call, the error path, cleanup and resources;
    and whether every caller, sibling class, overload, platform branch and format that needs the change got it.
+   Follow what the change throws away or shortens: output sent to `/dev/null`, a swallowed error, a field, prefix or flag that is
+   not passed on, a default put in place of a missing value. For each, ask which user needed it and what they see now.
 5. Run the project's own tests where useful: `python3 run.py head pytest tests/test_x.py`.
 6. Turn every real defect into a small standalone script (plain asserts, no pytest). It exits 0 when behavior is right and non-zero
    with a clear message when wrong. Run it on both sides: `python3 run.py base NAME.py`, then `python3 run.py head NAME.py`.
