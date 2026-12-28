@@ -313,6 +313,9 @@ def investigate(
                 finding.verdicts.sort(key=lambda v: str(v["judge"]))
                 finding.endorsed = all(answered) and all(map(endorsed, finding.verdicts))
         result.alerts = group_alerts([f for f in valid if f.endorsed])
+        for number, group in enumerate(result.alerts, 1):
+            script = result.finding(group[0]).script
+            (record / f"alert-{number}.py").write_text(script, encoding="utf-8")
         return result
     finally:
         shutil.rmtree(change, ignore_errors=True)
@@ -341,7 +344,8 @@ def render(result: Investigation) -> str:
             f"   {first.file}:{first.line}",
             f"   {first.claim}",
             f"   Trigger: {first.trigger}",
-            f"   Reproduce: .attest/investigations/{result.task_id}/{first.finder}/ ({first.id})",
+            f"   Head says: {(first.failure.splitlines() or ['(no output)'])[-1][:300]}",
+            f"   Reproduce: python .attest/investigations/{result.task_id}/alert-{number}.py",
             *(f"   Same cause: {other.title}" for other in others),
             "",
         ]

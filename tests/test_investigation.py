@@ -111,6 +111,8 @@ def test_only_the_replayed_and_endorsed_finding_is_reported(repo: Path) -> None:
     assert result.complete and "1. [major] real.py" in render(result)
 
     record = repo / ".attest" / "investigations" / result.task_id
+    assert "Head says: AssertionError: 1" in render(result)
+    assert "half(3) == 1.5" in (record / "alert-1.py").read_text()
     seen = json.loads((record / "finder1" / "seen.json").read_text())
     assert seen["home"] == ["agent"] and "change" in seen["root"]
     assert not {"root", "srv", "var"} & set(seen["root"])

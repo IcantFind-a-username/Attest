@@ -22,6 +22,8 @@ python3.12 -m venv .venv
 .venv/bin/attest --repo /path/to/python-project review --base 'HEAD^' --relations only
 ```
 
+2026-12-28 起另有 `attest investigate`：由本机已登录的命令行代理查找，Attest 在隔离环境中对改动前后各回放三次，两名互不可见的评审一致同意才列出告警。只在本地运行，不认证，不发布，用法见[开发说明](docs/contributing.md#review-a-commit-with-agents-logged-in-on-this-machine)。召回率和精确率未测。
+
 ## 已验证的结果
 
 - [D-322 完整回放](docs/acceptance/2026-12-28-current-relations.md)保留 225 个开发改动，198 个进入当前检查，18 个尝试调用，15 个完成比较，4 个出现稳定分歧。没有对外发出告警。
