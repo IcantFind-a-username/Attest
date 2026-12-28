@@ -3190,4 +3190,5 @@ The rule was chosen on the same reviews, so this is no estimate of precision. Re
 R-01. Sharpens D-339. src/attest/review/investigation.py and tests/test_investigation.py.
 Why: the first 3 reviews after D-339 was chosen had 14 alerts, 11 right, 1 wrong, 2 unclear. In all 13 development reviews the alerts of one finder that one judge called rare were 2 right, 1 wrong, 2 unclear; the others 40 right, 1 unclear.
 After: 41 alerts, 40 right, 1 unclear. No alert for a known defect is lost. Chosen on the same 13 reviews, before the next ones were read, so this is no estimate of precision.
+Tried and dropped: telling the judges to answer no to `supported` when neighbouring operations already failed on base. Judged again, one review lost 3 right alerts with its 2 bad ones, and in another the unclear alert stayed.
 Reverse: ask for both finders only when every judge says rare.
