@@ -253,6 +253,24 @@ def test_a_token_login_shows_the_program_the_token_and_not_the_renewal_key(tmp_p
     assert "a1" not in command and str(given.login) not in command
 
 
+def test_a_session_whose_token_was_revoked_by_a_renewal_elsewhere_starts_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    given, work, queue = token_agent(tmp_path, 10), tmp_path / "work", tmp_path / "queue"
+    for path in (work, queue):
+        path.mkdir()
+    given.program.write_text('#!/bin/sh\necho $TOKEN >> used\ntest $TOKEN = $1\n')
+    monkeypatch.setattr(  # the login changes while the first session runs
+        Agent, "_token", lambda _: ("a2" if (work / "used").exists() else "a1", 9999.0))
+    said: list[str] = []
+    ended = replace(given, model="a2").run(work, "p", {}, queue, tmp_path / "log", 60, said.append)
+    assert (ended.exit_code, (work / "used").read_text()) == (0, "a1\na2\n")
+    assert said == ["the login of scripted was renewed elsewhere during a session"]
+    # a session that fails with the login still the same is not repeated
+    assert replace(given, model="no").run(work, "p", {}, queue, tmp_path / "log", 60).exit_code
+    assert (work / "used").read_text() == "a1\na2\na2\n"
+
+
 def test_a_session_waits_until_the_login_can_be_renewed_and_outlasts_it(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

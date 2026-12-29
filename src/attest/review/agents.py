@@ -141,12 +141,25 @@ class Agent:
         self, workspace: Path, prompt: str, reads: Mapping[str, Path], queue: Path, log: Path,
         timeout_s: float, progress: Callable[[str], None] = lambda _: None,
     ) -> AgentRun:
-        """One uninterrupted session. The transcript stays on this machine, next to the result."""
+        """One session, and once more when it failed and its login was renewed elsewhere meanwhile:
+        that can revoke the token which the session got."""
         try:
-            self.await_login(timeout_s, progress)
-            environment = self.environment()
+            for _ in range(2):
+                self.await_login(timeout_s, progress)
+                environment = self.environment()
+                ended = self._session(environment, workspace, prompt, reads, queue, log, timeout_s)
+                if not ended.exit_code or ended.timed_out or environment == self.environment():
+                    break
+                progress(f"the login of {self.name} was renewed elsewhere during a session")
+            return ended
         except AgentUnavailable as exc:
             return AgentRun(1, 0.0, {}, error=str(exc))
+
+    def _session(
+        self, environment: dict[str, str], workspace: Path, prompt: str, reads: Mapping[str, Path],
+        queue: Path, log: Path, timeout_s: float,
+    ) -> AgentRun:
+        """One uninterrupted session. The transcript stays on this machine, next to the result."""
         started = time.monotonic()
         timed_out = False
         with log.open("wb") as sink:

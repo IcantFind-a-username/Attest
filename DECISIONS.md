@@ -3203,3 +3203,8 @@ R-01. src/attest/data/judge.md, question 3. A finding is no longer refused becau
 Why: the old clause held back 28 right, 6 wrong and 5 unclear findings in 41 stored reviews, among them a known major defect of the final batch.
 Six stored reviews judged again: 22 alerts became 29. Seven right ones and one unclear one were added, that major defect among them, and one wrong one went. Judged on the reviews that suggested the change, so this is no estimate of precision.
 Reverse: restore the clause about direct sibling forms in question 3.
+
+### D-343 — 2026-12-28 — A session whose token was revoked starts once more
+R-01. src/attest/review/agents.py: when a session fails and the login file holds another token than the one it got, it runs once more with the new one.
+Why: in the first review of 932a502 on new changes another program on the machine renewed the login, and both sessions of one finder ended after 12 and 17 seconds with "OAuth token revoked". The review ended with one agent less.
+The findings, the judges and the rule for alerts stay the same. The reviews of 932a502 run without this. Reverse: remove the loop in `Agent.run`.
