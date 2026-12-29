@@ -32,11 +32,13 @@ objection against the sources. Then answer six questions, each true or false:
    hand-made attribute tricks, unless users pass such objects from the standard library or a well-known package to this very
    function; a changed position of a parameter that docs, tests and examples pass only by keyword.
 3. `expected_right`: the result that the script demands is the right one.
-   Regression: base gave the right result for this trigger by docs, specification or plain meaning, and not by luck: if the direct
-   sibling forms of the same trigger (same feature, same function, neighbouring value or option) were already wrong on base in the
-   same way, answer false. Where the project follows a specification or a declared reference (HTML as browsers read it, CommonMark,
-   TOML, the project it is a port of), decide by the rule of that reference and name the rule, not by what looks plausible. If head
-   follows the reference and base did not, answer false.
+   Regression: base gave the right result for this trigger by docs, specification or plain meaning, and a user could rely on it. If
+   the very same use already failed on base in the same way with other ordinary data or timing, base was right by luck: answer
+   false. That a neighbouring use (another option, type or function of the feature) was already wrong on base is no reason to answer
+   false, because the user of this one loses something that worked: name the neighbour in `correction`. Where the project follows a
+   specification or a declared reference (HTML as browsers read it, CommonMark, TOML, the project it is a port of), decide by the
+   rule of that reference and name the rule, not by what looks plausible. If head follows the reference and base did not, answer
+   false.
    New: something other than the finding says what is right: the docstring, docs, title, tests or type hints of the change, a
    specification or declared reference, or what the sibling features of the project all do. Name it. It is also right to demand that
    valid input does not end in an internal error, a hang, or lost or corrupted data. If what is written allows more than one reading

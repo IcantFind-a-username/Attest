@@ -3197,3 +3197,9 @@ Reverse: ask for both finders only when every judge says rare.
 R-01. src/attest/data/finder.md: a new method step 7, and in step 3 thousands of plain successful calls when an object lives longer or is shared.
 Why: in the final batch of 7906da3 five of the twelve known defects were seen through a narrower or neighbouring trigger. One leaked on every successful call, and the script used a failing one; an upstream repair of the narrow case would have left the ordinary use broken.
 That batch is development data from here on. Reverse: remove the two passages.
+
+### D-342 — 2026-12-28 — A use that worked is judged by itself, also when its neighbour was already wrong
+R-01. src/attest/data/judge.md, question 3. A finding is no longer refused because another option, type or function of the feature was wrong on base. It is refused when the very same use already failed there.
+Why: the old clause held back 28 right, 6 wrong and 5 unclear findings in 41 stored reviews, among them a known major defect of the final batch.
+Six stored reviews judged again: 22 alerts became 29. Seven right ones and one unclear one were added, that major defect among them, and one wrong one went. Judged on the reviews that suggested the change, so this is no estimate of precision.
+Reverse: restore the clause about direct sibling forms in question 3.
