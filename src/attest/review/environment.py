@@ -102,6 +102,24 @@ def import_roots(tracked: Sequence[str], modules: Sequence[str]) -> list[str]:
     return [root for root, _ in votes.most_common()]
 
 
+def one_spelling(text: str) -> str:
+    """uv refuses a pyproject.toml that declares an extra under two spellings, such as ``a-b`` and
+    ``a_b``, which a project does to keep an old name alive. The first one stays."""
+    seen: set[str] = set()
+    kept = []
+    inside = drop = False
+    for line in text.splitlines(keepends=True):
+        if re.match(r"\s*\[+[^\[\],]+\]+\s*(#.*)?$", line):
+            inside = bool(re.match(r"\s*\[\s*project\s*\.\s*optional-dependencies\s*\]", line))
+            drop = False
+        elif inside and (key := re.match(r"""\s*(["']?)([A-Za-z0-9._-]+)\1\s*=""", line)):
+            drop = _normal(key[2]) in seen
+            seen.add(_normal(key[2]))
+        if not drop:
+            kept.append(line)
+    return "".join(kept)
+
+
 def _declared(home: Path) -> dict[str, Any]:
     path = home / "pyproject.toml"
     return tomllib.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
@@ -428,6 +446,11 @@ def _install(
     with tempfile.TemporaryDirectory(prefix="source-", dir=target) as scratch:
         source = Path(scratch) / "src"
         _source(repo, head_sha, source)
+        for path in {source / project / "pyproject.toml", source / "pyproject.toml"}:
+            if path.is_file():
+                text = path.read_text(encoding="utf-8")
+                if (cleaned := one_spelling(text)) != text:
+                    path.write_text(cleaned, encoding="utf-8")
         builder = _Builder(target, source, project, uv)
         builder.venv(builder.python)
         wheel, gaps = None, []

@@ -3208,3 +3208,8 @@ Reverse: restore the clause about direct sibling forms in question 3.
 R-01. src/attest/review/agents.py: when a session fails and the login file holds another token than the one it got, it runs once more with the new one.
 Why: in the first review of 932a502 on new changes another program on the machine renewed the login, and both sessions of one finder ended after 12 and 17 seconds with "OAuth token revoked". The review ended with one agent less.
 The findings, the judges and the rule for alerts stay the same. The reviews of 932a502 run without this. Reverse: remove the loop in `Agent.run`.
+
+### D-344 — 2026-12-28 — An extra declared under two spellings no longer stops a review
+R-01. src/attest/review/environment.py: in the scratch copy of the tree, pyproject.toml keeps the first of several spellings of one extra (`mssql-pymssql`, `mssql_pymssql`). The reviewed trees stay as they are.
+Why: uv refuses such a file, so 932a502 could not review a change to SQLAlchemy at all. With this the environment is ready in 74 seconds. Of 20 other local projects none changes.
+Reverse: remove `one_spelling` and its call in `_install`.

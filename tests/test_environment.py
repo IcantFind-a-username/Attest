@@ -6,6 +6,7 @@ import json
 import subprocess
 import sys
 import time
+import tomllib
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
@@ -21,6 +22,7 @@ from attest.review.environment import (
     _extras,
     _separate,
     import_roots,
+    one_spelling,
     project_dir,
 )
 from attest.review.sandbox import Interpreter
@@ -121,6 +123,30 @@ def test_extras_are_read_from_the_wheel(tmp_path: Path) -> None:
     with zipfile.ZipFile(wheel, "w") as archive:
         archive.writestr("a-1.dist-info/METADATA", "Name: a\nProvides-Extra: http2\n\ntext\n")
     assert _extras(wheel) == ["http2"]
+
+
+def test_an_extra_with_two_spellings_keeps_the_first() -> None:
+    text = """[project]
+name = "a"
+[project.optional-dependencies]
+ms-sql = ["pyodbc"]  # the new name
+cli = [
+    "a[ms-sql]",
+]
+ms_sql = [
+    "pyodbc",
+]
+"Cli" = ["b"]
+web = ["c"]
+[tool.x]
+cli = 1
+CLI = 2
+"""
+    kept = tomllib.loads(one_spelling(text))
+    assert kept["project"]["optional-dependencies"] == {
+        "ms-sql": ["pyodbc"], "cli": ["a[ms-sql]"], "web": ["c"]
+    }
+    assert kept["tool"] == {"x": {"cli": 1, "CLI": 2}}
 
 
 def test_extras_that_contradict_each_other_do_not_stop_the_review(
