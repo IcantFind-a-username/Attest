@@ -3260,6 +3260,6 @@ Added are the dependencies of hatch environments and poetry groups whose names c
 Why: soupsieve could not even be imported without beautifulsoup4, which only a hatch environment names. It can now, and its tests are collected.
 Reverse: the parts for hatch and poetry leave `_tool_needs`.
 
-### D-353 — 2026-12-29 — A replay can read the certificates of the system
-R-01. src/attest/review/sandbox.py and tests/test_environment.py: `/etc/ssl/certs` is mounted read-only; the network stays off.
-Why: pygit2 loads them while it is imported and fails without them, so nothing that needs it could be replayed. The check of cloned projects found it in filesystem_spec. Reverse: remove the mount.
+### D-353 — 2026-12-29 — A replay can read the certificates and the user names of the system
+R-01. src/attest/review/sandbox.py and tests/test_environment.py: `/etc/ssl/certs` and `/etc/passwd` are mounted read-only. Both are public files; the network stays off.
+Why: pygit2 loads the certificates while it is imported, so nothing that needs it could be replayed (found in filesystem_spec). Asking for the name of the user failed as well, which stopped every test of virtualenv. Reverse: remove the mounts.

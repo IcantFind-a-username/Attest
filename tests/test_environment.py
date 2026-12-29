@@ -328,9 +328,12 @@ def test_two_reviews_of_one_project_build_its_environment_once(
     assert len(builds) == 1
 
 
-def test_a_replay_can_load_the_certificates_and_nothing_else_of_etc(tmp_path: Path) -> None:
-    """pygit2, for one, cannot even be imported without them."""
+def test_a_replay_sees_the_certificates_and_the_name_of_the_user_only(tmp_path: Path) -> None:
+    """pygit2 cannot be imported without the first, the tests of virtualenv ask for the second."""
     (tmp_path / "head").mkdir()
     sandbox = Sandbox(tmp_path, Interpreter.inspect(sys.executable))
-    source = "import os; print(sorted(os.listdir('/etc')), os.listdir('/etc/ssl'), end='')"
-    assert sandbox.script("head", source).output == "['ssl'] ['certs']"
+    source = (
+        "import getpass, os; getpass.getuser()\n"
+        "print(sorted(os.listdir('/etc')), os.listdir('/etc/ssl'), end='')"
+    )
+    assert sandbox.script("head", source).output == "['passwd', 'ssl'] ['certs']"

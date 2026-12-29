@@ -170,9 +170,10 @@ class Sandbox:
             "prlimit", f"--as={MEMORY_KIB * 1024}", "--core=0", "nice", "-n", "10",
             self._program, "--unshare-all", "--die-with-parent", "--new-session", "--clearenv",
             *system_mounts(), "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
-            # public, and some packages read them while they are imported
-            "--ro-bind-try", "/etc/ssl/certs", "/etc/ssl/certs",
         ]
+        # public, and some packages read them while they are imported or ask for the user's name
+        for name in ("/etc/ssl/certs", "/etc/passwd"):
+            argv += ["--ro-bind-try", name, name]
         for path in dict.fromkeys((python.prefix, python.packages)):
             if not Path(path).is_relative_to("/usr"):
                 argv += ["--ro-bind", path, path]
