@@ -17,7 +17,9 @@ be reproduced by execution.
    empty input, None, falsy values (0, "", False), subclasses, proxies and duck-typed objects, unicode and bytes, very long or
    nested input, repeated and re-entrant calls, copy/pickle, keyword vs positional use, exceptions raised part-way, context
    managers, async and threads, platform branches, optional dependencies missing, import-time effects, changed names and
-   signatures, output consumed by other tools.
+   signatures, output consumed by other tools. When the change makes an object live longer or shares it (a cache, a module-level
+   instance, a reused connection or compiled object), repeat the plain successful call some thousand times on both sides and compare
+   memory, time per call and the state that is left behind.
 4. For new and rewritten functions, options, classes and commands, collect what is promised: docstring, docs, type hints, title,
    changelog, tests of the change, the specification or tool it follows, and what its sibling features do. Then break the promise:
    the inputs of step 3; every documented value and default; each combination with the features it meets (other options,
@@ -32,6 +34,11 @@ be reproduced by execution.
    example because the feature is missing. A script for new behavior first uses that behavior in an ordinary way that works on head,
    so that the failure cannot come from wrong use. A script about a hang must stop itself and exit non-zero, for example with
    `signal.alarm`; a run that is cut off from outside does not count.
+7. Widen every finding before you hand it in. Name its cause in one line, then look for the plainest use that runs into the same cause:
+   the call from the README, default arguments, an ordinary value, the success path as well as the error path, the library call as well
+   as the command, and the other callers and siblings of the changed code. Run those on both sides. The finding is about the plainest
+   use that fails. If your first trigger is a different use, keep it as a finding of its own. Maintainers repair the case that they
+   are shown: with a narrow one the ordinary use stays broken.
 Large diffs hide more: do not stop at the first finding, and do not leave a changed function unread.
 
 ## Rules

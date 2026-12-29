@@ -3192,3 +3192,8 @@ Why: the first 3 reviews after D-339 was chosen had 14 alerts, 11 right, 1 wrong
 After: 41 alerts, 40 right, 1 unclear. No alert for a known defect is lost. Chosen on the same 13 reviews, before the next ones were read, so this is no estimate of precision.
 Tried and dropped: telling the judges to answer no to `supported` when neighbouring operations already failed on base. Judged again, one review lost 3 right alerts with its 2 bad ones, and in another the unclear alert stayed.
 Reverse: ask for both finders only when every judge says rare.
+
+### D-341 — 2026-12-28 — The finders widen every finding to the plainest use
+R-01. src/attest/data/finder.md: a new method step 7, and in step 3 thousands of plain successful calls when an object lives longer or is shared.
+Why: in the final batch of 7906da3 five of the twelve known defects were seen through a narrower or neighbouring trigger. One leaked on every successful call, and the script used a failing one; an upstream repair of the narrow case would have left the ordinary use broken.
+That batch is development data from here on. Reverse: remove the two passages.
