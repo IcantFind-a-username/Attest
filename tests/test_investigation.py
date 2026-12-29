@@ -21,16 +21,16 @@ from attest.review.investigation import (
     Finding,
     Investigation,
     InvestigationError,
-    alarming,
     group_alerts,
     investigate,
     render,
 )
 from attest.review.sandbox import Interpreter, Sandbox
 
-# The scripted agent plays both roles. As a finder it hands in one real regression, one script that
+# The scripted agent plays every role. As a finder it hands in one real regression, one script that
 # fails in the same way on base, one that head passes and one defect in a function that base lacks.
-# As a judge it answers with what MODEL names; "learns" and "doubts" change it in the second round.
+# As a judge it answers with what MODEL names, and then weighs what is left; "light" gives no weight
+# to anything, "picks" none to the function that base lacks.
 AGENT = '''\
 #!/usr/bin/python3
 import json, os, pathlib, subprocess, sys, time
@@ -58,18 +58,27 @@ if "finder" in task.splitlines()[0]:
     pathlib.Path("findings.json").write_text(json.dumps([
         {"title": name, "claim": "half() lost the fraction", "file": "lib.py", "line": 2,
          "trigger": "half(3)", "severity": "major", "script": name} for name in scripts]))
+elif "weigh" in task.splitlines()[0]:
+    findings = json.loads(pathlib.Path("findings.json").read_text())
+    assert not any("report" in str(f) for f in findings)  # it is not told what the judges said
+    light = {"light": ("regression", "new"), "picks": ("new",)}.get(model, ())
+    weights = [{"id": f["id"], "basis": "written", "file": "head/lib.py",
+                "quote": "def half(n):  return" if model != "invents" else "half() is exact",
+                "against": None, "close": "Works as " + model + " wants.",
+                "repair": 10 if f["kind"] in light else 101 if model == "over" else 90}
+               for f in findings]
+    pathlib.Path("weights.json").write_text(json.dumps(weights if model != "skips" else []))
 else:
     while model == "waits" and os.path.exists("/opt/agent/hold"):
         time.sleep(0.1)
     findings = json.loads(pathlib.Path("findings.json").read_text())
-    again = "your_verdict" in findings[0]
-    yes = model not in ("no", "doubts" if again else "learns")
     answers = dict.fromkeys(["reproduced", "supported", "expected_right", "caused", "unintended",
                              "harm", "report"], True)
-    answers["supported"] = answers["report"] = yes
+    if model in ("supported", "caused"):
+        answers[model] = answers["report"] = False
     verdicts = [{"id": f["id"], **answers, "group": f["kind"], "objection": "",
-                 "impact": "rare" if model == "rare" else "major",
-                 "correction": "only odd numbers", "reason": ""} for f in findings]
+                 "impact": "major", "correction": "only odd numbers", "reason": ""}
+                for f in findings]
     pathlib.Path("verdicts.json").write_text(json.dumps(verdicts if model != "omit" else []))
 print(json.dumps({"usage": {"input_tokens": 5}}))
 if model == "cut" and "finder" in task.splitlines()[0]:
@@ -146,32 +155,37 @@ def test_only_the_replayed_and_endorsed_finding_is_reported(repo: Path) -> None:
     assert not list(repo.parent.glob("**/base"))  # the exported trees are gone
 
 
-@pytest.mark.parametrize("second", ["no", "omit", "crash"])
-def test_one_judge_is_enough_to_hold_a_finding_back(repo: Path, second: str) -> None:
-    result = run(repo, ["yes"], ["yes", second])
-    assert result.alerts == []
-    assert result.complete is (second == "no")
-    assert ("INCOMPLETE REVIEW" in render(result)) is (second != "no")
-
-
-@pytest.mark.parametrize("judges, alerts", [
-    (["yes", "learns"], 2), (["yes", "no"], 0), (["doubts", "learns"], 0),
-    (["learns", "learns"], 0),
+@pytest.mark.parametrize("judges, alerts, listed", [
+    (["yes", "supported"], 2, 0), (["supported", "supported"], 2, 0), (["yes", "caused"], 2, 0),
+    (["caused", "caused"], 0, 0), (["yes", "light"], 0, 2), (["supported", "light"], 0, 0),
+    (["yes", "picks"], 1, 1),
 ])
-def test_judges_who_differ_judge_once_more_and_must_still_agree(
-    repo: Path, judges: list[str], alerts: int
+def test_the_judges_settle_the_facts_and_the_weights_decide(
+    repo: Path, judges: list[str], alerts: int, listed: int
 ) -> None:
     result = run(repo, ["yes"], judges)
-    assert result.complete and len(result.alerts) == alerts
-    differ = judges != ["learns", "learns"]  # both said no: nothing to settle
-    assert ("judge2-again" in {r["role"] for r in result.roles}) is differ
-    first = result.finding("finder1-1")
-    assert [v["report"] for v in first.blind_verdicts] == ([True, False] if differ else [])
-    if differ:
-        seen = repo / ".attest" / "investigations" / result.task_id / "judge2-again"
-        item = json.loads((seen / "findings.json").read_text())[0]
-        assert item["your_verdict"]["report"] is False
-        assert [v["report"] for v in item["other_verdicts"]] == [True]
+    assert result.complete and (len(result.alerts), len(result.unsure)) == (alerts, listed)
+    weighed = {"weigh1", "weigh2"} & {r["role"] for r in result.roles}
+    assert len(weighed) == (0 if judges == ["caused", "caused"] else 2)
+    first, text = result.finding("finder1-1"), render(result)
+    assert first.weight == (None if not weighed else 50 if "light" in judges else 90)
+    if listed:
+        assert text.index("Not alerts") < text.index("new.py")
+
+
+@pytest.mark.parametrize("second", ["omit", "crash", "skips", "over"])
+def test_a_judge_without_a_usable_answer_leaves_no_alert_and_says_so(
+    repo: Path, second: str
+) -> None:
+    result = run(repo, ["yes"], ["yes", second])
+    assert result.alerts == [] and "INCOMPLETE REVIEW" in render(result)
+    assert len(result.unsure) == (2 if second in ("skips", "over") else 0)  # both had said yes
+
+
+def test_an_alert_shows_the_text_it_rests_on_only_when_that_is_in_the_tree(repo: Path) -> None:
+    text = render(run(repo, ["yes"], ["yes", "invents"]))
+    assert "Rests on head/lib.py: def half(n): return" in text and "is exact" not in text
+    assert "Against it: Works as" in text
 
 
 def test_a_replay_that_is_cut_off_is_a_gap_and_not_silence(
@@ -206,7 +220,7 @@ def test_a_stopped_review_goes_on_from_its_finished_sessions_and_replays(repo: P
     result = run(repo, ["yes"], ["yes", "waits"])
     assert (other.resumed, result.resumed) == (False, True)
     assert result.task_id == done[0].parent.name and result.complete and len(result.alerts) == 2
-    assert [r["role"] for r in result.roles] == ["finder1", "judge1", "judge2"]
+    assert [r["role"] for r in result.roles][:3] == ["finder1", "judge1", "judge2"]
     again = {name for name, at in started.items()
              if (done[0].parent / name).stat().st_mtime_ns != at}
     assert again == {"judge2"} and not list(repo.parent.glob("**/base"))
@@ -241,30 +255,8 @@ def test_a_group_named_by_either_judge_makes_one_alert() -> None:
 
     found = [finding("a", 1, 1), finding("b", 1, 2), finding("c", 2, 2), finding("d", 3, 3)]
     assert group_alerts(found) == [["a", "b", "c"], ["d"]]
-
-
-@pytest.mark.parametrize("finders, impacts, alert", [
-    (["finder1"], ("minor", "major"), True),
-    (["finder1"], ("rare", "minor"), False),
-    (["finder1"], ("rare", "rare"), False),
-    (["finder1", "finder1"], ("rare", "rare"), False),
-    (["finder1", "finder1-2"], ("rare", "rare"), True),
-    (["finder1", "finder2-2"], ("rare", "rare"), True),
-])
-def test_what_a_judge_calls_rare_needs_two_sessions(
-    finders: list[str], impacts: tuple[str, str], alert: bool
-) -> None:
-    assert alarming([
-        Finding(f"{name}-1", name, "t", "c", "lib.py", 1, "t", "minor", "x",
-                verdicts=[{"impact": impact} for impact in impacts]) for name in finders
-    ]) is alert
-
-
-def test_a_rare_finding_of_one_finder_is_listed_and_is_no_alert(repo: Path) -> None:
-    result = run(repo, ["yes"], ["rare", "rare"])
-    assert (result.alerts, result.unsure) == ([], [["finder1-1"], ["finder1-4"]])
-    text = render(result)
-    assert "0 alert(s) from" in text and text.index("Not alerts") < text.index("real.py")
+    found[2].weights = [{"repair": 80}, {"repair": 60}]  # the clearest speaks for its group
+    assert group_alerts(found) == [["c", "a", "b"], ["d"]]
 
 
 def token_agent(tmp_path: Path, minutes: float) -> Agent:

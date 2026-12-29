@@ -1,9 +1,10 @@
-"""Agent-led review of one committed change: find, replay, judge, report.
+"""Agent-led review of one committed change: find, replay, judge, weigh, report.
 
 Finders search the change with full access to both trees. This process, not a model, replays each
 script three times per side. Two judges who do not see each other then try to break what is left.
-Where they differ, each judges once more with the other's reasons at hand. A finding is reported
-only when the replay is clean and every judge endorses it on every question.
+In a fresh session that does not know the verdicts, each of them weighs how many of 100 maintainers
+would want the repair. A finding is an alert when the replay is clean, no fact is denied by all
+judges, and the mean weight is high enough.
 
 A review that is stopped leaves its finished sessions and replays behind. The same command goes on
 from there: what has ended is never done again, whatever it said.
@@ -40,11 +41,15 @@ from attest.review.sandbox import (
     export_tree,
 )
 
-SCHEMA = "attest.investigation.v2"
+SCHEMA = "attest.investigation.v3"
 REPLAYS = 3
 MAX_FINDINGS_PER_FINDER = 40
 QUESTIONS = ("reproduced", "supported", "expected_right", "caused", "unintended", "harm")
+# What a judge can settle by running code. The other questions ask what the project means.
+FACTS = ("reproduced", "caused")
 IMPACTS = ("major", "minor", "rare")
+BASES = ("written", "broken", "changed")
+LEAST_WEIGHT = 60  # of 100 maintainers, on the mean of the judges
 
 
 class InvestigationError(RuntimeError):
@@ -68,15 +73,20 @@ class Finding:
     base_failure: str = ""  # only for the kind "new"
     valid: bool = False
     verdicts: list[dict[str, Any]] = field(default_factory=list)
-    # what the judges said before they saw each other's reasons, when they differed
-    blind_verdicts: list[dict[str, Any]] = field(default_factory=list)
     endorsed: bool = False
+    weights: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def impact(self) -> str:
         """The lowest impact any judge gave."""
         given = [IMPACTS.index(v["impact"]) for v in self.verdicts]
         return IMPACTS[max(given)] if given else self.severity
+
+    @property
+    def weight(self) -> float | None:
+        """How many of 100 maintainers would want the repair, on the mean of the judges."""
+        given = [w["repair"] for w in self.weights]
+        return sum(given) / len(given) if given else None
 
 
 @dataclass
@@ -87,7 +97,7 @@ class Investigation:
     findings: list[Finding] = field(default_factory=list)
     # finding ids by root cause, the clearest first
     alerts: list[list[str]] = field(default_factory=list)
-    # endorsed as well, but with too little behind them for an alert
+    # endorsed by every judge, but too light for an alert
     unsure: list[list[str]] = field(default_factory=list)
     roles: list[dict[str, Any]] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
@@ -184,30 +194,67 @@ def _last_line(text: str) -> str:
     return (text.strip().splitlines() or [""])[-1]
 
 
-def read_verdicts(workspace: Path, expected: Sequence[str]) -> dict[str, dict[str, Any]]:
-    """One well-formed verdict per finding, or an error: a judge cannot pass by omission."""
-    verdicts: dict[str, dict[str, Any]] = {}
-    for item in _load_list(workspace / "verdicts.json"):
+def _one_each(path: Path, expected: Sequence[str]) -> dict[str, dict[str, Any]]:
+    """One answer per finding, or an error: nothing passes by omission."""
+    answers: dict[str, dict[str, Any]] = {}
+    for item in _load_list(path):
         name = str(item.get("id"))
-        if name in verdicts or name not in expected:
-            raise ValueError(f"an unexpected or repeated verdict for {name}")
+        if name in answers or name not in expected:
+            raise ValueError(f"an unexpected or repeated answer for {name}")
+        answers[name] = item
+    if missing := set(expected) - set(answers):
+        raise ValueError(f"no answer for {', '.join(sorted(missing))}")
+    return answers
+
+
+def read_verdicts(workspace: Path, expected: Sequence[str]) -> dict[str, dict[str, Any]]:
+    verdicts = _one_each(workspace / "verdicts.json", expected)
+    for name, item in verdicts.items():
         if any(type(item.get(key)) is not bool for key in (*QUESTIONS, "report")):
             raise ValueError(f"an incomplete verdict for {name}")
         if item.get("impact") not in IMPACTS:
             raise ValueError(f"no impact for {name}")
-        verdicts[name] = item
-    if missing := set(expected) - set(verdicts):
-        raise ValueError(f"no verdict for {', '.join(sorted(missing))}")
     return verdicts
+
+
+def read_weights(
+    workspace: Path, expected: Sequence[str], change: Path
+) -> dict[str, dict[str, Any]]:
+    weights = _one_each(workspace / "weights.json", expected)
+    for name, item in weights.items():
+        if type(item.get("repair")) is not int or not 0 <= item["repair"] <= 100:
+            raise ValueError(f"no weight for {name}")
+        if item.get("basis") not in BASES:
+            raise ValueError(f"no basis for {name}")
+        item["quoted"] = _quoted(change, str(item.get("file")), str(item.get("quote") or ""))
+    return weights
+
+
+def _quoted(change: Path, file: str, quote: str) -> bool:
+    """Whether the quote stands in that file of the change, whatever the line breaks."""
+    path = (change / file).resolve()
+    if not quote.strip() or not path.is_relative_to(change.resolve()) or not path.is_file():
+        return False
+    return _one_line(quote) in _one_line(path.read_text(encoding="utf-8", errors="replace"))
+
+
+def _one_line(text: str) -> str:
+    return " ".join(text.split())
 
 
 def endorsed(verdict: dict[str, Any]) -> bool:
     return verdict["report"] is True and all(verdict[key] is True for key in QUESTIONS)
 
 
+def denied(finding: Finding) -> bool:
+    """Whether all judges say that the script does not show it, or that base did it already."""
+    return any(all(verdict[key] is False for verdict in finding.verdicts) for key in FACTS)
+
+
 def group_alerts(findings: Sequence[Finding]) -> list[list[str]]:
     """One alert per root cause. Findings that any judge put in one group are one alert, which
-    lists all of them, so a wrong grouping hides no finding."""
+    lists all of them, so a wrong grouping hides no finding. The one with the most weight speaks
+    for the others."""
     parent = {f.id: f.id for f in findings}
 
     def root(name: str) -> str:
@@ -226,18 +273,11 @@ def group_alerts(findings: Sequence[Finding]) -> list[list[str]]:
     for finding in findings:
         groups.setdefault(root(finding.id), []).append(finding)
     ranked = [
-        sorted(group, key=lambda f: (IMPACTS.index(f.impact), len(f.script)))
+        sorted(group, key=lambda f: (-(f.weight or 0), IMPACTS.index(f.impact), len(f.script)))
         for group in groups.values()
     ]
     ranked.sort(key=lambda group: IMPACTS.index(group[0].impact))
     return [[f.id for f in group] for group in ranked]
-
-
-def alarming(group: Sequence[Finding]) -> bool:
-    """Whether an endorsed group is worth an alert: two sessions came upon it, or no judge calls
-    the finding rare. An agent that goes on for a cut one starts anew, so it is a session too."""
-    realistic = any(all(v["impact"] != "rare" for v in f.verdicts) for f in group)
-    return realistic or len({f.finder for f in group}) > 1
 
 
 class _Runner:
@@ -323,58 +363,58 @@ class _Runner:
         self.result.problems += problems
         return found
 
-    def judge(
-        self, name: str, agent: Agent, findings: Sequence[Finding], again: bool
-    ) -> dict[str, dict[str, Any]] | None:
-        task, listed = _prompt("judge.md"), []
-        for f in findings:
-            listed.append({
-                "id": f.id, "kind": f.kind, "title": f.title, "claim": f.claim, "file": f.file,
-                "line": f.line, "trigger": f.trigger, "script": f"{f.id}.py",
-                "head_output": f.failure, "base_output": f.base_failure,
-            })
-            if again:
-                listed[-1]["your_verdict"] = next(v for v in f.verdicts if v["judge"] == name)
-                listed[-1]["other_verdicts"] = [v for v in f.verdicts if v["judge"] != name]
-        if again:
-            task += _prompt("judge-again.md")
-        place = f"{name}-again" if again else name
-        workspace, run = self.role(place, agent, task, {
+    def ask(
+        self, role: str, judges: Sequence[Agent], findings: Sequence[Finding],
+        read: Callable[[Path, Sequence[str]], dict[str, dict[str, Any]]],
+    ) -> dict[str, dict[str, dict[str, Any]]] | None:
+        """What every judge answers on every finding, in sessions that do not see each other.
+        None when one of them gave no usable answer."""
+        listed = [{
+            "id": f.id, "kind": f.kind, "title": f.title, "claim": f.claim, "file": f.file,
+            "line": f.line, "trigger": f.trigger, "script": f"{f.id}.py",
+            "head_output": f.failure, "base_output": f.base_failure,
+            **({"corrections": [text for v in f.verdicts if (text := v.get("correction"))]}
+               if f.verdicts else {}),
+        } for f in findings]
+        files = {
             "findings.json": json.dumps(listed, ensure_ascii=False, indent=1),
             **{f"{f.id}.py": f.script for f in findings},
-        })
-        self.result.problems += self.trouble(place, run)
-        try:
-            return read_verdicts(workspace, [f.id for f in findings])
-        except (OSError, ValueError) as exc:
-            self.result.problems.append(f"{place}: no usable result: {exc}")
-            return None
+        }
 
-    def rule(
-        self, judges: Sequence[Agent], findings: Sequence[Finding], again: bool = False
-    ) -> bool:
-        """Every judge answers on every finding. A finding is endorsed when all of them say yes.
-        A round in which a judge gave no usable result endorses nothing."""
-        names = [f"judge{n}" for n in range(1, len(judges) + 1)]
+        def answer(place: str, agent: Agent) -> dict[str, dict[str, Any]] | None:
+            workspace, run = self.role(place, agent, _prompt(f"{role}.md"), files)
+            self.result.problems += self.trouble(place, run)
+            try:
+                return read(workspace, [f.id for f in findings])
+            except (OSError, ValueError) as exc:
+                self.result.problems.append(f"{place}: no usable result: {exc}")
+                return None
+
+        names = [f"{role}{n}" for n in range(1, len(judges) + 1)]
         with ThreadPoolExecutor(len(judges)) as pool:
-            answers = dict(zip(names, pool.map(
-                lambda name, agent: self.judge(name, agent, findings, again), names, judges
-            ), strict=True))
-        given = {name: verdicts for name, verdicts in answers.items() if verdicts is not None}
-        whole = len(given) == len(judges)
-        if again and not whole:
-            return False  # the blind verdicts stand
-        for finding in findings:
-            blind = {v["judge"]: v for v in finding.verdicts}
-            finding.blind_verdicts = finding.verdicts
-            finding.verdicts = [
-                # group numbers mean something only within one session: the first one's stay
-                {**verdicts[finding.id], "judge": name,
-                 **({"group": blind[name].get("group")} if again else {})}
-                for name, verdicts in given.items()
-            ]
-            finding.endorsed = whole and all(map(endorsed, finding.verdicts))
-        return whole
+            answers = dict(zip(names, pool.map(answer, names, judges), strict=True))
+        given = {name: values for name, values in answers.items() if values is not None}
+        return given if len(given) == len(judges) else None
+
+    def rule(self, judges: Sequence[Agent], findings: Sequence[Finding]) -> None:
+        """A round in which a judge gave no usable answer endorses nothing and weighs nothing."""
+        verdicts = self.ask("judge", judges, findings, read_verdicts)
+        if verdicts is None:
+            return
+        for f in findings:
+            f.verdicts = [{**given[f.id], "judge": name} for name, given in verdicts.items()]
+            f.endorsed = all(map(endorsed, f.verdicts))
+        findings = [f for f in findings if not denied(f)]
+        if not findings:
+            return
+        self.progress(f"weighing {len(findings)} finding(s)")
+        weights = self.ask(
+            "weigh", judges, findings, lambda place, ids: read_weights(place, ids, self.change)
+        )
+        if weights is None:
+            return
+        for f in findings:
+            f.weights = [{**given[f.id], "judge": name} for name, given in weights.items()]
 
 
 def _open_record(repo: Path, task_id: str, plan: dict[str, Any]) -> tuple[Path, int, bool]:
@@ -417,7 +457,7 @@ def investigate(
     if not finders or len(judges) < 2:
         raise InvestigationError("at least one finder and two judges are needed")
     started = time.monotonic()
-    rules = [_prompt(name) for name in ("finder.md", "judge.md", "judge-again.md")]
+    rules = [_prompt(name) for name in ("finder.md", "judge.md", "weigh.md")]
     rules.append(Path(__file__).read_text(encoding="utf-8"))
     record, lock, resumed = _open_record(repo, make_task_id(f"{base_sha}:{head_sha}"), {
         "base_sha": base_sha, "head_sha": head_sha, "timeout_s": timeout_s,
@@ -463,14 +503,12 @@ def investigate(
         valid = [f for f in result.findings if f.valid]
         if valid:
             progress(f"{len(judges)} judges at work on {len(valid)} reproduced finding(s)")
-            whole = runner.rule(judges, valid)
-            split = [f for f in valid if not f.endorsed and any(map(endorsed, f.verdicts))]
-            if whole and split:
-                progress(f"the judges differ on {len(split)} finding(s) and judge them once more")
-                runner.rule(judges, split, again=True)
-        for group in group_alerts([f for f in valid if f.endorsed]):
-            sure = alarming([result.finding(name) for name in group])
-            (result.alerts if sure else result.unsure).append(group)
+            runner.rule(judges, valid)
+        for group in group_alerts([
+            f for f in valid if f.endorsed or (f.weight or 0) >= LEAST_WEIGHT
+        ]):
+            heavy = (result.finding(group[0]).weight or 0) >= LEAST_WEIGHT
+            (result.alerts if heavy else result.unsure).append(group)
         for number, group in enumerate(result.alerts, 1):
             script = result.finding(group[0]).script
             (record / f"alert-{number}.py").write_text(script, encoding="utf-8")
@@ -505,24 +543,28 @@ def render(result: Investigation) -> str:
             f"   {first.claim}",
             f"   Trigger: {first.trigger}",
             f"   Head says: {(_last_line(first.failure) or '(no output)')[:300]}",
+            *[f"   Rests on {w['file']}: {_one_line(w['quote'])}" for w in first.weights
+              if w["quoted"] and w["basis"] != "changed"][:1],
+            f"   Against it: {min(first.weights, key=lambda w: w['repair']).get('close') or '-'}",
             f"   Reproduce: python .attest/investigations/{result.task_id}/alert-{number}.py",
             *(f"   Correction: {text}" for v in first.verdicts if (text := v.get("correction"))),
             *(f"   Same cause: {other.title}" for other in others),
             "",
         ]
     if result.unsure:
-        lines += ["Not alerts: only one session came upon them, and a judge calls them rare:"]
+        lines += ["Not alerts: the judges confirm them, but do not count on a repair:"]
         lines += [
             f"  [{f.impact}, {f.kind}] {f.file}:{f.line} {f.title} ({f.id})"
             for f in (result.finding(group[0]) for group in result.unsure)
         ] + [""]
     invalid = sum(not f.valid for f in result.findings)
-    held = sum(f.valid and not f.endorsed for f in result.findings)
+    listed = sum(map(len, result.alerts + result.unsure))
     lines += [
         f"{len(result.alerts)} alert(s) from {len(result.findings)} finding(s): {invalid} did not "
-        f"replay, {held} held back by a judge. {result.elapsed_s / 60:.1f} min"
+        f"replay, {len(result.findings) - invalid - listed} held back by the judges. "
+        f"{result.elapsed_s / 60:.1f} min"
         f"{' since it went on' if result.resumed else ''}.",
-        "Reproduced by execution and endorsed by every judge; not certified.",
+        "Reproduced by execution and weighed by every judge; not certified.",
     ]
     if not result.complete:
         lines += ["INCOMPLETE REVIEW:", *(f"  {problem}" for problem in result.problems)]
