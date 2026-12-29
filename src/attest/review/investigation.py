@@ -4,7 +4,7 @@ Finders search the change with full access to both trees. This process, not a mo
 script three times per side. Two judges who do not see each other then try to break what is left.
 In a fresh session that does not know the verdicts, each of them weighs how many of 100 maintainers
 would want the repair. A finding is an alert when the replay is clean, no fact is denied by all
-judges, and the mean weight is high enough.
+judges, and the mean weight is high enough; it has to be higher when a judge would not report it.
 
 A review that is stopped leaves its finished sessions and replays behind. The same command goes on
 from there: what has ended is never done again, whatever it said.
@@ -49,7 +49,9 @@ QUESTIONS = ("reproduced", "supported", "expected_right", "caused", "unintended"
 FACTS = ("reproduced", "caused")
 IMPACTS = ("major", "minor", "rare")
 BASES = ("written", "broken", "changed")
-LEAST_WEIGHT = 60  # of 100 maintainers, on the mean of the judges
+# Of 100 maintainers, on the mean of the judges. The second one is for a finding that a judge would
+# not report: a "no" to one of the questions does not end it, but it has to weigh more.
+LEAST_WEIGHT, LEAST_WEIGHT_DISPUTED = 60, 75
 
 
 class InvestigationError(RuntimeError):
@@ -88,6 +90,11 @@ class Finding:
         given = [w["repair"] for w in self.weights]
         return sum(given) / len(given) if given else None
 
+    @property
+    def alarming(self) -> bool:
+        least = LEAST_WEIGHT if self.endorsed else LEAST_WEIGHT_DISPUTED
+        return (self.weight or 0) >= least
+
 
 @dataclass
 class Investigation:
@@ -97,7 +104,7 @@ class Investigation:
     findings: list[Finding] = field(default_factory=list)
     # finding ids by root cause, the clearest first
     alerts: list[list[str]] = field(default_factory=list)
-    # endorsed by every judge, but too light for an alert
+    # endorsed by every judge or of some weight, but not enough for an alert
     unsure: list[list[str]] = field(default_factory=list)
     roles: list[dict[str, Any]] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
@@ -253,8 +260,8 @@ def denied(finding: Finding) -> bool:
 
 def group_alerts(findings: Sequence[Finding]) -> list[list[str]]:
     """One alert per root cause. Findings that any judge put in one group are one alert, which
-    lists all of them, so a wrong grouping hides no finding. The one with the most weight speaks
-    for the others."""
+    lists all of them, so a wrong grouping hides no finding. Of those that are an alert by
+    themselves, the one with the most weight speaks for the others."""
     parent = {f.id: f.id for f in findings}
 
     def root(name: str) -> str:
@@ -273,8 +280,9 @@ def group_alerts(findings: Sequence[Finding]) -> list[list[str]]:
     for finding in findings:
         groups.setdefault(root(finding.id), []).append(finding)
     ranked = [
-        sorted(group, key=lambda f: (-(f.weight or 0), IMPACTS.index(f.impact), len(f.script)))
-        for group in groups.values()
+        sorted(group, key=lambda f: (
+            not f.alarming, -(f.weight or 0), IMPACTS.index(f.impact), len(f.script)
+        )) for group in groups.values()
     ]
     ranked.sort(key=lambda group: IMPACTS.index(group[0].impact))
     return [[f.id for f in group] for group in ranked]
@@ -507,8 +515,8 @@ def investigate(
         for group in group_alerts([
             f for f in valid if f.endorsed or (f.weight or 0) >= LEAST_WEIGHT
         ]):
-            heavy = (result.finding(group[0]).weight or 0) >= LEAST_WEIGHT
-            (result.alerts if heavy else result.unsure).append(group)
+            alert = result.finding(group[0]).alarming
+            (result.alerts if alert else result.unsure).append(group)
         for number, group in enumerate(result.alerts, 1):
             script = result.finding(group[0]).script
             (record / f"alert-{number}.py").write_text(script, encoding="utf-8")
@@ -552,7 +560,7 @@ def render(result: Investigation) -> str:
             "",
         ]
     if result.unsure:
-        lines += ["Not alerts: the judges confirm them, but do not count on a repair:"]
+        lines += ["Not alerts: reproduced, but the judges do not agree that they need a repair:"]
         lines += [
             f"  [{f.impact}, {f.kind}] {f.file}:{f.line} {f.title} ({f.id})"
             for f in (result.finding(group[0]) for group in result.unsure)

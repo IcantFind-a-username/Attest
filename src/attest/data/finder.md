@@ -14,12 +14,13 @@ be reproduced by execution.
 1. Read the whole diff. List each changed function, class, constant, import and default, and what each one did before.
 2. For each, find its callers inside the project and its public entry points. Read them in `/change/head/`.
 3. Compare old and new code path by path: for which inputs do they differ? Try at least: one-shot iterators and generators,
-   empty input, None, falsy values (0, "", False), subclasses, proxies and duck-typed objects, unicode and bytes, very long or
-   nested input, repeated and re-entrant calls, copy/pickle, keyword vs positional use, exceptions raised part-way, context
-   managers, async and threads, platform branches, optional dependencies missing, import-time effects, changed names and
-   signatures, output consumed by other tools. When the change makes an object live longer or shares it (a cache, a module-level
-   instance, a reused connection or compiled object), repeat the plain successful call some thousand times on both sides and compare
-   memory, time per call and the state that is left behind.
+   empty input, None, falsy values (0, "", False), subclasses, proxies and duck-typed objects, unicode and bytes, files as
+   other programs write them (byte order mark, CRLF, another encoding, no final newline), very long or nested input,
+   repeated and re-entrant calls, copy/pickle, keyword vs positional use, exceptions raised part-way, context managers,
+   async and threads, platform branches, optional dependencies missing, import-time effects, changed names and signatures,
+   output consumed by other tools. When the change makes an object live longer or shares it (a cache, a module-level
+   instance, a reused connection or compiled object), repeat the plain successful call some thousand times on both sides and
+   compare memory, time per call and the state that is left behind.
 4. For new and rewritten functions, options, classes and commands, collect what is promised: docstring, docs, type hints, title,
    changelog, tests of the change, the specification or tool it follows, and what its sibling features do. Then break the promise:
    the inputs of step 3; every documented value and default; each combination with the features it meets (other options,

@@ -30,7 +30,7 @@ from attest.review.sandbox import Interpreter, Sandbox
 # The scripted agent plays every role. As a finder it hands in one real regression, one script that
 # fails in the same way on base, one that head passes and one defect in a function that base lacks.
 # As a judge it answers with what MODEL names, and then weighs what is left; "light" gives no weight
-# to anything, "picks" none to the function that base lacks.
+# to anything, "picks" none to the function that base lacks, "half" and "doubts" a middling one.
 AGENT = '''\
 #!/usr/bin/python3
 import json, os, pathlib, subprocess, sys, time
@@ -65,7 +65,8 @@ elif "weigh" in task.splitlines()[0]:
     weights = [{"id": f["id"], "basis": "written", "file": "head/lib.py",
                 "quote": "def half(n):  return" if model != "invents" else "half() is exact",
                 "against": None, "close": "Works as " + model + " wants.",
-                "repair": 10 if f["kind"] in light else 101 if model == "over" else 90}
+                "repair": 10 if f["kind"] in light else
+                {"over": 101, "half": 40, "doubts": 40}.get(model, 90)}
                for f in findings]
     pathlib.Path("weights.json").write_text(json.dumps(weights if model != "skips" else []))
 else:
@@ -74,8 +75,8 @@ else:
     findings = json.loads(pathlib.Path("findings.json").read_text())
     answers = dict.fromkeys(["reproduced", "supported", "expected_right", "caused", "unintended",
                              "harm", "report"], True)
-    if model in ("supported", "caused"):
-        answers[model] = answers["report"] = False
+    if model in ("supported", "caused", "doubts"):
+        answers["caused" if model == "caused" else "supported"] = answers["report"] = False
     verdicts = [{"id": f["id"], **answers, "group": f["kind"], "objection": "",
                  "impact": "major", "correction": "only odd numbers", "reason": ""}
                 for f in findings]
@@ -158,7 +159,7 @@ def test_only_the_replayed_and_endorsed_finding_is_reported(repo: Path) -> None:
 @pytest.mark.parametrize("judges, alerts, listed", [
     (["yes", "supported"], 2, 0), (["supported", "supported"], 2, 0), (["yes", "caused"], 2, 0),
     (["caused", "caused"], 0, 0), (["yes", "light"], 0, 2), (["supported", "light"], 0, 0),
-    (["yes", "picks"], 1, 1),
+    (["yes", "picks"], 1, 1), (["yes", "half"], 2, 0), (["yes", "doubts"], 0, 2),
 ])
 def test_the_judges_settle_the_facts_and_the_weights_decide(
     repo: Path, judges: list[str], alerts: int, listed: int
@@ -168,7 +169,8 @@ def test_the_judges_settle_the_facts_and_the_weights_decide(
     weighed = {"weigh1", "weigh2"} & {r["role"] for r in result.roles}
     assert len(weighed) == (0 if judges == ["caused", "caused"] else 2)
     first, text = result.finding("finder1-1"), render(result)
-    assert first.weight == (None if not weighed else 50 if "light" in judges else 90)
+    middling = {"light": 50, "half": 65, "doubts": 65}
+    assert first.weight == (middling.get(judges[1], 90) if weighed else None)
     if listed:
         assert text.index("Not alerts") < text.index("new.py")
 

@@ -3224,3 +3224,14 @@ Reverse: compare the part of the finder's name before the dash again.
 R-01. src/attest/review/investigation.py, src/attest/cli/main.py and tests/test_investigation.py. Each session and each replay that ends is stored with its result. The same command with the same commits, agents, prompts and interpreter takes them as they are and does only what is missing. Ctrl-C ends a review at once.
 Why: a review takes about 20 minutes, on a slow machine over an hour, and one that was stopped lost everything. On the 14 changes of the second record that cost one result and two more had to be put together by hand.
 What has ended is never repeated, also when it failed, so nothing is tried again because of its result. Reverse: write the record in `finally` and give every review a new folder.
+
+### D-347 — 2026-12-29 — Judges weigh what maintainers would repair; their "no" raises the bar and is no veto
+R-01. Replaces the second round of D-330 and the rare rule of D-339, D-340 and D-345. src/attest/review/investigation.py, src/attest/data/weigh.md, docs/contributing.md and tests/test_investigation.py.
+Only a fact that all judges deny (`reproduced`, `caused`) drops a finding. A fresh session of each judge gives the sentence it rests on, the best objection and how many of 100 maintainers would repair it. An alert needs a mean of 60, or 75 when a judge would not report the finding.
+Why: of the known defects that were missed, 3 of 5 had been found and replayed and were held back by one "no". On the 25 stored reviews of both measured batches the rule lists 110 alerts, 107 right and 3 unclear, with 12 of 12 known major defects and 7 of 10 minor ones; the versions measured then had 91 of 98, 10 and 6.
+Evidence limit: rule and thresholds were chosen on these reviews and on the truth of their alerts, which models judged. A single threshold of 60 gives 116 of 123. This is no estimate for new changes; that is not measured.
+Reverse: restore `rule` and `group_alerts` of 5096789 and remove weigh.md.
+
+### D-348 — 2026-12-29 — The finders also try files as other programs write them
+R-01. src/attest/data/finder.md: the inputs to compare name files with a byte order mark, CRLF, another encoding or no final newline.
+Why: a known defect of a stored review (a byte order mark in a code file) was the only one of 21 reviewed that no session came upon, and the list named no property of files. Effect: not measured. Reverse: remove the words from step 3.

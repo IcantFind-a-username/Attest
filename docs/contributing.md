@@ -166,10 +166,14 @@ so and is `INCOMPLETE`. System libraries that a package needs must be on the mac
 2. Attest replays every script three times on base and three times on head, without network or secrets. Head must fail
    every time. Base must pass every time (a regression) or fail every time in a different way (new behavior). A script that
    hits the time limit is named as a gap.
-3. Two judges who do not see each other answer six questions about each finding that is left. Where exactly one of them would
-   report it, both judge it once more with the other's reasons at hand. One "no" that remains holds it back.
-4. Findings with one root cause become one alert. What a judge calls rare and only one session of a finder came upon is listed apart
-   and is no alert. Everything stays in `.attest/investigations/<task>/` of the reviewed project.
+3. Two judges who do not see each other answer six questions about each finding that is left. A finding is dropped only when
+   both deny the same kind of fact: that the script shows what it says, or that this change is the cause.
+4. In a fresh session that does not know those answers, each judge weighs every other finding: the sentence of the project that
+   the report rests on, the best text against it, the comment with which a maintainer would close it, and how many of 100
+   maintainers would repair it. Findings with one root cause become one alert, led by the heaviest. A mean of 60 or more is an
+   alert, 75 when one of the judges would not have reported it in step 3. It is printed with its sentence and the best objection.
+   What is reproduced but weighs less is listed apart and is no alert. Everything stays in `.attest/investigations/<task>/` of the
+   reviewed project.
 
 The same command goes on with a review that was stopped, for example by Ctrl-C or a restart: sessions and replays that had ended
 are used as they are, whatever they said. A finished review is not reused, and other agents, prompts or commits start a new one.
@@ -185,7 +189,8 @@ that agree are not independent evidence, and the certificate rules do not cover 
 On 17 unused upstream changes it alerted on 4 of 7 known major defects, and 52 of its 56 alerts were right; that is
 below the target of 85% and 99.5%. A later version alerted on 3 of 5 on 14 other unused changes, and 39 of its 42 alerts
 were right. The samples, the intervals and the limits are in the [first](acceptance/2026-12-28-investigation-upstream-changes.md)
-and the [second record](acceptance/2026-12-29-investigation-new-changes.md).
+and the [second record](acceptance/2026-12-29-investigation-new-changes.md). Steps 3 and 4 are newer than both and have not been
+measured on unused changes.
 
 ## Development
 
