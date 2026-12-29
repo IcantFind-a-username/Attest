@@ -216,10 +216,11 @@ def test_a_group_named_by_either_judge_makes_one_alert() -> None:
     (["finder1"], ("minor", "major"), True),
     (["finder1"], ("rare", "minor"), False),
     (["finder1"], ("rare", "rare"), False),
-    (["finder1", "finder1-2"], ("rare", "rare"), False),
+    (["finder1", "finder1"], ("rare", "rare"), False),
+    (["finder1", "finder1-2"], ("rare", "rare"), True),
     (["finder1", "finder2-2"], ("rare", "rare"), True),
 ])
-def test_what_a_judge_calls_rare_needs_both_finders(
+def test_what_a_judge_calls_rare_needs_two_sessions(
     finders: list[str], impacts: tuple[str, str], alert: bool
 ) -> None:
     assert alarming([

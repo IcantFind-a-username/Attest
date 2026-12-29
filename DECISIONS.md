@@ -3213,3 +3213,9 @@ The findings, the judges and the rule for alerts stay the same. The reviews of 9
 R-01. src/attest/review/environment.py: in the scratch copy of the tree, pyproject.toml keeps the first of several spellings of one extra (`mssql-pymssql`, `mssql_pymssql`). The reviewed trees stay as they are.
 Why: uv refuses such a file, so 932a502 could not review a change to SQLAlchemy at all. With this the environment is ready in 74 seconds. Of 20 other local projects none changes.
 Reverse: remove `one_spelling` and its call in `_install`.
+
+### D-345 — 2026-12-29 — What two sessions found counts as found twice, also behind one finder
+R-01. Corrects D-340. src/attest/review/investigation.py and tests/test_investigation.py: an agent that goes on for a cut one (D-336) reads the change from the start, but its findings counted as those of the cut session.
+Why: in the review of a new upstream change two different agents came upon a known defect, both judges endorsed it, and it was listed as "only one finder came upon it". In all stored reviews 4 groups were held back like this.
+Of the alerts that a judge called rare, those found by two sessions of one agent were right in 12 of 13 cases, those of two agents in 29 of 31. Effect on new changes: not measured.
+Reverse: compare the part of the finder's name before the dash again.
