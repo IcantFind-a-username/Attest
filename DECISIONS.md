@@ -3241,3 +3241,9 @@ R-01. src/attest/review/environment.py and tests/test_environment.py.
 Installed are all dependency groups, then only those for the tests, then none; also requirement files in a directory for tests, and development files where no other names tests. A dependency given by the address of its sources is left out like one without a wheel.
 Why: two known defects and a control of the second batch were not reviewed because an installation failed. A check of 28 cloned projects found litestar with no environment at all, authlib without the frameworks it integrates with, and feedparser without a module its tests need. All three are ready now.
 Limit: packages named only in tox.ini, or by hatch or poetry for their own environments, are not installed. Reverse: `tests` in place of `needs`.
+
+### D-350 — 2026-12-29 — The installation leaves out oldest-version extras and packages for graphics processors
+R-01. src/attest/review/environment.py and tests/test_environment.py.
+An extra that mainly pins with `==` what the project needs anyway is not installed; a package named as a build for graphics processors (`-cu12`, `-gpu`) is left out and named in the progress notes.
+Why: the check of D-349 found mkdocs at the lowest versions it allows and without PyYAML and MarkupSafe, which have no ready-made wheels in those versions, and narwhals with `cudf-cu12`, whose import ends its test run here. Both are ready now.
+Reverse: `_extras` returns every extra again and `skipped.txt` starts empty.

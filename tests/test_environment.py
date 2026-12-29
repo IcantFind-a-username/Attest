@@ -120,9 +120,17 @@ def test_a_compiled_sibling_stays_as_released_and_its_changes_are_a_gap(tmp_path
 
 def test_extras_are_read_from_the_wheel(tmp_path: Path) -> None:
     wheel = tmp_path / "a-1-py3-none-any.whl"
+    needs = (
+        "PyYAML>=5.1", "click>=7", "h2==4; extra == 'http2'", "click==8; extra == 'http2'",
+        "pyyaml==5.1; extra == 'min-versions'", 'click==7.0 ; extra == "min-versions"',
+        "babel==2.9; extra == 'min-versions'", "cudf-cu12>=24; extra == 'gpu'",
+    )
+    lines = [f"Provides-Extra: {name}" for name in ("http2", "min-versions", "gpu")]
+    lines += [f"Requires-Dist: {need}" for need in needs]
     with zipfile.ZipFile(wheel, "w") as archive:
-        archive.writestr("a-1.dist-info/METADATA", "Name: a\nProvides-Extra: http2\n\ntext\n")
-    assert _extras(wheel) == ["http2"]
+        archive.writestr("a-1.dist-info/METADATA", "\n".join(["Name: a", *lines, "", "text"]))
+    # not the one that holds the project's own needs at their oldest versions
+    assert _extras(wheel) == (["http2", "gpu"], ["cudf-cu12"])
 
 
 def test_an_extra_with_two_spellings_keeps_the_first() -> None:

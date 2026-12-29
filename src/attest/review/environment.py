@@ -47,6 +47,7 @@ REQUIREMENTS = (
 )
 # a package without a wheel, and one that is named by the address of its sources
 NO_WHEEL = re.compile(r"(?:Wheels are required for|attempted to build) `([A-Za-z0-9._-]+)`")
+GRAPHICS = re.compile(r"-(cu|cuda)\d+x?$|-gpu$", re.IGNORECASE)
 VERSION_FILES = ("version.py", "_version.py")
 # what a build backend says it needs besides the declared requirements
 ASK_BACKEND = """
@@ -233,10 +234,12 @@ class _Builder:
         """The project's dependencies, with all extras. A package without a ready-made wheel is
         left out, an extra that contradicts the rest as well, and at last the developers' needs."""
         listed = self.config.get("project", {})
-        extras = _extras(wheel) if wheel else []
+        extras, graphics = _extras(wheel) if wheel else ([], [])
         needs = self.needs()
         skipped = self.target / "skipped.txt"
-        skipped.touch()
+        skipped.write_text("\n".join(graphics), encoding="utf-8")
+        if graphics:
+            progress(f"needs a graphics processor, left out: {', '.join(graphics)}")
         while True:
             own = [f"{wheel}[{','.join(extras)}]" if extras else str(wheel)] if wheel else (
                 ["-r", "pyproject.toml", "--all-extras"] if listed else []
@@ -299,11 +302,23 @@ class _Builder:
         return list(dict.fromkeys(chosen))
 
 
-def _extras(wheel: Path) -> list[str]:
+def _extras(wheel: Path) -> tuple[list[str], list[str]]:
+    """The extras to install and the packages in them that need a graphics processor. An extra
+    that mainly pins what the project needs anyway is for a test of the oldest versions."""
     with zipfile.ZipFile(wheel) as archive:
         name = next(n for n in archive.namelist() if n.endswith(".dist-info/METADATA"))
-        lines = archive.read(name).decode("utf-8", errors="replace").splitlines()
-    return [line.partition(":")[2].strip() for line in lines if line.startswith("Provides-Extra:")]
+        head = archive.read(name).decode("utf-8", errors="replace").partition("\n\n")[0]
+    needs = re.findall(r"^Requires-Dist: *([\w.-]+)([^;\n]*)(.*)$", head, re.MULTILINE)
+    own = {_normal(name) for name, _, marker in needs if "extra" not in marker}
+
+    def oldest(extra: str) -> bool:
+        of = [(_normal(name), wanted) for name, wanted, marker in needs
+              if re.search(rf"""extra *== *['"]{re.escape(extra)}['"]""", marker)]
+        return 2 * sum(name in own and "==" in wanted for name, wanted in of) > len(of)
+
+    extras = re.findall(r"^Provides-Extra: *(\S+)", head, re.MULTILINE)
+    graphics = {name for name, *_ in needs if GRAPHICS.search(name)}
+    return [extra for extra in extras if not oldest(extra)], sorted(graphics)
 
 
 def _normal(name: str) -> str:
