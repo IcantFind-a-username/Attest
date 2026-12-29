@@ -14,6 +14,7 @@ difference.
 from __future__ import annotations
 
 import configparser
+import contextlib
 import fcntl
 import hashlib
 import json
@@ -225,7 +226,7 @@ class _Builder:
             for name in config.get("dependency-groups", {})
         ]
         few = [name for name in groups if re.search(r":(.*test.*|dev)$", name, re.IGNORECASE)]
-        named = self.requirement_files(tox=not few)
+        named = self.requirement_files(tools=not few)
         files = [part for name in named for part in ("-r", name)]
         whole, tests = (
             [*(part for name in some for part in ("--group", name)), *files]
@@ -286,7 +287,7 @@ class _Builder:
             progress("the project's pytest does not start on this Python; installing the newest")
             self.install(self.python, "--upgrade", *sorted({*installed, "pytest"}))
 
-    def requirement_files(self, tox: bool = False) -> list[str]:
+    def requirement_files(self, tools: bool = False) -> list[str]:
         home = Path(self.source, self.cwd.removeprefix("/src").lstrip("/"))
         named = [
             path.relative_to(home).as_posix() for pattern in REQUIREMENTS
@@ -295,9 +296,9 @@ class _Builder:
         chosen = [name for name in named if "test" in name.lower()] or [
             name for name in named if "dev" in PurePosixPath(name).stem.lower()
         ]
-        if tox and not chosen and (listed := _tox_needs(home / "tox.ini")):
-            (home / "tox-needs.txt").write_text("\n".join(listed) + "\n", encoding="utf-8")
-            chosen = ["tox-needs.txt"]
+        if tools and not chosen and (listed := _tool_needs(home, self.config)):
+            (home / "tool-needs.txt").write_text("\n".join(listed) + "\n", encoding="utf-8")
+            chosen = ["tool-needs.txt"]
         if not self.packaged or not chosen:
             chosen += [name for name in named if PurePosixPath(name).stem == "requirements"]
         for name in chosen:
@@ -308,24 +309,32 @@ class _Builder:
         return list(dict.fromkeys(chosen))
 
 
-def _tox_needs(path: Path) -> list[str]:
-    """What tox installs for the tests, without what holds only for one version."""
-    config = configparser.RawConfigParser(strict=False)
-    try:
-        config.read(path, encoding="utf-8")
-    except (configparser.Error, UnicodeDecodeError):
-        return []
+def _tool_needs(home: Path, config: dict[str, Any]) -> list[str]:
+    """What tox, hatch or poetry installs for the tests, as far as pip can read it."""
+    tox = configparser.RawConfigParser(strict=False)
+    with contextlib.suppress(configparser.Error, UnicodeDecodeError):
+        tox.read(home / "tox.ini", encoding="utf-8")
     needs, sections = [], ["testenv"]
     for section in sections:
-        for line in config.get(section, "deps", fallback="").splitlines():
+        for line in tox.get(section, "deps", fallback="").splitlines():
             line = re.sub(r"(^|\s)#.*", "", line).strip()
             if other := re.fullmatch(r"\{\[(.+)\]deps\}", line):
                 sections += [other[1]] * (other[1] not in sections)
-            elif (found := re.fullmatch(r"(?:([\w{},!-]+): *)?([A-Za-z][^:{]*)", line)) and not (
-                found[1] and (re.search(r"\d", found[1]) or "==" in found[2])
-            ):
-                needs.append(found[2])
-    return needs
+            # without what holds only for one version
+            elif not re.match(r"[^\s:]*\d[^\s:]*: |[^\s:]+: .*==", line):
+                needs.append(re.sub(r"^[\w{},!-]+: *", "", line))
+    tool = config.get("tool", {})
+    for name, place in tool.get("hatch", {}).get("envs", {}).items():
+        if re.search("test|dev|default", name):
+            needs += [*place.get("dependencies", []), *place.get("extra-dependencies", [])]
+    poetry = tool.get("poetry", {})
+    groups = {name: of.get("dependencies", {}) for name, of in poetry.get("group", {}).items()}
+    for name, listed in {"dev": poetry.get("dev-dependencies", {}), **groups}.items():
+        for package, of in listed.items() if re.search("test|dev", name) else ():
+            extras = of.get("extras", []) if isinstance(of, dict) else []
+            if not isinstance(of, dict) or "version" in of:
+                needs.append(f"{package}[{','.join(extras)}]" if extras else package)
+    return [need for need in needs if re.match(r"[A-Za-z][^:{]*$", need)]
 
 
 def _extras(wheel: Path) -> tuple[list[str], list[str]]:

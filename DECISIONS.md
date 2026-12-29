@@ -3253,3 +3253,9 @@ R-01. src/attest/review/environment.py and tests/test_environment.py.
 When neither a dependency group nor a requirement file is for the tests, the `deps` of `[testenv]` are installed, with the sections they refer to and without lines that hold for one version only.
 Why: 16 of 231 cloned projects name them only there, scrapy, parsel, tornado and pygments among them. The tests of parsel could not be collected without them, and can now.
 Reverse: `_tox_needs` returns an empty list. This narrows the limit named in D-349.
+
+### D-352 — 2026-12-29 — The same for needs that only hatch or poetry names
+R-01. src/attest/review/environment.py (`_tool_needs` in place of `_tox_needs`) and tests/test_environment.py.
+Added are the dependencies of hatch environments and poetry groups whose names contain test, dev or default. Poetry's version ranges are not translated, so its packages are installed without a version limit.
+Why: soupsieve could not even be imported without beautifulsoup4, which only a hatch environment names. It can now, and its tests are collected.
+Reverse: the parts for hatch and poetry leave `_tool_needs`.

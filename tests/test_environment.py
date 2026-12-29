@@ -216,7 +216,7 @@ def test_the_declared_needs_are_all_installed_and_given_up_step_by_step(
     assert builder.requirement_files() == ["requirements-dev.txt"]
 
 
-def test_needs_named_only_for_tox_are_installed(tmp_path: Path) -> None:
+def test_needs_named_only_for_another_tool_are_installed(tmp_path: Path) -> None:
     (tmp_path / "pyproject.toml").write_text("[build-system]\nrequires = []\n")
     (tmp_path / "tox.ini").write_text(
         "[more]\ndeps =\n    {[testenv]deps}\n    attrs\n[testenv]\ndeps =\n    {[more]deps}\n"
@@ -226,8 +226,20 @@ def test_needs_named_only_for_tox_are_installed(tmp_path: Path) -> None:
     )
     assert environment.DECLARATIONS.fullmatch("tox.ini")
     builder = environment._Builder(tmp_path, tmp_path, "", tmp_path)
-    assert builder.needs() == [["-r", "tox-needs.txt"], []]
-    assert (tmp_path / "tox-needs.txt").read_text() == "sybil >= 9\ntwisted\nattrs\n"
+    assert builder.needs() == [["-r", "tool-needs.txt"], []]
+    assert (tmp_path / "tool-needs.txt").read_text() == "sybil >= 9\ntwisted\nattrs\n"
+    (tmp_path / "pyproject.toml").write_text(
+        "[build-system]\nrequires = []\n[tool.hatch.envs]\ndocs.dependencies = ['sphinx']\n"
+        "dev.dependencies = ['beautifulsoup4>=4', 'a @ git+https://example.org/a.git']\n"
+        "[tool.poetry]\ndev-dependencies.isort = '*'\n[tool.poetry.group.test.dependencies]\n"
+        "freezegun = '^1.2'\nlocal = {path = '../local'}\n"
+        "uvicorn = {version = '*', extras = ['standard']}\n"
+    )
+    (tmp_path / "tox.ini").unlink()
+    builder = environment._Builder(tmp_path, tmp_path, "", tmp_path)
+    assert builder.needs() == [["-r", "tool-needs.txt"], []]
+    listed = "beautifulsoup4>=4\nisort\nfreezegun\nuvicorn[standard]\n"
+    assert (tmp_path / "tool-needs.txt").read_text() == listed
     (tmp_path / "requirements-test.txt").write_text("pytest\n")  # what is written for pip is enough
     assert builder.needs() == [["-r", "requirements-test.txt"], []]
 
