@@ -170,6 +170,8 @@ class Sandbox:
             "prlimit", f"--as={MEMORY_KIB * 1024}", "--core=0", "nice", "-n", "10",
             self._program, "--unshare-all", "--die-with-parent", "--new-session", "--clearenv",
             *system_mounts(), "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
+            # public, and some packages read them while they are imported
+            "--ro-bind-try", "/etc/ssl/certs", "/etc/ssl/certs",
         ]
         for path in dict.fromkeys((python.prefix, python.packages)):
             if not Path(path).is_relative_to("/usr"):

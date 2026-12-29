@@ -25,7 +25,7 @@ from attest.review.environment import (
     one_spelling,
     project_dir,
 )
-from attest.review.sandbox import Interpreter
+from attest.review.sandbox import Interpreter, Sandbox
 
 
 def test_the_changed_project_of_a_monorepo_is_the_one_prepared() -> None:
@@ -326,3 +326,11 @@ def test_two_reviews_of_one_project_build_its_environment_once(
         both = list(pool.map(lambda _: environment.prepare(tmp_path, "HEAD", "HEAD"), range(2)))
     assert both[0] == both[1]
     assert len(builds) == 1
+
+
+def test_a_replay_can_load_the_certificates_and_nothing_else_of_etc(tmp_path: Path) -> None:
+    """pygit2, for one, cannot even be imported without them."""
+    (tmp_path / "head").mkdir()
+    sandbox = Sandbox(tmp_path, Interpreter.inspect(sys.executable))
+    source = "import os; print(sorted(os.listdir('/etc')), os.listdir('/etc/ssl'), end='')"
+    assert sandbox.script("head", source).output == "['ssl'] ['certs']"

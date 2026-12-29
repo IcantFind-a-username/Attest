@@ -3259,3 +3259,7 @@ R-01. src/attest/review/environment.py (`_tool_needs` in place of `_tox_needs`) 
 Added are the dependencies of hatch environments and poetry groups whose names contain test, dev or default. Poetry's version ranges are not translated, so its packages are installed without a version limit.
 Why: soupsieve could not even be imported without beautifulsoup4, which only a hatch environment names. It can now, and its tests are collected.
 Reverse: the parts for hatch and poetry leave `_tool_needs`.
+
+### D-353 — 2026-12-29 — A replay can read the certificates of the system
+R-01. src/attest/review/sandbox.py and tests/test_environment.py: `/etc/ssl/certs` is mounted read-only; the network stays off.
+Why: pygit2 loads them while it is imported and fails without them, so nothing that needs it could be replayed. The check of cloned projects found it in filesystem_spec. Reverse: remove the mount.
