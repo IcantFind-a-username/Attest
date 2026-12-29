@@ -3219,3 +3219,8 @@ R-01. Corrects D-340. src/attest/review/investigation.py and tests/test_investig
 Why: in the review of a new upstream change two different agents came upon a known defect, both judges endorsed it, and it was listed as "only one finder came upon it". In all stored reviews 4 groups were held back like this.
 Of the alerts that a judge called rare, those found by two sessions of one agent were right in 12 of 13 cases, those of two agents in 29 of 31. Effect on new changes: not measured.
 Reverse: compare the part of the finder's name before the dash again.
+
+### D-346 — 2026-12-29 — A stopped review goes on instead of starting again
+R-01. src/attest/review/investigation.py, src/attest/cli/main.py and tests/test_investigation.py. Each session and each replay that ends is stored with its result. The same command with the same commits, agents, prompts and interpreter takes them as they are and does only what is missing. Ctrl-C ends a review at once.
+Why: a review takes about 20 minutes, on a slow machine over an hour, and one that was stopped lost everything. On the 14 changes of the second record that cost one result and two more had to be put together by hand.
+What has ended is never repeated, also when it failed, so nothing is tried again because of its result. Reverse: write the record in `finally` and give every review a new folder.

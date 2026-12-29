@@ -7,6 +7,7 @@ import dataclasses
 import json
 import math
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -708,6 +709,8 @@ def cmd_investigate(args: argparse.Namespace) -> int:
     def progress(line: str) -> None:
         print(line, file=sys.stderr, flush=True)
 
+    # Ctrl-C ends everything at once instead of waiting for the sessions; nothing finished is lost
+    signal.signal(signal.SIGINT, signal.SIG_DFL)
     try:
         python = args.python or local_interpreter(repo)
         result = investigation.investigate(

@@ -5,13 +5,19 @@ script three times per side. Two judges who do not see each other then try to br
 Where they differ, each judges once more with the other's reasons at hand. A finding is reported
 only when the replay is clean and every judge endorses it on every question.
 
+A review that is stopped leaves its finished sessions and replays behind. The same command goes on
+from there: what has ended is never done again, whatever it said.
+
 The result is reproduced and reviewed. It is not certified: it carries no receipt, and nothing in
 this module posts to a pull request.
 """
 
 from __future__ import annotations
 
+import fcntl
+import hashlib
 import json
+import os
 import shutil
 import subprocess
 import time
@@ -33,7 +39,6 @@ from attest.review.sandbox import (
     broker,
     export_tree,
 )
-from attest.review.workdir import work_root
 
 SCHEMA = "attest.investigation.v2"
 REPLAYS = 3
@@ -87,6 +92,7 @@ class Investigation:
     roles: list[dict[str, Any]] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
     elapsed_s: float = 0.0
+    resumed: bool = False  # a stopped review that went on; elapsed_s counts from there
 
     @property
     def complete(self) -> bool:
@@ -103,6 +109,13 @@ def _git_text(repo: Path, *args: str) -> str:
 
 def _prompt(name: str) -> str:
     return resources.files("attest.data").joinpath(name).read_text(encoding="utf-8")
+
+
+def _store(path: Path, values: Any) -> None:
+    """Write a file that is there as a whole or not at all."""
+    part = path.with_name(f"{path.name}.part")
+    part.write_text(json.dumps(values, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(part, path)
 
 
 def _load_list(path: Path) -> list[dict[str, Any]]:
@@ -240,23 +253,40 @@ class _Runner:
     def role(
         self, name: str, agent: Agent, task: str, files: dict[str, str]
     ) -> tuple[Path, AgentRun]:
-        workspace = self.record / name
-        workspace.mkdir(parents=True)
-        for file, text in {"TASK.md": task, **files}.items():
-            (workspace / file).write_text(text, encoding="utf-8")
-        with broker(workspace, self.sandbox) as queue:
-            run = agent.run(
-                workspace,
-                "Read TASK.md in the current directory and carry it out completely. "
-                f"You are stopped after {self.timeout_s / 60:.0f} minutes.",
-                {"/change": self.change}, queue, self.record / f"{name}.log", self.timeout_s,
-                self.progress,
-            )
+        workspace, ended = self.record / name, self.record / f"{name}.json"
+        if ended.is_file():
+            run = AgentRun(**json.loads(ended.read_text(encoding="utf-8")))
+        else:
+            shutil.rmtree(workspace, ignore_errors=True)  # of a session that was stopped
+            workspace.mkdir()
+            for file, text in {"TASK.md": task, **files}.items():
+                (workspace / file).write_text(text, encoding="utf-8")
+            with broker(workspace, self.sandbox) as queue:
+                run = agent.run(
+                    workspace,
+                    "Read TASK.md in the current directory and carry it out completely. "
+                    f"You are stopped after {self.timeout_s / 60:.0f} minutes.",
+                    {"/change": self.change}, queue, self.record / f"{name}.log", self.timeout_s,
+                    self.progress,
+                )
+            _store(ended, asdict(run))
         self.result.roles.append({
             "role": name, "agent": agent.label, "exit": run.exit_code, "tokens": run.tokens,
             "elapsed_s": round(run.elapsed_s, 1), "error": run.error,
         })
         return workspace, run
+
+    def replay(self, finding: Finding) -> bool:
+        ended = self.record / "replays" / f"{finding.id}.json"
+        kept = ("kind", "replay", "failure", "base_failure", "valid")
+        if ended.is_file():
+            values = json.loads(ended.read_text(encoding="utf-8"))
+            for key in kept:
+                setattr(finding, key, values[key])
+            return bool(values["whole"])
+        whole = replay(self.sandbox, finding)
+        _store(ended, {**{key: getattr(finding, key) for key in kept}, "whole": whole})
+        return whole
 
     @staticmethod
     def trouble(name: str, run: AgentRun) -> list[str]:
@@ -347,6 +377,31 @@ class _Runner:
         return whole
 
 
+def _open_record(repo: Path, task_id: str, plan: dict[str, Any]) -> tuple[Path, int, bool]:
+    """The folder of this review with its lock, and whether the same review was stopped there."""
+    home = repo / ".attest" / "investigations"
+    asked = json.loads(json.dumps(plan))
+    for path in sorted(home.glob("*/plan.json"), reverse=True):
+        if (path.parent / "investigation.json").exists():
+            continue
+        lock = os.open(path, os.O_RDONLY | os.O_CLOEXEC)
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)  # else it is still at work
+            if json.loads(path.read_text(encoding="utf-8")) == asked:
+                return path.parent, lock, True
+        except (OSError, ValueError):
+            pass
+        os.close(lock)
+    record = home / task_id
+    (record / "replays").mkdir(parents=True)
+    part = record / "plan.json.part"
+    part.write_text(json.dumps(asked, indent=1), encoding="utf-8")
+    lock = os.open(part, os.O_RDONLY | os.O_CLOEXEC)
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    os.replace(part, record / "plan.json")  # nobody sees it without its lock
+    return record, lock, False
+
+
 def investigate(
     repo: Path,
     *,
@@ -362,12 +417,22 @@ def investigate(
     if not finders or len(judges) < 2:
         raise InvestigationError("at least one finder and two judges are needed")
     started = time.monotonic()
+    rules = [_prompt(name) for name in ("finder.md", "judge.md", "judge-again.md")]
+    rules.append(Path(__file__).read_text(encoding="utf-8"))
+    record, lock, resumed = _open_record(repo, make_task_id(f"{base_sha}:{head_sha}"), {
+        "base_sha": base_sha, "head_sha": head_sha, "timeout_s": timeout_s,
+        "finders": [a.label for a in finders], "judges": [a.label for a in judges],
+        "interpreter": asdict(interpreter),
+        "rules": hashlib.sha256("\0".join(rules).encode()).hexdigest(),
+    })
     result = Investigation(
-        make_task_id(f"{base_sha}:{head_sha}"), base_sha, head_sha, problems=[*interpreter.gaps]
+        record.name, base_sha, head_sha, problems=[*interpreter.gaps], resumed=resumed
     )
-    record = repo / ".attest" / "investigations" / result.task_id
-    record.mkdir(parents=True)
-    change = work_root(repo) / "investigation" / result.task_id
+    if resumed:
+        progress(f"going on with the stopped review {record.name}")
+    change = record / "change"
+    shutil.rmtree(change, ignore_errors=True)
+    ended = False
     try:
         for side, sha in (("base", base_sha), ("head", head_sha)):
             export_tree(repo, sha, change / side, interpreter)
@@ -384,15 +449,16 @@ def investigate(
         with ThreadPoolExecutor(len(finders)) as pool:
             lists = list(pool.map(runner.find, names, agents))
         if all(found is None for found in lists):
+            ended = True
             raise InvestigationError("; ".join(result.problems))
         result.findings.extend(f for found in lists for f in found or [])
 
         progress(f"replaying {len(result.findings)} finding(s), {REPLAYS} times on each side")
         with ThreadPoolExecutor(3) as pool:
-            ended = list(pool.map(lambda f: replay(runner.sandbox, f), result.findings))
+            replayed = list(pool.map(runner.replay, result.findings))
         result.problems += [
             f"{f.id}: the replay was cut off at the time limit"
-            for f, whole in zip(result.findings, ended, strict=True) if not whole
+            for f, whole in zip(result.findings, replayed, strict=True) if not whole
         ]
         valid = [f for f in result.findings if f.valid]
         if valid:
@@ -408,20 +474,21 @@ def investigate(
         for number, group in enumerate(result.alerts, 1):
             script = result.finding(group[0]).script
             (record / f"alert-{number}.py").write_text(script, encoding="utf-8")
+        ended = True
         return result
     finally:
         shutil.rmtree(change, ignore_errors=True)
         result.elapsed_s = round(time.monotonic() - started, 1)
-        (record / "investigation.json").write_text(
-            json.dumps(as_json(result), ensure_ascii=False, indent=1), encoding="utf-8"
-        )
-        Ledger(repo).append({
-            "kind": "investigation", "schema": SCHEMA, "task_id": result.task_id,
-            "base_sha": base_sha, "head_sha": head_sha, "elapsed_s": result.elapsed_s,
-            "findings": len(result.findings), "valid": sum(f.valid for f in result.findings),
-            "alerts": len(result.alerts), "unsure": len(result.unsure),
-            "roles": result.roles, "problems": result.problems,
-        })
+        if ended:
+            _store(record / "investigation.json", as_json(result))
+            Ledger(repo).append({
+                "kind": "investigation", "schema": SCHEMA, "task_id": result.task_id,
+                "base_sha": base_sha, "head_sha": head_sha, "elapsed_s": result.elapsed_s,
+                "resumed": resumed, "findings": len(result.findings),
+                "valid": sum(f.valid for f in result.findings), "alerts": len(result.alerts),
+                "unsure": len(result.unsure), "roles": result.roles, "problems": result.problems,
+            })
+        os.close(lock)
 
 
 def as_json(result: Investigation) -> dict[str, Any]:
@@ -453,7 +520,8 @@ def render(result: Investigation) -> str:
     held = sum(f.valid and not f.endorsed for f in result.findings)
     lines += [
         f"{len(result.alerts)} alert(s) from {len(result.findings)} finding(s): {invalid} did not "
-        f"replay, {held} held back by a judge. {result.elapsed_s / 60:.1f} min.",
+        f"replay, {held} held back by a judge. {result.elapsed_s / 60:.1f} min"
+        f"{' since it went on' if result.resumed else ''}.",
         "Reproduced by execution and endorsed by every judge; not certified.",
     ]
     if not result.complete:

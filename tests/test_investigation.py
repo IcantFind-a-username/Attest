@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import multiprocessing
 import shutil
 import subprocess
 import sys
@@ -32,7 +33,7 @@ from attest.review.sandbox import Interpreter, Sandbox
 # As a judge it answers with what MODEL names; "learns" and "doubts" change it in the second round.
 AGENT = '''\
 #!/usr/bin/python3
-import json, os, pathlib, subprocess, sys
+import json, os, pathlib, subprocess, sys, time
 model = sys.argv[1]
 seen = {"home": sorted(os.listdir("/home")), "root": sorted(os.listdir("/"))}
 pathlib.Path("seen.json").write_text(json.dumps(seen))
@@ -58,6 +59,8 @@ if "finder" in task.splitlines()[0]:
         {"title": name, "claim": "half() lost the fraction", "file": "lib.py", "line": 2,
          "trigger": "half(3)", "severity": "major", "script": name} for name in scripts]))
 else:
+    while model == "waits" and os.path.exists("/opt/agent/hold"):
+        time.sleep(0.1)
     findings = json.loads(pathlib.Path("findings.json").read_text())
     again = "your_verdict" in findings[0]
     yes = model not in ("no", "doubts" if again else "learns")
@@ -140,7 +143,7 @@ def test_only_the_replayed_and_endorsed_finding_is_reported(repo: Path) -> None:
     assert not {"root", "srv", "var"} & set(seen["root"])
     row = json.loads((repo / ".attest" / "ledger.jsonl").read_text().splitlines()[-1])
     assert (row["kind"], row["valid"], row["alerts"]) == ("investigation", 4, 2)
-    assert not list(repo.parent.glob("attest-*/**/base"))  # the exported trees are gone
+    assert not list(repo.parent.glob("**/base"))  # the exported trees are gone
 
 
 @pytest.mark.parametrize("second", ["no", "omit", "crash"])
@@ -180,6 +183,34 @@ def test_a_replay_that_is_cut_off_is_a_gap_and_not_silence(
     assert [f.replay for f in slow] == [{"base": [124]}]  # not tried again after the first cut
     assert [p.split(":")[0] for p in result.problems] == [f.id for f in slow]
     assert result.alerts and not result.complete
+
+
+def test_a_stopped_review_goes_on_from_its_finished_sessions_and_replays(repo: Path) -> None:
+    hold = repo.parent / "program" / "hold"
+    agent(repo.parent, "yes")
+    hold.touch()
+    child = multiprocessing.get_context("fork").Process(
+        target=run, args=(repo, ["yes"], ["yes", "waits"]), daemon=True)
+    child.start()
+    records = repo / ".attest" / "investigations"
+    deadline = time.monotonic() + 60
+    while not (done := list(records.glob("*/judge1.json"))) and time.monotonic() < deadline:
+        time.sleep(0.1)
+    started = {name: (done[0].parent / name).stat().st_mtime_ns
+               for name in ("finder1", "judge1", "judge2", "replays/finder1-1.json")}
+    child.kill()
+    child.join()
+    hold.unlink()
+
+    other = run(repo, ["yes"], ["yes", "yes"])  # other judges: another review
+    result = run(repo, ["yes"], ["yes", "waits"])
+    assert (other.resumed, result.resumed) == (False, True)
+    assert result.task_id == done[0].parent.name and result.complete and len(result.alerts) == 2
+    assert [r["role"] for r in result.roles] == ["finder1", "judge1", "judge2"]
+    again = {name for name, at in started.items()
+             if (done[0].parent / name).stat().st_mtime_ns != at}
+    assert again == {"judge2"} and not list(repo.parent.glob("**/base"))
+    assert not run(repo, ["yes"], ["yes", "waits"]).resumed  # a finished one is not gone on with
 
 
 def test_another_agent_takes_the_place_of_a_finder_that_was_refused(repo: Path) -> None:

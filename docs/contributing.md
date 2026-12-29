@@ -171,6 +171,9 @@ so and is `INCOMPLETE`. System libraries that a package needs must be on the mac
 4. Findings with one root cause become one alert. What a judge calls rare and only one session of a finder came upon is listed apart
    and is no alert. Everything stays in `.attest/investigations/<task>/` of the reviewed project.
 
+The same command goes on with a review that was stopped, for example by Ctrl-C or a restart: sessions and replays that had ended
+are used as they are, whatever they said. A finished review is not reused, and other agents, prompts or commits start a new one.
+
 A role that crashes, runs out of time or skips a finding makes the review `INCOMPLETE` (exit code 3); it never counts as silence.
 Agents and default models are in `src/attest/data/agents.toml`; `--finder` and `--judge` take `AGENT[:MODEL[:EFFORT]]` and can be
 repeated. When an agent's login would end during a session, the review waits until it can be renewed and says so. An agent sees
