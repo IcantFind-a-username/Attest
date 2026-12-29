@@ -216,6 +216,22 @@ def test_the_declared_needs_are_all_installed_and_given_up_step_by_step(
     assert builder.requirement_files() == ["requirements-dev.txt"]
 
 
+def test_needs_named_only_for_tox_are_installed(tmp_path: Path) -> None:
+    (tmp_path / "pyproject.toml").write_text("[build-system]\nrequires = []\n")
+    (tmp_path / "tox.ini").write_text(
+        "[more]\ndeps =\n    {[testenv]deps}\n    attrs\n[testenv]\ndeps =\n    {[more]deps}\n"
+        "    sybil >= 9  # for the documents\n    {full,http}: twisted\n    py310: old\n"
+        "    lowest: w3lib==1.17\n    git+https://example.org/a.git\n    {toxinidir}/b\n"
+        "[testenv:docs]\ndeps = sphinx\n"
+    )
+    assert environment.DECLARATIONS.fullmatch("tox.ini")
+    builder = environment._Builder(tmp_path, tmp_path, "", tmp_path)
+    assert builder.needs() == [["-r", "tox-needs.txt"], []]
+    assert (tmp_path / "tox-needs.txt").read_text() == "sybil >= 9\ntwisted\nattrs\n"
+    (tmp_path / "requirements-test.txt").write_text("pytest\n")  # what is written for pip is enough
+    assert builder.needs() == [["-r", "requirements-test.txt"], []]
+
+
 def test_a_pytest_that_does_not_start_is_replaced_with_its_plugins(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -13,6 +13,7 @@ difference.
 
 from __future__ import annotations
 
+import configparser
 import fcntl
 import hashlib
 import json
@@ -40,7 +41,8 @@ from attest.review.sandbox import (
 STEP_TIMEOUT_S = 900
 COMPILED = (".c", ".cc", ".cpp", ".cxx", ".h", ".hpp", ".pyx", ".pxd", ".pxi", ".rs", ".f90")
 DECLARATIONS = re.compile(
-    r"(.*/)?(pyproject\.toml|setup\.(py|cfg)|([^/]*requirements[^/]*|requirements/.*)\.(txt|in))"
+    r"(.*/)?(pyproject\.toml|setup\.(py|cfg)|tox\.ini"
+    r"|([^/]*requirements[^/]*|requirements/.*)\.(txt|in))"
 )
 REQUIREMENTS = (
     "*requirements*.txt", "requirements/*.txt", "requirements/*/*.txt", "tests/*requirements*.txt"
@@ -222,8 +224,9 @@ class _Builder:
             f"{path}:{name}" for path, config in places.items()
             for name in config.get("dependency-groups", {})
         ]
-        files = [part for name in self.requirement_files() for part in ("-r", name)]
         few = [name for name in groups if re.search(r":(.*test.*|dev)$", name, re.IGNORECASE)]
+        named = self.requirement_files(tox=not few)
+        files = [part for name in named for part in ("-r", name)]
         whole, tests = (
             [*(part for name in some for part in ("--group", name)), *files]
             for some in (groups, few)
@@ -283,7 +286,7 @@ class _Builder:
             progress("the project's pytest does not start on this Python; installing the newest")
             self.install(self.python, "--upgrade", *sorted({*installed, "pytest"}))
 
-    def requirement_files(self) -> list[str]:
+    def requirement_files(self, tox: bool = False) -> list[str]:
         home = Path(self.source, self.cwd.removeprefix("/src").lstrip("/"))
         named = [
             path.relative_to(home).as_posix() for pattern in REQUIREMENTS
@@ -292,6 +295,9 @@ class _Builder:
         chosen = [name for name in named if "test" in name.lower()] or [
             name for name in named if "dev" in PurePosixPath(name).stem.lower()
         ]
+        if tox and not chosen and (listed := _tox_needs(home / "tox.ini")):
+            (home / "tox-needs.txt").write_text("\n".join(listed) + "\n", encoding="utf-8")
+            chosen = ["tox-needs.txt"]
         if not self.packaged or not chosen:
             chosen += [name for name in named if PurePosixPath(name).stem == "requirements"]
         for name in chosen:
@@ -300,6 +306,26 @@ class _Builder:
             kept = [line for line in lines if not re.match(r"\s*(-e|--editable|\.)", line)]
             (home / name).write_text("\n".join(kept) + "\n", encoding="utf-8")
         return list(dict.fromkeys(chosen))
+
+
+def _tox_needs(path: Path) -> list[str]:
+    """What tox installs for the tests, without what holds only for one version."""
+    config = configparser.RawConfigParser(strict=False)
+    try:
+        config.read(path, encoding="utf-8")
+    except (configparser.Error, UnicodeDecodeError):
+        return []
+    needs, sections = [], ["testenv"]
+    for section in sections:
+        for line in config.get(section, "deps", fallback="").splitlines():
+            line = re.sub(r"(^|\s)#.*", "", line).strip()
+            if other := re.fullmatch(r"\{\[(.+)\]deps\}", line):
+                sections += [other[1]] * (other[1] not in sections)
+            elif (found := re.fullmatch(r"(?:([\w{},!-]+): *)?([A-Za-z][^:{]*)", line)) and not (
+                found[1] and (re.search(r"\d", found[1]) or "==" in found[2])
+            ):
+                needs.append(found[2])
+    return needs
 
 
 def _extras(wheel: Path) -> tuple[list[str], list[str]]:

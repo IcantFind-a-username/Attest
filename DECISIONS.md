@@ -3247,3 +3247,9 @@ R-01. src/attest/review/environment.py and tests/test_environment.py.
 An extra that mainly pins with `==` what the project needs anyway is not installed; a package named as a build for graphics processors (`-cu12`, `-gpu`) is left out and named in the progress notes.
 Why: the check of D-349 found mkdocs at the lowest versions it allows and without PyYAML and MarkupSafe, which have no ready-made wheels in those versions, and narwhals with `cudf-cu12`, whose import ends its test run here. Both are ready now.
 Reverse: `_extras` returns every extra again and `skipped.txt` starts empty.
+
+### D-351 — 2026-12-29 — Needs of the tests that only tox.ini names are installed
+R-01. src/attest/review/environment.py and tests/test_environment.py.
+When neither a dependency group nor a requirement file is for the tests, the `deps` of `[testenv]` are installed, with the sections they refer to and without lines that hold for one version only.
+Why: 16 of 231 cloned projects name them only there, scrapy, parsel, tornado and pygments among them. The tests of parsel could not be collected without them, and can now.
+Reverse: `_tox_needs` returns an empty list. This narrows the limit named in D-349.
