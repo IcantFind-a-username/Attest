@@ -178,7 +178,10 @@ the system libraries, its program, its login file, the change and its own folder
 project code runs only in Attest's sandbox.
 
 The output is reproduced and reviewed, not certified: there is no receipt, and nothing is posted to a pull request. Two judges
-that agree are not independent evidence, and the precision and recall of this command are **not measured yet**.
+that agree are not independent evidence, and the certificate rules do not cover its alerts.
+On 17 unused upstream changes it alerted on 4 of 7 known major defects, and 52 of its 56 alerts were right; that is
+below the target of 85% and 99.5%. The sample, the intervals and the limits are in
+[the record](acceptance/2026-12-28-investigation-upstream-changes.md).
 
 ## Development
 
