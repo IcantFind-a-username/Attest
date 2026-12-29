@@ -3263,3 +3263,8 @@ Reverse: the parts for hatch and poetry leave `_tool_needs`.
 ### D-353 — 2026-12-29 — A replay can read the certificates and the user names of the system
 R-01. src/attest/review/sandbox.py and tests/test_environment.py: `/etc/ssl/certs` and `/etc/passwd` are mounted read-only. Both are public files; the network stays off.
 Why: pygit2 loads the certificates while it is imported, so nothing that needs it could be replayed (found in filesystem_spec). Asking for the name of the user failed as well, which stopped every test of virtualenv. Reverse: remove the mounts.
+
+### D-354 — 2026-12-29 — No repair check and no repeated judging
+R-01. Measured on stored reviews of the first two batches (development data), not built.
+Repair check: an agent repairs the reported defect, and the size and side effects of the repair are to tell a real defect from an intended behavior. On 23 findings of 4 changes (18 real, 5 not) it ranks a real one above the others in 69% of the pairs; the weight of D-347 does so in 82%, and one check can take over an hour.
+Repeated judging: a second round of both judges leaves the wrong alerts as they were; the remaining errors are shared by both. Reverse: none, no code changed.
