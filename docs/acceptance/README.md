@@ -110,3 +110,4 @@ Use the minimum bundle schema in `evolution-gates.md` as the starting directory 
 - [当前私有策略完整重跑 225 个改动](2026-12-28-current-relations.md) · D-322 · 15 个可比较，4 个分歧。
 - [在成对检查中实际读取生成器](2026-12-28-generator-pairs.md) · D-319 · 三次有效比较，未出现新分歧。
 - [`attest investigate` 与 v0.3.0 在 17 个真实上游改动上的对比](2026-12-28-investigation-upstream-changes.md) · D-340 · 重大缺陷 4/7 对 0/7，目标未达到。
+- [`attest investigate` 与 v0.3.0 在 14 个新改动上的对比](2026-12-29-investigation-new-changes.md) · D-345 · 重大缺陷 3/5 对 0/5，目标未达到。

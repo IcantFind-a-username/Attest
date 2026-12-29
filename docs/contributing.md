@@ -180,8 +180,9 @@ project code runs only in Attest's sandbox.
 The output is reproduced and reviewed, not certified: there is no receipt, and nothing is posted to a pull request. Two judges
 that agree are not independent evidence, and the certificate rules do not cover its alerts.
 On 17 unused upstream changes it alerted on 4 of 7 known major defects, and 52 of its 56 alerts were right; that is
-below the target of 85% and 99.5%. The sample, the intervals and the limits are in
-[the record](acceptance/2026-12-28-investigation-upstream-changes.md).
+below the target of 85% and 99.5%. A later version alerted on 3 of 5 on 14 other unused changes, and 39 of its 42 alerts
+were right. The samples, the intervals and the limits are in the [first](acceptance/2026-12-28-investigation-upstream-changes.md)
+and the [second record](acceptance/2026-12-29-investigation-new-changes.md).
 
 ## Development
 
