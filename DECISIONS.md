@@ -3235,3 +3235,9 @@ Reverse: restore `rule` and `group_alerts` of 5096789 and remove weigh.md.
 ### D-348 — 2026-12-29 — The finders also try files as other programs write them
 R-01. src/attest/data/finder.md: the inputs to compare name files with a byte order mark, CRLF, another encoding or no final newline.
 Why: a known defect of a stored review (a byte order mark in a code file) was the only one of 21 reviewed that no session came upon, and the list named no property of files. Effect: not measured. Reverse: remove the words from step 3.
+
+### D-349 — 2026-12-29 — The environment holds all that a project declares for its developers
+R-01. src/attest/review/environment.py and tests/test_environment.py.
+Installed are all dependency groups, then only those for the tests, then none; also requirement files in a directory for tests, and development files where no other names tests. A dependency given by the address of its sources is left out like one without a wheel.
+Why: two known defects and a control of the second batch were not reviewed because an installation failed. A check of 28 cloned projects found litestar with no environment at all, authlib without the frameworks it integrates with, and feedparser without a module its tests need. All three are ready now.
+Limit: packages named only in tox.ini, or by hatch or poetry for their own environments, are not installed. Reverse: `tests` in place of `needs`.

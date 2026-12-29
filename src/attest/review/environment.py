@@ -40,10 +40,13 @@ from attest.review.sandbox import (
 STEP_TIMEOUT_S = 900
 COMPILED = (".c", ".cc", ".cpp", ".cxx", ".h", ".hpp", ".pyx", ".pxd", ".pxi", ".rs", ".f90")
 DECLARATIONS = re.compile(
-    r"(.*/)?(pyproject\.toml|setup\.(py|cfg)|[^/]*requirements[^/]*\.(txt|in))"
+    r"(.*/)?(pyproject\.toml|setup\.(py|cfg)|([^/]*requirements[^/]*|requirements/.*)\.(txt|in))"
 )
-REQUIREMENTS = ("*requirements*.txt", "requirements/*.txt", "tests/*requirements*.txt")
-NO_WHEEL = re.compile(r"Wheels are required for `([A-Za-z0-9._-]+)`")
+REQUIREMENTS = (
+    "*requirements*.txt", "requirements/*.txt", "requirements/*/*.txt", "tests/*requirements*.txt"
+)
+# a package without a wheel, and one that is named by the address of its sources
+NO_WHEEL = re.compile(r"(?:Wheels are required for|attempted to build) `([A-Za-z0-9._-]+)`")
 VERSION_FILES = ("version.py", "_version.py")
 # what a build backend says it needs besides the declared requirements
 ASK_BACKEND = """
@@ -209,27 +212,29 @@ class _Builder:
             raise EnvironmentUnavailable("the project's build made no single wheel")
         return found[0]
 
-    def tests(self) -> list[str]:
-        """What the project declares for its tests, as arguments for an installation."""
+    def needs(self) -> list[list[str]]:
+        """What the project declares for its developers, as arguments for an installation: all of
+        it, because integrations are often named only there; what is for the tests; nothing."""
         # a monorepo often declares them once, at its root
         places = {"/src/pyproject.toml": self.shared, f"{self.cwd}/pyproject.toml": self.config}
         groups = [
             f"{path}:{name}" for path, config in places.items()
             for name in config.get("dependency-groups", {})
-            if "test" in name.lower() or name.lower() == "dev"
         ]
-        files = self.requirement_files()
-        return [
-            *(part for name in groups for part in ("--group", name)),
-            *(part for name in files for part in ("-r", name)),
-        ]
+        files = [part for name in self.requirement_files() for part in ("-r", name)]
+        few = [name for name in groups if re.search(r":(.*test.*|dev)$", name, re.IGNORECASE)]
+        whole, tests = (
+            [*(part for name in some for part in ("--group", name)), *files]
+            for some in (groups, few)
+        )
+        return [whole, *([tests] if tests not in (whole, []) else []), *([[]] if whole else [])]
 
     def install_project(self, wheel: Path | None, progress: Callable[[str], None]) -> None:
         """The project's dependencies, with all extras. A package without a ready-made wheel is
-        left out, an extra that contradicts the rest as well, and at last the tests' needs."""
+        left out, an extra that contradicts the rest as well, and at last the developers' needs."""
         listed = self.config.get("project", {})
         extras = _extras(wheel) if wheel else []
-        tests = self.tests()
+        needs = self.needs()
         skipped = self.target / "skipped.txt"
         skipped.touch()
         while True:
@@ -238,7 +243,7 @@ class _Builder:
             )
             try:
                 return self.install(
-                    self.python, "--excludes", str(skipped), "pytest", *own, *tests
+                    self.python, "--excludes", str(skipped), "pytest", *own, *needs[0]
                 )
             except EnvironmentUnavailable as exc:
                 names = skipped.read_text(encoding="utf-8").split()
@@ -247,12 +252,14 @@ class _Builder:
                 if missing:
                     progress(f"no ready-made wheel, left out: {', '.join(sorted(missing))}")
                     skipped.write_text("\n".join([*names, *sorted(missing)]), encoding="utf-8")
-                elif clash:  # one at a time, and what the tests need stays longest
+                elif clash and len(needs) < 3:
+                    # one at a time, and what the tests need stays longest
                     extras.remove(out := min(reversed(clash), key=lambda name: "test" in name))
                     progress(f"left out, because it contradicts the rest: the extra {out}")
-                elif tests:
-                    progress(f"installing without the needs of the tests: {exc}")
-                    tests = []
+                elif needs[1:]:
+                    of = "only the needs of the tests" if needs[1] else "no needs of developers"
+                    progress(f"installing with {of}: {exc}")
+                    del needs[0]
                 else:
                     raise
 
@@ -279,7 +286,9 @@ class _Builder:
             path.relative_to(home).as_posix() for pattern in REQUIREMENTS
             for path in sorted(home.glob(pattern)) if path.is_file()
         ]
-        chosen = [name for name in named if "test" in name.lower()]
+        chosen = [name for name in named if "test" in name.lower()] or [
+            name for name in named if "dev" in PurePosixPath(name).stem.lower()
+        ]
         if not self.packaged or not chosen:
             chosen += [name for name in named if PurePosixPath(name).stem == "requirements"]
         for name in chosen:

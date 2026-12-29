@@ -173,6 +173,41 @@ def test_extras_that_contradict_each_other_do_not_stop_the_review(
     assert said == ["left out, because it contradicts the rest: the extra r_t_d"]
 
 
+def test_the_declared_needs_are_all_installed_and_given_up_step_by_step(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "pyproject.toml").write_text(
+        "[project]\nname = 'a'\n[dependency-groups]\ntests = ['pytest']\nflask = ['flask']\n"
+    )
+    for name in ("requirements/test/requirements.txt", "requirements-dev.txt"):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text("responses\n")
+    faults = [
+        "Building source distributions is disabled, but attempted to build `from-git`",
+        "Because a:flask depends on b<2 and a:tests depends on b>=2",
+        "Because responses was not found",
+    ]
+    tried: list[str] = []
+
+    def install(_: Any, python: str, *what: str) -> None:
+        tried.append(" ".join(what[2:]).replace("/src/pyproject.toml", ""))
+        if len(tried) <= len(faults):
+            raise environment.EnvironmentUnavailable(faults[len(tried) - 1])
+
+    monkeypatch.setattr(environment._Builder, "install", install)
+    said: list[str] = []
+    environment._Builder(tmp_path, tmp_path, "", tmp_path).install_project(None, said.append)
+    own, files = "pytest -r pyproject.toml --all-extras", "-r requirements/test/requirements.txt"
+    everything = f"{own} --group :tests --group :flask {files}"
+    assert tried == [everything, everything, f"{own} --group :tests {files}", own]
+    assert (tmp_path / "skipped.txt").read_text() == "from-git"
+    assert len(said) == 3
+
+    (tmp_path / "requirements/test/requirements.txt").unlink()
+    builder = environment._Builder(tmp_path, tmp_path, "", tmp_path)
+    assert builder.requirement_files() == ["requirements-dev.txt"]
+
+
 def test_a_pytest_that_does_not_start_is_replaced_with_its_plugins(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
