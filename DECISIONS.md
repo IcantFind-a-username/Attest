@@ -3274,3 +3274,9 @@ R-01. src/attest/review/investigation.py (`ask`), tests/test_investigation.py an
 A session that ended with an error and without a usable answer is replaced once by a session of the first judge. A time limit, an answer that skips a finding and a refusal of the first judge still end the review as incomplete.
 Why: in 1 of 64 stored reviews the filter of a provider ended a judge's session, and the whole review gave no alert. On stored development reviews the first judge alone in both seats, the worst case, gives 70 true alerts of 72, both judges 120 of 122, the second alone 148 of 160; so the second never stands in.
 Not measured on unused changes. Reverse: `answer` records the trouble at once.
+
+### D-356 — 2026-12-30 — An alert needs at least 50 from every judge
+R-01. Narrows D-347. src/attest/review/investigation.py (`Finding.alarming`), tests/test_investigation.py and docs/contributing.md. The means of 60 and 75 stay.
+Why: both wrong alerts of the third batch had one judge who expected most maintainers to close the report (45 and 38) and one who was sure of it (84 and 91). A mean hides that.
+On all stored reviews, now development data: 127 right alerts of 129 instead of 150 of 155, and the same 16 of 19 known major defects; 4 known minor defects are no longer alerts. What drops out is still listed below the alerts.
+Evidence limit: chosen after seeing these alerts; not measured on unused changes. Reverse: remove `LEAST_OF_EACH`.

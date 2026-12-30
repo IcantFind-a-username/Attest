@@ -170,8 +170,9 @@ so and is `INCOMPLETE`. System libraries that a package needs must be on the mac
    both deny the same kind of fact: that the script shows what it says, or that this change is the cause.
 4. In a fresh session that does not know those answers, each judge weighs every other finding: the sentence of the project that
    the report rests on, the best text against it, the comment with which a maintainer would close it, and how many of 100
-   maintainers would repair it. Findings with one root cause become one alert, led by the heaviest. A mean of 60 or more is an
-   alert, 75 when one of the judges would not have reported it in step 3. It is printed with its sentence and the best objection.
+   maintainers would repair it. Findings with one root cause become one alert, led by the heaviest. It is an alert
+   when each judge says at least 50 and the mean is 60 or more, 75 when one of them would not have reported it in step 3. It is
+   printed with its sentence and the best objection.
    What is reproduced but weighs less is listed apart and is no alert. When the service of another judge ends its session, the
    first judge also fills that seat in a session of its own; nobody fills the seat of the first. Everything stays in `.attest/investigations/<task>/` of the
    reviewed project.

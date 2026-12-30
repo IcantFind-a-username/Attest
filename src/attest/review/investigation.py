@@ -4,7 +4,8 @@ Finders search the change with full access to both trees. This process, not a mo
 script three times per side. Two judges who do not see each other then try to break what is left.
 In a fresh session that does not know the verdicts, each of them weighs how many of 100 maintainers
 would want the repair. A finding is an alert when the replay is clean, no fact is denied by all
-judges, and the mean weight is high enough; it has to be higher when a judge would not report it.
+judges, every judge expects at least half of them to want it, and the mean weight is high enough;
+it has to be higher when a judge would not report it.
 
 A review that is stopped leaves its finished sessions and replays behind. The same command goes on
 from there: what has ended is never done again, whatever it said.
@@ -52,6 +53,7 @@ BASES = ("written", "broken", "changed")
 # Of 100 maintainers, on the mean of the judges. The second one is for a finding that a judge would
 # not report: a "no" to one of the questions does not end it, but it has to weigh more.
 LEAST_WEIGHT, LEAST_WEIGHT_DISPUTED = 60, 75
+LEAST_OF_EACH = 50  # one judge does not make up for another who expects most to close it
 
 
 class InvestigationError(RuntimeError):
@@ -93,7 +95,8 @@ class Finding:
     @property
     def alarming(self) -> bool:
         least = LEAST_WEIGHT if self.endorsed else LEAST_WEIGHT_DISPUTED
-        return (self.weight or 0) >= least
+        each = all(w["repair"] >= LEAST_OF_EACH for w in self.weights)
+        return each and (self.weight or 0) >= least
 
 
 @dataclass
