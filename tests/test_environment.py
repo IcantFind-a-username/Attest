@@ -302,6 +302,18 @@ def test_a_project_with_c_code_gets_a_python_that_can_compile(
     assert len(said) == 1
 
 
+def test_the_installed_packages_are_compiled_once_for_all_replays(tmp_path: Path) -> None:
+    """A replay cannot keep what it compiles, so each one would compile every import again."""
+    venv = [sys.executable, "-m", "venv", "--without-pip", str(tmp_path / "venv")]
+    subprocess.run(venv, check=True)
+    packages = next((tmp_path / "venv" / "lib").glob("python*/site-packages"))
+    for name, text in {"used.py": "", "tests/case.py": "", "template.py": "{{ name }} ="}.items():
+        (packages / "demo" / name).parent.mkdir(parents=True, exist_ok=True)
+        (packages / "demo" / name).write_text(text)
+    environment._Builder(tmp_path, tmp_path, "", Path("/dev/null")).compile_packages()
+    assert [path.name.split(".")[0] for path in packages.rglob("*.pyc")] == ["used"]
+
+
 def test_two_reviews_of_one_project_build_its_environment_once(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

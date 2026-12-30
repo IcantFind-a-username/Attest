@@ -3280,3 +3280,8 @@ R-01. Narrows D-347. src/attest/review/investigation.py (`Finding.alarming`), te
 Why: both wrong alerts of the third batch had one judge who expected most maintainers to close the report (45 and 38) and one who was sure of it (84 and 91). A mean hides that.
 On all stored reviews, now development data: 127 right alerts of 129 instead of 150 of 155, and the same 16 of 19 known major defects; 4 known minor defects are no longer alerts. What drops out is still listed below the alerts.
 Evidence limit: chosen after seeing these alerts; not measured on unused changes. Reverse: remove `LEAST_OF_EACH`.
+
+### D-357 — 2026-12-30 — The installed packages are compiled once, not in every replay
+R-01. src/attest/review/environment.py (`compile_packages`) and tests/test_environment.py. The packages' own tests are left out, and files that cannot be compiled stay as they are. The reviewed code itself is still compiled in each replay, so a warning of its compilation stays visible.
+Why: a replay sees the packages read-only and starts from nothing, so it compiled every import again. Processor seconds of one replay, in environments of earlier batches: pandas with matplotlib 9.2 before and 6.2 after, fastapi with sqlmodel 2.9 and 2.1, celery 0.05 and 0.09. Compiling costs 29 to 45 seconds once per environment.
+Not measured: a whole review. Reverse: remove the call in `_install`.

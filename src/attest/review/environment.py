@@ -287,6 +287,15 @@ class _Builder:
             progress("the project's pytest does not start on this Python; installing the newest")
             self.install(self.python, "--upgrade", *sorted({*installed, "pytest"}))
 
+    def compile_packages(self) -> None:
+        """A replay sees the packages read-only and starts from nothing, so it would compile each
+        module it imports again. Files that cannot be compiled, such as templates, stay as they
+        are, and so do the packages' own tests, which are rarely imported."""
+        packages = next(Path(self.python, "lib").glob("python*/site-packages"))
+        quiet = ("-I", "-m", "compileall", "-qq", "-j", "0", "-x", "site-packages/.*/tests?/")
+        with contextlib.suppress(EnvironmentUnavailable):
+            self.run(*quiet, str(packages), network=False, program=f"{self.python}/bin/python")
+
     def requirement_files(self, tools: bool = False) -> list[str]:
         home = Path(self.source, self.cwd.removeprefix("/src").lstrip("/"))
         named = [
@@ -524,6 +533,8 @@ def _install(
         builder.install_project(wheel, progress)
         builder.working_pytest(wheel, progress)
         roots, released = _separate(target, source, wheel, tracked)
+        progress("compiling the installed packages")
+        builder.compile_packages()
         if wheel is None:
             own = [str(PurePosixPath(project, "src")), project]
             roots = [*own, *(root for root in roots if root not in own)]
