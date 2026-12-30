@@ -172,7 +172,8 @@ so and is `INCOMPLETE`. System libraries that a package needs must be on the mac
    the report rests on, the best text against it, the comment with which a maintainer would close it, and how many of 100
    maintainers would repair it. Findings with one root cause become one alert, led by the heaviest. A mean of 60 or more is an
    alert, 75 when one of the judges would not have reported it in step 3. It is printed with its sentence and the best objection.
-   What is reproduced but weighs less is listed apart and is no alert. Everything stays in `.attest/investigations/<task>/` of the
+   What is reproduced but weighs less is listed apart and is no alert. When the service of another judge ends its session, the
+   first judge also fills that seat in a session of its own; nobody fills the seat of the first. Everything stays in `.attest/investigations/<task>/` of the
    reviewed project.
 
 The same command goes on with a review that was stopped, for example by Ctrl-C or a restart: sessions and replays that had ended

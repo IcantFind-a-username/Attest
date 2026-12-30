@@ -375,8 +375,9 @@ class _Runner:
         self, role: str, judges: Sequence[Agent], findings: Sequence[Finding],
         read: Callable[[Path, Sequence[str]], dict[str, dict[str, Any]]],
     ) -> dict[str, dict[str, dict[str, Any]]] | None:
-        """What every judge answers on every finding, in sessions that do not see each other.
-        None when one of them gave no usable answer."""
+        """What every judge answers on every finding, in sessions that do not see each other. When
+        the service of another judge ends its session, the first one, the stricter, also fills that
+        seat, in a session of its own. None when a seat gave no usable answer."""
         listed = [{
             "id": f.id, "kind": f.kind, "title": f.title, "claim": f.claim, "file": f.file,
             "line": f.line, "trigger": f.trigger, "script": f"{f.id}.py",
@@ -391,12 +392,17 @@ class _Runner:
 
         def answer(place: str, agent: Agent) -> dict[str, dict[str, Any]] | None:
             workspace, run = self.role(place, agent, _prompt(f"{role}.md"), files)
-            self.result.problems += self.trouble(place, run)
+            trouble = self.trouble(place, run)
             try:
-                return read(workspace, [f.id for f in findings])
+                values = read(workspace, [f.id for f in findings])
             except (OSError, ValueError) as exc:
-                self.result.problems.append(f"{place}: no usable result: {exc}")
-                return None
+                if trouble and not run.timed_out and agent is not judges[0]:
+                    self.progress(f"{place}: {agent.label} did not finish")
+                    return answer(f"{place}-2", judges[0])
+                trouble.append(f"{place}: no usable result: {exc}")
+                values = None
+            self.result.problems += trouble
+            return values
 
         names = [f"{role}{n}" for n in range(1, len(judges) + 1)]
         with ThreadPoolExecutor(len(judges)) as pool:

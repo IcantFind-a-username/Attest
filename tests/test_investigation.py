@@ -175,13 +175,23 @@ def test_the_judges_settle_the_facts_and_the_weights_decide(
         assert text.index("Not alerts") < text.index("new.py")
 
 
-@pytest.mark.parametrize("second", ["omit", "crash", "skips", "over"])
+@pytest.mark.parametrize("judges, listed", [
+    (["yes", "omit"], 0), (["crash", "yes"], 0), (["yes", "skips"], 2), (["yes", "over"], 2),
+])
 def test_a_judge_without_a_usable_answer_leaves_no_alert_and_says_so(
-    repo: Path, second: str
+    repo: Path, judges: list[str], listed: int
 ) -> None:
-    result = run(repo, ["yes"], ["yes", second])
+    result = run(repo, ["yes"], judges)
     assert result.alerts == [] and "INCOMPLETE REVIEW" in render(result)
-    assert len(result.unsure) == (2 if second in ("skips", "over") else 0)  # both had said yes
+    assert len(result.unsure) == listed  # both had said yes
+
+
+def test_the_first_judge_also_fills_the_seat_of_one_that_was_refused(repo: Path) -> None:
+    result = run(repo, ["yes"], ["yes", "crash"])
+    assert len(result.alerts) == 2 and result.complete
+    ends = {r["role"]: r["exit"] for r in result.roles if r["role"].endswith(("2", "2-2"))}
+    assert ends == {"judge2": 7, "judge2-2": 0, "weigh2": 7, "weigh2-2": 0}
+    assert [v["judge"] for v in result.finding("finder1-1").weights] == ["weigh1", "weigh2"]
 
 
 def test_an_alert_shows_the_text_it_rests_on_only_when_that_is_in_the_tree(repo: Path) -> None:

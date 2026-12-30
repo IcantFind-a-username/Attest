@@ -3268,3 +3268,9 @@ Why: pygit2 loads the certificates while it is imported, so nothing that needs i
 R-01. Measured on stored reviews of the first two batches (development data), not built.
 Repair check: an agent repairs the reported defect, and the size and side effects of the repair are to tell a real defect from an intended behavior. On 23 findings of 4 changes (18 real, 5 not) it ranks a real one above the others in 69% of the pairs; the weight of D-347 does so in 82%, and one check can take over an hour.
 Repeated judging: a second round of both judges leaves the wrong alerts as they were; the remaining errors are shared by both. Reverse: none, no code changed.
+
+### D-355 — 2026-12-29 — The first judge also fills the seat of a judge whose service ended the session
+R-01. src/attest/review/investigation.py (`ask`), tests/test_investigation.py and docs/contributing.md.
+A session that ended with an error and without a usable answer is replaced once by a session of the first judge. A time limit, an answer that skips a finding and a refusal of the first judge still end the review as incomplete.
+Why: in 1 of 64 stored reviews the filter of a provider ended a judge's session, and the whole review gave no alert. On stored development reviews the first judge alone in both seats, the worst case, gives 70 true alerts of 72, both judges 120 of 122, the second alone 148 of 160; so the second never stands in.
+Not measured on unused changes. Reverse: `answer` records the trouble at once.
