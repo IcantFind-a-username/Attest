@@ -11,6 +11,7 @@ import signal
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from contextlib import suppress
 from datetime import datetime
 from pathlib import Path
@@ -723,10 +724,11 @@ def cmd_investigate(args: argparse.Namespace) -> int:
     try:
         python = args.python or local_interpreter(repo)
         tools = plan(*investigation.files(repo, base, head), args.setup)
-        interpreter = None
+        interpreter: Interpreter | Callable[[], Interpreter] | None = None
         if tools.python:
             interpreter = (
-                Interpreter.inspect(python) if python else prepare(repo, base, head, progress)
+                Interpreter.inspect(python) if python
+                else lambda: prepare(repo, base, head, progress)
             )
         result = investigation.investigate(
             repo, base_sha=base, head_sha=head,

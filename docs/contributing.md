@@ -161,10 +161,15 @@ with the programs of the machine. Code of the change never runs with a network. 
 adds is missing then, and the failed build is named. `--setup COMMAND` prepares both trees when the usual installation is not
 enough; it has a network and sees no secret. A program that is missing and a preparation that fails are named, and the review is unfinished.
 
+Every project that the changed files belong to is prepared, whatever their languages. When only a layer in C or Rust changes, the
+Python, Ruby, Node, PHP, Elixir or Perl project around it is prepared as well, for its users see the change there. Of a large build
+only the changed modules are made (Maven, Gradle, Cargo), and head starts from what the build left on base where the tool allows it.
+Preparing takes minutes in some projects; the finders read meanwhile, and their time limit does not count what they had to wait.
+
 A Python project's dependencies come from `--python`, else from the project's `.venv`, else Attest installs them with `uv`. It keeps
 network and foreign code apart: build tools and dependencies are fetched as ready-made wheels, and the project's own build runs
-without network. A package without a wheel is left out and named. If the build fails or compiled sources changed, the review says
-so and is `INCOMPLETE`. System libraries that a package needs must be on the machine.
+without network. A package without a wheel is left out and named. When compiled sources changed, the build runs for both sides, and
+each side uses its own modules. If a build fails, the review says so and is `INCOMPLETE`. System libraries that a package needs must be on the machine.
 
 A change of more than 600 changed lines of code is shared out: files that lie together stay together, about 400 lines to a part, and
 one session reads each part. One more session follows what crosses the parts. Up to four work at the same time.

@@ -8,6 +8,7 @@ run writes goes to memory and ends with it.
 
 from __future__ import annotations
 
+import filecmp
 import io
 import json
 import os
@@ -21,7 +22,7 @@ import time
 from collections.abc import Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
 
 from attest.review.toolchains import Step, Toolchains
@@ -61,6 +62,12 @@ else:
 queue = pathlib.Path(__file__).resolve().parent / ".queue"
 name = uuid.uuid4().hex
 part = queue / (name + ".part")
+deadline = time.monotonic() + 100  # the shell of an agent ends a command soon after that
+while not (queue / "ready").exists():
+    if time.monotonic() > deadline:
+        print("not run: the programs are still being prepared; read on and repeat this later")
+        sys.exit(75)
+    time.sleep(0.1)
 part.write_text(json.dumps(request), encoding="utf-8")
 os.replace(part, queue / (name + ".request"))
 answer = queue / (name + ".answer")
@@ -118,7 +125,13 @@ class Interpreter:
     packages: str
     roots: Sequence[str] = ("src", "")  # where the tree's modules are imported from
     generated: str = ""  # files that only the project's build makes, laid out like the tree
+    before: str | None = None  # the same for base, if the build makes something else of its tree
     gaps: Sequence[str] = ()  # why some of the project's code cannot be run or compared
+
+    def of(self, side: str) -> Interpreter:
+        if side == "head" or self.before is None:
+            return self
+        return replace(self, generated=self.before)
 
     @classmethod
     def inspect(cls, python: str) -> Interpreter:
@@ -164,14 +177,16 @@ def _inside(member: tarfile.TarInfo, target: str) -> tarfile.TarInfo | None:
         return None
 
 
-def export_tree(repo: Path, sha: str, target: Path, python: Interpreter | None = None) -> None:
-    """The committed files of ``sha``. Modules written at build time are missing from a commit;
-    the prepared build, or the installed package, supplies them when there is one."""
+def export_tree(repo: Path, sha: str, target: Path) -> None:
+    """The committed files of ``sha``."""
     target.mkdir(parents=True)
     with tarfile.open(fileobj=io.BytesIO(_archive(repo, sha))) as archive:
         archive.extractall(target, filter=_inside)
-    if python is None:
-        return
+
+
+def add_generated(target: Path, python: Interpreter) -> None:
+    """Modules written at build time are missing from a commit; the prepared build, or the installed
+    package, supplies them."""
     if python.generated:
         made = Path(python.generated)
         for path in made.rglob("*"):
@@ -191,13 +206,10 @@ def export_tree(repo: Path, sha: str, target: Path, python: Interpreter | None =
                     shutil.copyfile(installed / name, package / name)
 
 
-def export_repository(
-    repo: Path, sha: str, target: Path, python: Interpreter | None = None
-) -> None:
-    """The tree of ``sha`` as a repository of one commit with the project's nearest tag: many
-    builds list their files and derive their version with git. A real clone would fail wherever
+def make_repository(repo: Path, sha: str, target: Path) -> None:
+    """Make the exported tree of ``sha`` a repository of one commit with the project's nearest tag:
+    many builds list their files and derive their version with git. A real clone would fail wherever
     ``repo`` itself is a partial one."""
-    export_tree(repo, sha, target, python)
     identity = ("-c", "user.name=attest", "-c", "user.email=attest@localhost")
     plain = ("core.hooksPath=/dev/null", "commit.gpgSign=false", "tag.gpgSign=false")
     quiet = [part for setting in plain for part in ("-c", setting)]
@@ -220,6 +232,15 @@ def export_repository(
     _git(target, *quiet, "tag", tag)
     # on a branch, some ask the branch for the version instead of the tag
     _git(target, *quiet, "checkout", "-q", "--detach")
+
+
+def export_repository(
+    repo: Path, sha: str, target: Path, python: Interpreter | None = None
+) -> None:
+    export_tree(repo, sha, target)
+    if python:
+        add_generated(target, python)
+    make_repository(repo, sha, target)
 
 
 # Runs with full rights over a namespace of its own that holds nothing but the mounts below, lays a
@@ -287,15 +308,20 @@ class Sandbox:
         roots = [f"/tree/{root}".rstrip("/") for root in (python.roots if python else ())]
         variables = {
             "PATH": ":".join([
-                f"{HOME}/tools/node_modules/.bin", *self.tools.path, "/usr/bin", "/bin",
+                f"{HOME}/tools/bin", f"{HOME}/tools/node_modules/.bin", *self.tools.path,
+                "/usr/bin", "/bin",
             ]),
             "HOME": HOME, "LANG": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1",
             **({"PYTHONPATH": ":".join([*roots, python.packages])} if python else {}),
         }
+        if python and not Path(python.prefix).is_relative_to("/usr"):
+            # an extension in Rust or C++ is linked against the library of this very Python
+            variables |= dict.fromkeys(("LIBRARY_PATH", "LD_LIBRARY_PATH"), f"{python.prefix}/lib")
         return [
             *argv, "/bin/sh", "-c", 'exec "$@"' if step else LAYERS, "sh",
             self._program, "--dev-bind", "/", "/", "--tmpfs", "/mnt",
             "--unshare-all", *(["--share-net"] if step and step.network else []),
+            "--hostname", "localhost",  # a name that can be looked up
             "--uid", str(os.getuid()), "--gid", str(os.getgid()), "--cap-drop", "ALL",
             "--proc", "/proc", "--die-with-parent", "--new-session", "--clearenv",
             *(part for name, value in variables.items() for part in ("--setenv", name, value)),
@@ -356,11 +382,28 @@ class Sandbox:
         """Carry out one step in the tree itself; every later run starts from what it left."""
         if not (self.trees / side / step.where).is_dir():
             return RunResult(0, "")  # the other side has a project here, this one does not
+        if step.keep and side == "head":
+            self._start_from_base(PurePosixPath(step.where, step.keep))
         command = 'cd "$0" && exec sh -ec "$1" < /dev/null'
         return self._run(self._argv(
             side, ["/bin/sh", "-c", command, str(PurePosixPath("/tree", step.where)), step.command],
             step,
         ), timeout_s=STEP_TIMEOUT_S)
+
+    def _start_from_base(self, kept: PurePosixPath) -> None:
+        """Give head what the build left on base. Head's own files must look newer than that, for
+        the build tools compile a file again when its time is later."""
+        base, head = self.trees / "base", self.trees / "head"
+        if not (base / kept).is_dir() or (head / kept).exists():
+            return
+        for folder, inner, names in os.walk(head):
+            inner[:] = [name for name in inner if name != ".git"]
+            for path in (Path(folder, name) for name in names):
+                before = base / path.relative_to(head)
+                if path.is_symlink() or before.is_file() and filecmp.cmp(path, before, False):
+                    continue
+                os.utime(path)
+        subprocess.run(["cp", "-a", str(base / kept), str(head / kept)], check=True)
 
     @staticmethod
     def _check(side: str) -> None:
@@ -383,8 +426,11 @@ def _take(path: Path) -> bytes:
 
 
 @contextmanager
-def broker(workspace: Path, sandbox: Sandbox, workers: int = 2) -> Iterator[Path]:
-    """Answer the run requests that arrive in the yielded directory while the block is active.
+def broker(
+    workspace: Path, sandbox: Sandbox, ready: threading.Event, workers: int = 2
+) -> Iterator[Path]:
+    """Answer the run requests that arrive in the yielded directory while the block is active, from
+    the moment when the sandbox is ``ready``.
     The directory lies outside the workspace; the agent gets it as a mount at ``QUEUE_DIR``."""
     queue = Path(tempfile.mkdtemp(prefix="queue-", dir=sandbox.trees))
     (workspace / QUEUE_DIR).mkdir()
@@ -409,6 +455,11 @@ def broker(workspace: Path, sandbox: Sandbox, workers: int = 2) -> Iterator[Path
         Path(part.name).replace(queue / f"{name}.answer")
 
     def serve() -> None:
+        while not ready.wait(0.05):
+            if stop.is_set():
+                return
+        (queue / "ready").unlink(missing_ok=True)
+        (queue / "ready").touch()
         with ThreadPoolExecutor(workers) as pool:
             while not stop.is_set():
                 for path in sorted(queue.glob("*.request")):

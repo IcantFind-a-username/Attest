@@ -23,10 +23,11 @@ import os
 import shlex
 import shutil
 import subprocess
+import threading
 import time
 import tomllib
-from collections.abc import Callable, Sequence
-from concurrent.futures import ThreadPoolExecutor
+from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import Future, ThreadPoolExecutor, wait
 from dataclasses import asdict, dataclass, field
 from importlib import resources
 from pathlib import Path
@@ -42,9 +43,11 @@ from attest.review.sandbox import (
     Interpreter,
     RunResult,
     Sandbox,
+    add_generated,
     broker,
-    export_repository,
+    export_tree,
     local_interpreter,
+    make_repository,
 )
 from attest.review.toolchains import Toolchains
 
@@ -52,6 +55,7 @@ SCHEMA = "attest.investigation.v4"
 REPLAYS = 3
 MAX_FINDINGS_PER_FINDER = 40
 SESSIONS = 4  # at the same time
+HEAD_START_S = 5  # of the preparation; a longer one goes on while the finders read
 # What a finding rests on: a sentence of the project, a breakdown that nobody can want, or nothing
 # but the fact that something behaves differently now.
 BASES = ("written", "broken", "changed")
@@ -301,7 +305,31 @@ class _Runner:
     ) -> None:
         self.result, self.record, self.change = result, record, change
         self.sandbox, self.timeout_s, self.progress = sandbox, timeout_s, progress
+        self.preparing: Future[None] = Future()
+        self.ready = threading.Event()
+        self.ready_at = 0.0
         self.machine = ""  # what the task says about it
+
+    def start(
+        self, background: ThreadPoolExecutor, repo: Path, commits: Mapping[str, str],
+        python: Interpreter | Callable[[], Interpreter] | None,
+    ) -> None:
+        """Prepare the trees in the background. The files of the commits are there already, and
+        reading them takes a finder longer than most projects need."""
+        self.machine = self._machine(python is not None, [
+            "- `/change/prepared.txt` appears when the programs and dependencies are ready, and "
+            "names what is missing. They are being prepared while you read. A run waits for them; "
+            "one that ends with exit code 75 did not take place: read on and repeat it later",
+        ], "planned for")
+        self.preparing = background.submit(self.prepare, repo, commits, python)
+        wait([self.preparing], timeout=HEAD_START_S)
+
+    def _extra(self, started: float) -> float:
+        """The seconds of a session in which nothing could be run do not count."""
+        if self.preparing.done() and self.preparing.exception():
+            return float("-inf")
+        until = self.ready_at if self.ready.is_set() else time.monotonic()
+        return max(0.0, until - started)
 
     def role(
         self, name: str, agent: Agent, task: str, files: dict[str, str]
@@ -314,14 +342,17 @@ class _Runner:
             workspace.mkdir()
             for file, text in {"TASK.md": task, **files}.items():
                 (workspace / file).write_text(text, encoding="utf-8")
-            with broker(workspace, self.sandbox) as queue:
+            started = time.monotonic()
+            with broker(workspace, self.sandbox, self.ready) as queue:
                 run = agent.run(
                     workspace,
                     "Read TASK.md in the current directory and carry it out completely. "
                     f"You are stopped after {self.timeout_s / 60:.0f} minutes.",
                     {"/change": self.change}, queue, self.record / f"{name}.log", self.timeout_s,
-                    self.progress,
+                    self.progress, lambda: self._extra(started),
                 )
+            if self.preparing.done():
+                self.preparing.result()  # or raise why nothing can be run
             _store(ended, asdict(run))
         self.result.roles.append({
             "role": name, "agent": agent.label, "exit": run.exit_code, "tokens": run.tokens,
@@ -350,8 +381,17 @@ class _Runner:
             return [f"{name}: ended with exit code {run.exit_code}{reason}"]
         return []
 
-    def prepare(self) -> None:
+    def prepare(
+        self, repo: Path, commits: Mapping[str, str],
+        python: Interpreter | Callable[[], Interpreter] | None,
+    ) -> None:
         """Fetch and build what the projects of both trees need."""
+        python = python() if callable(python) else python
+        self.sandbox.interpreter = python
+        for side, sha in commits.items():
+            if python:
+                add_generated(self.change / side, python.of(side))
+            make_repository(repo, sha, self.change / side)
         failed: dict[str, dict[str, str]] = {}
         for side in SIDES:
             for step in self.sandbox.tools.of(side):
@@ -359,17 +399,28 @@ class _Runner:
                 done = self.sandbox.prepare(side, step)
                 if done.exit_code:
                     failed.setdefault(step.label, {})[side] = _last_line(done.output)[:300]
-        self.result.problems += [
+        missing = [*(python.gaps if python else ()), *self.sandbox.tools.gaps, *(
             f"{label} failed on {' and '.join(why)}: {' / '.join(dict.fromkeys(why.values()))}"
             for label, why in failed.items()
-        ]
-        python, tools = self.sandbox.interpreter, self.sandbox.tools
+        )]
+        self.result.problems[:0] = missing
+        self.result.commands = _commands(repo, python, self.sandbox.tools)
+        self.machine = self._machine(
+            python is not None, [f"- missing: {problem}" for problem in missing]
+        )
+        part = self.record / "prepared.txt"
+        part.write_text(self.machine, encoding="utf-8")
+        part.replace(self.change / "prepared.txt")
+        self.ready_at = time.monotonic()
+        self.ready.set()
+
+    def _machine(self, python: bool, more: list[str], state: str = "prepared in") -> str:
+        tools = self.sandbox.tools
         lines = [f"- `{ending}` runs with `{program}`" for ending, program in [
             *([(".py", "python")] if python else []), *tools.runs.items()]]
         lines += [f"- installed: {version}" for version in tools.versions]
-        lines += [f"- prepared in both trees: {step.label}" for step in tools.steps]
-        lines += [f"- missing: {problem}" for problem in self.result.problems]
-        self.machine = "\n".join(["\n## This machine", "Scripts by their ending:", *lines, ""])
+        lines += [f"- {state} both trees: {step.label}" for step in tools.steps]
+        return "\n".join(["\n## This machine", "Scripts by their ending:", *lines, *more, ""])
 
     def find(self, name: str, agents: Sequence[Agent], part: str = "") -> list[Finding] | None:
         """What the first agent hands in. When its service ends the session, for example because it
@@ -445,12 +496,13 @@ def investigate(
     base_sha: str,
     head_sha: str,
     finders: Sequence[Agent],
-    interpreter: Interpreter | None,
+    interpreter: Interpreter | Callable[[], Interpreter] | None,
     timeout_s: float,
     tools: Toolchains | None = None,
     progress: Callable[[str], None] = lambda _: None,
 ) -> Investigation:
-    """Review ``base_sha..head_sha``. Raises when no finder produced a result."""
+    """Review ``base_sha..head_sha``. An ``interpreter`` that is a function prepares one, while the
+    finders already read. Raises when no finder produced a result."""
     if not finders:
         raise InvestigationError("a finder is needed")
     started = time.monotonic()
@@ -462,22 +514,21 @@ def investigate(
     record, lock, resumed = _open_record(repo, task_id, {
         "base_sha": base_sha, "head_sha": head_sha, "timeout_s": timeout_s,
         "finders": [a.label for a in finders], "tools": asdict(tools), "answers": answers,
-        "interpreter": asdict(interpreter) if interpreter else None,
+        "interpreter": asdict(interpreter) if isinstance(interpreter, Interpreter)
+        else interpreter and "prepared",
         "rules": hashlib.sha256("\0".join(rules).encode()).hexdigest(),
     })
-    result = Investigation(
-        record.name, base_sha, head_sha, resumed=resumed,
-        problems=[*(interpreter.gaps if interpreter else ()), *tools.gaps],
-        commands=_commands(repo, interpreter, tools),
-    )
+    result = Investigation(record.name, base_sha, head_sha, resumed=resumed)
     if resumed:
         progress(f"going on with the stopped review {record.name}")
     change = record / "change"
     shutil.rmtree(change, ignore_errors=True)
     ended = False
+    commits = dict(zip(SIDES, (base_sha, head_sha), strict=True))
+    background = ThreadPoolExecutor(1)
     try:
-        for side, sha in (("base", base_sha), ("head", head_sha)):
-            export_repository(repo, sha, change / side, interpreter)
+        for side, sha in commits.items():
+            export_tree(repo, sha, change / side)
         diff = _git_text(
             repo, "-c", "core.quotePath=false", "diff", "--no-color", "--no-ext-diff",
             base_sha, head_sha,
@@ -487,10 +538,8 @@ def investigate(
         (change / "title.txt").write_text(title, encoding="utf-8")
         said = "".join(f"- {a['file']}: {a['question']} Yes.\n" for a in answers)
         (change / "intended.txt").write_text(said, encoding="utf-8")
-        runner = _Runner(
-            result, record, change, Sandbox(change, interpreter, tools), timeout_s, progress
-        )
-        runner.prepare()
+        runner = _Runner(result, record, change, Sandbox(change, None, tools), timeout_s, progress)
+        runner.start(background, repo, commits, interpreter)
 
         result.parts = split(diff)
         # every finder reads every part; when one is cut short, the next finder takes over
@@ -503,6 +552,7 @@ def investigate(
             lists = list(pool.map(
                 lambda n: runner.find(f"finder{n + 1}", *work[n]), range(len(work))
             ))
+        runner.preparing.result()
         if all(found is None for found in lists):
             ended = True
             raise InvestigationError("; ".join(result.problems))
@@ -522,6 +572,7 @@ def investigate(
         ended = True
         return result
     finally:
+        background.shutdown()
         shutil.rmtree(change, ignore_errors=True)
         result.elapsed_s = round(time.monotonic() - started, 1)
         if ended:

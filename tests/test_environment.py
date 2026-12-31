@@ -25,7 +25,8 @@ from attest.review.environment import (
     one_spelling,
     project_dir,
 )
-from attest.review.sandbox import Interpreter, Sandbox
+from attest.review.sandbox import Interpreter, Sandbox, export_repository
+from attest.review.toolchains import SUBMODULES
 
 
 def test_the_changed_project_of_a_monorepo_is_the_one_prepared() -> None:
@@ -338,6 +339,68 @@ def test_two_reviews_of_one_project_build_its_environment_once(
         both = list(pool.map(lambda _: environment.prepare(tmp_path, "HEAD", "HEAD"), range(2)))
     assert both[0] == both[1]
     assert len(builds) == 1
+
+
+def test_each_side_runs_the_modules_compiled_from_its_own_sources(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = tmp_path / "repo"
+    git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t"]
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    (repo / "pyproject.toml").write_text("[project]\nname = 'demo'\nversion = '1'\n")
+    for text in ("old", "new"):
+        (repo / "fast.c").write_text(text)
+        (repo / "slow.py").write_text(text)
+        subprocess.run([*git, "add", "."], check=True)
+        subprocess.run([*git, "commit", "-qm", text], check=True)
+    said = subprocess.run([*git, "rev-parse", "HEAD^", "HEAD"], capture_output=True, text=True)
+    base, head = said.stdout.split()
+
+    def build(repo: Path, sha: str, *args: Any) -> None:
+        if sha == broken:
+            raise EnvironmentUnavailable("no compiler")
+        made = args[2] / "generated"
+        made.mkdir(parents=True)
+        source = subprocess.run([*git, "show", f"{sha}:fast.c"], capture_output=True, check=True)
+        (made / "fast.so").write_bytes(source.stdout)
+        python = {**asdict(Interpreter.inspect(sys.executable)), "generated": str(made)}
+        (args[2] / "ready.json").write_text(json.dumps({"python": python, "released": []}))
+
+    monkeypatch.setattr(environment, "_install", build)
+    monkeypatch.setattr(environment.shutil, "which", lambda _: "/usr/bin/true")
+    broken = base
+    python = environment.prepare(repo, base, head)
+    assert "fast.c" in python.gaps[0]
+    broken = ""
+    python = environment.prepare(repo, base, head)
+    assert not python.gaps
+    for side, sha, text in (("base", base, "old"), ("head", head, "new")):
+        export_repository(repo, sha, tmp_path / side, python.of(side))
+        assert (tmp_path / side / "fast.so").read_text() == text
+
+
+def test_a_rust_extension_is_built_offline_from_fetched_crates(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for name in ("src/core/Cargo.toml", "src/Cargo.toml", "src/Cargo.lock", ".gitmodules"):
+        (tmp_path / "src" / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / "src" / name).touch()
+    monkeypatch.setattr(environment, "programs", lambda _: (["/opt/rust"], ["/opt/rust/bin"]))
+    calls: list[list[str]] = []
+
+    def run(argv: list[str], **_: Any) -> subprocess.CompletedProcess[str]:
+        calls.append(argv)
+        return subprocess.CompletedProcess(argv, 0, "", "")
+
+    monkeypatch.setattr(environment.subprocess, "run", run)
+    builder = environment._Builder(tmp_path / "out", tmp_path / "src", "", tmp_path)
+    builder.fetch()
+
+    assert " ".join(calls[0]).endswith(f" sh -c cd /src && {SUBMODULES}")
+    assert calls[1][-4:] == ["cargo", "fetch", "--manifest-path", "/src/src/Cargo.toml"]
+    assert len(calls) == 2
+    assert all("--share-net" in argv for argv in calls)
+    assert "/opt/rust/bin:/usr/bin:/bin" in calls[0]
 
 
 def test_a_replay_sees_the_certificates_and_a_user_of_its_own_only(tmp_path: Path) -> None:

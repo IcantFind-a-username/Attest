@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 
 from attest.review import toolchains
-from attest.review.sandbox import Sandbox, export_repository
-from attest.review.toolchains import SUBMODULES, languages, plan
+from attest.review.sandbox import Interpreter, Sandbox, export_repository
+from attest.review.toolchains import SUBMODULES, Step, Toolchains, languages, plan
 
 pytestmark = pytest.mark.skipif(shutil.which("bwrap") is None, reason="needs bubblewrap")
 
@@ -68,7 +68,27 @@ def test_the_languages_are_those_of_the_changed_files() -> None:
     assert languages(tracked, ["app/x.py"]) == ["python"]
     assert languages(tracked, ["app/x.py", "web/a.ts"]) == ["python", "node"]
     assert languages(tracked, ["web/a.html"]) == ["python", "node"]  # by the projects around it
-    assert languages(["Main.zig"], ["Main.zig"]) == []
+    assert languages(["Main.nim"], ["Main.nim"]) == []
+
+
+def test_a_change_in_several_languages_prepares_each_of_them(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(toolchains, "_installed", lambda row: ([], [], ["some version"]))
+    tracked = ["go.mod", "a.go", "web/package.json", "web/a.ts", "ml/pyproject.toml", "ml/a.py"]
+    tools = plan(tracked, ["a.go", "web/a.ts", "ml/a.py"])
+    assert tools.python and {step.where for step in tools.steps} == {"", "web"}
+    # what calls the changed code is prepared with it, when it is an extension of that project
+    gem = ["Gemfile", "ext/parser.c", "lib/a.rb"]
+    assert languages(gem, ["ext/parser.c"]) == ["ruby", "c"]
+    assert languages(gem, ["lib/a.rb"]) == ["ruby"]
+    assert languages(["pyproject.toml", "Cargo.toml", "src/a.rs"], ["src/a.rs"]) == [
+        "python", "rust",
+    ]
+    assert not plan(gem, ["ext/parser.c"]).gaps
+    assert plan(["BUILD", "a.c"], ["a.c"]).gaps == [
+        "Attest found no build file for the changed c code, so it was not built"
+    ]
 
 
 @needs("node")
@@ -88,12 +108,66 @@ def test_code_of_a_change_never_runs_with_a_network(monkeypatch: pytest.MonkeyPa
     named = [(step.where, step.label.split(": ")[-1], step.network) for step in tools.of("base")]
     assert named == [
         ("", "the submodules", True), ("", "resolve", True), ("", "build", False),
-        ("src", "resolve", True), ("src", "build", False),
+        ("src", "fetch", True), ("src", "resolve", True), ("src", "build", False),
     ]
     # a package manager that runs the project's files gets a network for merged code only
     assert [n for n in named if n[1] != "resolve"] == [
         (step.where, step.label.split(": ")[-1], step.network) for step in tools.of("head")
     ]
+
+
+def test_code_that_no_row_prepares_is_named() -> None:
+    tracked = ["src/a.nim", "tests/b.nims", "a.css", "Dockerfile", "README", "src/jvmTest/a.zip"]
+    assert plan(tracked, tracked).gaps == [
+        "Attest does not prepare projects with .nim files, so their code ran with the programs of "
+        "this machine only, if at all"
+    ]
+    assert not plan(tracked, tracked, "nimble install").gaps  # the operator has seen to it
+    assert not plan(tracked, tracked[2:]).gaps
+
+
+def test_a_makefile_next_to_a_python_project_is_not_the_build_of_its_extension() -> None:
+    changed = ["ext/speed.c"]
+    alone = plan(["Makefile", *changed], changed)
+    assert [step.label for step in alone.steps] == ["c project at the root: build"]
+    beside = plan(["Makefile", "pyproject.toml", *changed], changed)
+    assert beside.python and not beside.steps and not beside.gaps
+
+
+def test_a_program_is_shown_with_what_it_needs_and_nothing_else(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    home = tmp_path / "home"
+    (home / ".dotnet" / "sdk").mkdir(parents=True)
+    (home / ".dotnet" / "certificates").mkdir()
+    program = home / ".dotnet" / "dotnet"
+    program.write_text("#!/bin/sh\necho 8.0.1\n")
+    program.chmod(0o755)
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("PATH", f"{program.parent}:/usr/bin:/bin")
+    row = {"tools": ["dotnet"], "beside": ["sdk", "shared"]}
+    assert toolchains._installed(row) == (
+        [program, program.parent / "sdk"], [program.parent], ["dotnet 8.0.1"]
+    )
+
+
+def test_a_large_project_is_built_only_as_far_as_the_change_needs(tmp_path: Path) -> None:
+    kind = {"marker": "pom.xml", "module": "pom.xml", "build": "echo $MODULES"}
+    names = toolchains._folders(["pom.xml", "a/pom.xml", "b/c/pom.xml", "d/pom.xml", "x y/pom.xml"])
+
+    def told(home: str, *changed: str) -> str:
+        script = toolchains._parts(home, kind, changed, names) + "echo $MODULES"
+        done = subprocess.run(["sh", "-ec", script], cwd=tmp_path, capture_output=True, text=True)
+        return done.stdout.strip()
+
+    for name in ("a", "b/c"):
+        (tmp_path / name).mkdir(parents=True)
+    assert told("", "a/src/A.java", "a/B.java", "b/c/C.java") == "./a ./b/c"
+    assert told("", "a/src/A.java", "d/D.java") == "./a"  # not there on this side
+    assert told("", "d/D.java") == ""
+    assert told("", "a/src/A.java", "README") == ". ./a"
+    assert told("", "a/src/A.java", "x y/D.java") == ""
+    assert told("b", "a/src/A.java") == ""
 
 
 @needs("node")
@@ -122,6 +196,36 @@ def test_a_test_reaches_its_own_server_and_nothing_else(tmp_path: Path) -> None:
     });
     """
     assert sandbox.script("head", script, ".js").output == "served unreachable"
+
+
+def test_an_extension_is_linked_against_the_python_of_the_project(tmp_path: Path) -> None:
+    compiler = shutil.which("gcc")
+    if not compiler:
+        pytest.skip("no compiler here")
+    trees, python = tmp_path / "trees", tmp_path / "python"
+    (trees / "head").mkdir(parents=True)
+    (python / "lib").mkdir(parents=True)
+    library = ["-shared", "-xc", "-", "-o", str(python / "lib" / "libpython3.99.so")]
+    subprocess.run([compiler, *library], input="int answer(void) { return 42; }", text=True,
+                   check=True)
+    (trees / "head" / "m.c").write_text("int answer(void); int main(void) { return answer(); }")
+    interpreter = Interpreter(str(python / "bin" / "python"), str(python), str(python / "lib"))
+    done = Sandbox(trees, interpreter).command(
+        "head", ["sh", "-ec", "gcc m.c -lpython3.99 -o m && ./m"]
+    )
+    assert done.exit_code == 42, done.output
+
+
+def test_head_is_built_from_what_base_left(tmp_path: Path) -> None:
+    files = {"same.c": "1", "other.c": "1"}
+    place = trees(tmp_path, files, {**files, "other.c": "2"})
+    build = "mkdir -p out; [ -f out/log ] || touch out/log; find *.c -newer out/log >> out/log"
+    sandbox = Sandbox(place, None, Toolchains())
+    for side in ("base", "head"):
+        done = sandbox.prepare(side, Step("", "build", build, network=False, keep="out"))
+        assert done.exit_code == 0, done.output
+    assert sandbox.command("base", ["cat", "out/log"]).output == ""
+    assert sandbox.command("head", ["cat", "out/log"]).output == "other.c"
 
 
 @needs("go")

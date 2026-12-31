@@ -3314,3 +3314,15 @@ R-01, owner's words of 2026-12-31 ("我要支持全语言，必须给我做成")
 Bundler, Gradle, Maven, MSBuild and CMake cannot fetch without running files of the project. Base holds merged code, so they run there with a network and head finds the packages in the shared home folder. Code of the change never has a network, because on a server it could reach the machine's own services.
 Trees are exported whole, as a commit with the nearest tag and with submodules; the sandbox has a user and a localhost of its own. Why: guzzle lost 107 of 193 files, all tests and docs, to `export-ignore`; Java writes to the home folder that /etc/passwd names; tests start local servers.
 Evidence limit: a dependency that the change adds is missing for these languages, and the review says so. Reverse: drop `resolve` and leave these languages to `--setup`.
+
+### D-363 — 2026-12-31 — A change is prepared in all its languages, and the layers around a compiled one too
+R-01, owner's words of 2026-12-31 ("有很多大项目的语言是同时用很多种的"). Extends D-361. src/attest/data/toolchains.toml, src/attest/review/toolchains.py, environment.py and sandbox.py, tests/test_toolchains.py and test_environment.py, docs/contributing.md.
+Rows may name `within` (languages whose projects have extensions in this one), `alone` (a build file that means nothing next to such a project), `module` (the parts of a build that the change needs) and `keep` (what head's build takes over from base). A Python project whose compiled sources changed is built for both sides.
+Why: with one environment both sides ran head's compiled module, so a defect in C or Rust could not show. Checked without a model on multidict (Python and C): base and head print their own module's result.
+Evidence limit: one mixed project so far; no review with a finder yet. Reverse: remove the four keys and `Interpreter.before`.
+
+### D-364 — 2026-12-31 — The finders read while the programs are still being prepared
+R-01. src/attest/review/investigation.py, sandbox.py (`broker`) and agents.py, tests/test_investigation.py, docs/contributing.md.
+The exported trees are there within seconds; the preparation runs in the background, and only runs wait for it. The task says so, and `/change/prepared.txt` then names what is missing. A session's time limit grows by the time in which nothing could be run. When the preparation cannot be done at all, the sessions end at once and nothing of them is kept.
+Why: preparing takes from 10 seconds to several minutes in the projects checked so far, and a finder reads for a minute or more before its first run. Not measured yet: the minutes saved in a real review.
+Reverse: wait for the preparation before the sessions start.

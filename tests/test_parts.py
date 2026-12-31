@@ -49,10 +49,14 @@ def test_the_number_of_sessions_has_an_end_and_the_parts_grow_instead() -> None:
 
 
 def test_what_counts_as_code() -> None:
-    for path in ("a.py", "src/x.go", "web/App.vue", "Makefile", "lib/contest.c", "latest/a.rb"):
+    for path in ("a.py", "src/x.go", "web/App.vue", "Makefile", "lib/contest.c", "latest/a.rb",
+                 "src/TestRunner.java", "src/Contest.cs"):
         assert is_code(path), path
     for path in (
         "x_test.go", "web/a.spec.ts", "src/__tests__/a.js", "tests/a.py", "conftest.py",
         "package-lock.json", "Cargo.lock", "go.sum", "README.md", "a.min.js", "x.snap", "i.svg",
+        "src/test/java/a/Util.java", "okio/src/jvmTest/kotlin/Zip.kt", "test/Polly.Core.Tests/A.cs",
+        "Polly.Core.Tests/A.cs", "x/BufferTest.kt", "x/BufferTests.cs", "BufferSpec.scala",
+        "res/a.zip", "i.webp", "lib/x.jar",
     ):
         assert not is_code(path), path

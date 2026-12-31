@@ -13,8 +13,10 @@ _NOT_CODE = re.compile(
     r"(^|/)(tests?|__tests__|testing|testdata|spec|specs|e2e|fixtures|docs?|vendor)/"
     r"|(^|/)(test_[^/]*|conftest\.py|go\.sum|LICENSE[^/]*|CHANGELOG[^/]*)$"
     r"|[._](test|spec|tests)\.\w+$"
+    r"|(^|/)[\w.-]*[a-z\d.](Tests?|Specs?)(/|\.\w+$)"
     r"|(-lock|\.lock|\.min)\.\w+$"
-    r"|\.(lock|md|rst|txt|adoc|snap|svg|png|map|csv|po|pot|json|ya?ml)$",
+    r"|\.(lock|md|rst|txt|adoc|snap|svg|map|csv|po|pot|json|ya?ml)$"
+    r"|\.(png|gif|jpe?g|ico|webp|woff2?|ttf|otf|eot|pdf|zip|gz|bz2|xz|tar|tgz|jar|class|bin|wasm)$",
 )
 _FILE = re.compile(r'^(?:---|\+\+\+) "?[ab]/(.*?)"?\t?$')
 _HUNK = re.compile(r"^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")

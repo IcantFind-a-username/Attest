@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from dataclasses import replace
 from functools import partial
 from pathlib import Path
@@ -25,7 +26,7 @@ from attest.review.investigation import (
     read_findings,
     render,
 )
-from attest.review.sandbox import Interpreter, Sandbox
+from attest.review.sandbox import Interpreter, Sandbox, SandboxUnavailable
 from attest.review.toolchains import plan
 
 # The scripted agent hands in one real regression with a second effect of its cause, one script that
@@ -39,7 +40,8 @@ model = sys.argv[1]
 task = pathlib.Path("TASK.md").read_text()
 seen = {"task": task[task.index("## This machine"):],
         "home": sorted(os.listdir("/home")), "root": sorted(os.listdir("/")),
-        "intended": pathlib.Path("/change/intended.txt").read_text()}
+        "intended": pathlib.Path("/change/intended.txt").read_text(),
+        "early": not os.path.exists("/change/prepared.txt")}
 pathlib.Path("seen.json").write_text(json.dumps(seen))
 if model == "crash":
     print(json.dumps({"type": "error", "message": "refused by the service"}))
@@ -124,13 +126,15 @@ def agent(tmp_path: Path, model: str) -> Agent:
     return Agent("scripted", root / "agent", root, model, "", root / "login", "login", ("{model}",))
 
 
-def run(repo: Path, *finders: str, setup: str = "") -> Investigation:
+def run(
+    repo: Path, *finders: str, setup: str = "", python: Callable[[], Interpreter] | None = None
+) -> Investigation:
     base, head = git(repo, "rev-parse", "HEAD^"), git(repo, "rev-parse", "HEAD")
     tools = plan(*investigation.files(repo, base, head), setup)
     return investigate(
         repo, base_sha=base, head_sha=head, finders=[agent(repo.parent, m) for m in finders],
-        interpreter=Interpreter.inspect(sys.executable) if tools.python else None, tools=tools,
-        timeout_s=120,
+        interpreter=python or (Interpreter.inspect(sys.executable) if tools.python else None),
+        tools=tools, timeout_s=120,
     )
 
 
@@ -199,6 +203,43 @@ def test_a_change_without_python_is_reviewed_with_its_own_programs(repo: Path) -
     result = run(repo, "shell", setup="echo one > name; echo no such package; false")
     assert result.problems[0] == "the setup command failed on base and head: no such package"
     assert "NOT FINISHED" in render(result)
+
+
+def test_the_finder_reads_while_the_programs_are_still_being_prepared(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(investigation, "HEAD_START_S", 0.1)
+
+    def python() -> Interpreter:
+        time.sleep(2)
+        return Interpreter.inspect(sys.executable)
+
+    result = run(repo, "yes", python=python, setup="echo ready && exit 3")
+    assert len(result.bugs) == 2  # its scripts waited for the interpreter
+    assert result.problems == ["the setup command failed on base and head: ready"]
+    assert result.commands[".py"].startswith("PYTHONPATH=")
+    [seen] = (repo / ".attest" / "investigations").glob("*/finder1/seen.json")
+    told = json.loads(seen.read_text())
+    assert told["early"] and "/change/prepared.txt" in told["task"]
+    assert "`.py` runs with `python`" in told["task"]
+
+
+def test_a_review_ends_at_once_when_nothing_of_the_change_can_be_run(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(investigation, "HEAD_START_S", 0.1)
+
+    def python() -> Interpreter:
+        time.sleep(1)
+        raise SandboxUnavailable("no such package")
+
+    started = time.monotonic()
+    with pytest.raises(SandboxUnavailable, match="no such package"):
+        (repo.parent / "program").mkdir()
+        (repo.parent / "program" / "hold").touch()
+        run(repo, "waits", python=python)
+    assert time.monotonic() - started < 30
+    assert not list(repo.glob(".attest/investigations/*/finder1.json"))  # to be done again
 
 
 def test_a_large_change_is_shared_out_and_nothing_of_it_is_left_over(repo: Path) -> None:

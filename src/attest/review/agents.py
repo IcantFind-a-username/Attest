@@ -140,14 +140,19 @@ class Agent:
     def run(
         self, workspace: Path, prompt: str, reads: Mapping[str, Path], queue: Path, log: Path,
         timeout_s: float, progress: Callable[[str], None] = lambda _: None,
+        extra: Callable[[], float] = lambda: 0.0,
     ) -> AgentRun:
         """One session, and once more when it failed and its login was renewed elsewhere meanwhile:
-        that can revoke the token which the session got."""
+        that can revoke the token which the session got. ``extra`` is asked again and again how many
+        seconds the session gets on top."""
         try:
             for _ in range(2):
                 self.await_login(timeout_s, progress)
                 environment = self.environment()
-                ended = self._session(environment, workspace, prompt, reads, queue, log, timeout_s)
+                ended = self._session(
+                    environment, self.command(workspace, prompt, reads, queue), log,
+                    lambda: timeout_s + extra(),
+                )
                 if not ended.exit_code or ended.timed_out or environment == self.environment():
                     break
                 progress(f"the login of {self.name} was renewed elsewhere during a session")
@@ -156,22 +161,22 @@ class Agent:
             return AgentRun(1, 0.0, {}, error=str(exc))
 
     def _session(
-        self, environment: dict[str, str], workspace: Path, prompt: str, reads: Mapping[str, Path],
-        queue: Path, log: Path, timeout_s: float,
+        self, environment: dict[str, str], command: list[str], log: Path,
+        limit_s: Callable[[], float],
     ) -> AgentRun:
         """One uninterrupted session. The transcript stays on this machine, next to the result."""
         started = time.monotonic()
         timed_out = False
         with log.open("wb") as sink:
             process = subprocess.Popen(
-                self.command(workspace, prompt, reads, queue), env=environment,
-                stdin=subprocess.DEVNULL, stdout=sink, stderr=subprocess.STDOUT,
-                start_new_session=True,
+                command, env=environment, stdin=subprocess.DEVNULL, stdout=sink,
+                stderr=subprocess.STDOUT, start_new_session=True,
             )
             try:
-                process.wait(timeout=timeout_s)
-            except subprocess.TimeoutExpired:
-                timed_out = True
+                while process.poll() is None and not timed_out:
+                    timed_out = time.monotonic() - started > limit_s()
+                    with contextlib.suppress(subprocess.TimeoutExpired):
+                        process.wait(timeout=0 if timed_out else 0.5)
             finally:
                 process.kill()
                 code = process.wait()

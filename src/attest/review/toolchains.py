@@ -8,6 +8,7 @@ the operator, or runs with what the machine has.
 from __future__ import annotations
 
 import fnmatch
+import re
 import shutil
 import subprocess
 import tomllib
@@ -16,6 +17,8 @@ from dataclasses import dataclass, field
 from importlib import resources
 from pathlib import Path, PurePosixPath
 from typing import Any
+
+from attest.review.parts import is_code
 
 
 @dataclass(frozen=True)
@@ -28,6 +31,7 @@ class Step:
     command: str
     network: bool
     base_only: bool = False  # it runs the project's own code, which on base is merged code
+    keep: str = ""  # a folder that head's build starts from as base's build left it
 
 
 @dataclass(frozen=True)
@@ -45,6 +49,7 @@ class Toolchains:
 
 
 def _table() -> dict[str, Any]:
+    """One row per language, and the endings that hold no program under ``plain``."""
     with resources.files("attest.data").joinpath("toolchains.toml").open("rb") as handle:
         return tomllib.load(handle)
 
@@ -68,27 +73,48 @@ def _home(path: str, kind: dict[str, Any], names: dict[str, list[str]]) -> str |
     return homes[-1 if kind.get("outermost") else 0] if homes else None
 
 
+def _markers(row: dict[str, Any]) -> list[str]:
+    return [*row.get("markers", ()), *(kind["marker"] for kind in row.get("projects", ()))]
+
+
+def _parts(home: str, kind: dict[str, Any], changed: Sequence[str],
+           names: dict[str, list[str]]) -> str:
+    """A line of shell that tells the commands which parts of a project changed. Large projects
+    have hundreds, and the build tools can be asked for some of them and what these need."""
+    if "module" not in kind:
+        return ""
+    near = {_home(path, {"marker": kind["module"]}, names) for path in changed}
+    below = [str(PurePosixPath(place).relative_to(home)) for place in near
+             if place is not None and PurePosixPath(place).is_relative_to(home)]
+    if not below or any(re.fullmatch(r"[\w./+@-]+", place) is None for place in below):
+        return "MODULES=\n"
+    parts = " ".join(f"./{place}" if place != "." else "." for place in sorted(below))
+    # a part may be missing on one side
+    return f"MODULES=$(ls -d {parts} 2> /dev/null | tr '\\n' ' ') || true\n"
+
+
 def languages(tracked: Sequence[str], changed: Sequence[str]) -> list[str]:
     """The languages of the changed files. When none is known, for example because only a template
     or a C source changed, those of the projects around them."""
     table, names = _table(), _folders(tracked)
-
-    def markers(row: dict[str, Any]) -> list[str]:
-        return [*row.get("markers", ()), *(kind["marker"] for kind in row.get("projects", ()))]
+    del table["plain"]
 
     direct = [
         name for name, row in table.items() if any(
             PurePosixPath(path).suffix in row["files"]
-            or any(fnmatch.fnmatchcase(PurePosixPath(path).name, mark) for mark in markers(row))
+            or any(fnmatch.fnmatchcase(PurePosixPath(path).name, mark) for mark in _markers(row))
             for path in changed
         )
     ]
-    return direct or [
+    around = [
         name for name, row in table.items() if any(
             _home(path, {"marker": marker}, names) is not None
-            for path in changed for marker in markers(row)
+            for path in changed for marker in _markers(row)
         )
     ]
+    # an extension is run through the project that loads it
+    hosts = {host for name in direct for host in table[name].get("within", ())} & set(around)
+    return [name for name in table if name in direct or name in hosts] if direct else around
 
 
 def _installed(row: dict[str, Any]) -> tuple[list[Path], list[Path], list[str]]:
@@ -116,11 +142,18 @@ def _installed(row: dict[str, Any]) -> tuple[list[Path], list[Path], list[str]]:
             continue
         # a program that lies among the operator's own files is shown alone
         alone = program.parent.name != "bin" or home.is_relative_to(root) or root.parent == home
-        folders.append(program if alone else root)
+        beside = [program.parent / name for name in row.get("beside", ())]
+        folders += [program, *filter(Path.exists, beside)] if alone else [root]
         path.append(program.parent)
     if versions and "settings" in row:
         folders += sorted(Path("/etc").glob(row["settings"]))
     return folders, path, versions
+
+
+def programs(language: str) -> tuple[list[Path], list[Path]]:
+    """The folders that a language's programs need, and those of them for PATH."""
+    folders, path, _ = _installed(_table()[language])
+    return folders, path
 
 
 # copies files and runs nothing of them
@@ -129,9 +162,12 @@ SUBMODULES = "git submodule --quiet update --init --recursive --depth 1"
 
 def _version(program: Path) -> str:
     for argument in ("--version", "version"):
-        done = subprocess.run(
-            [str(program), argument], cwd="/", capture_output=True, text=True, timeout=60
-        )
+        try:
+            done = subprocess.run(
+                [str(program), argument], cwd="/", capture_output=True, text=True, timeout=60
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            break
         if done.returncode == 0 and done.stdout.strip():
             line = done.stdout.strip().splitlines()[0]
             return line if program.name in line else f"{program.name} {line}"
@@ -141,6 +177,8 @@ def _version(program: Path) -> str:
 def plan(tracked: Sequence[str], changed: Sequence[str], setup: str = "") -> Toolchains:
     """The programs and the steps for the projects that ``changed`` belongs to."""
     table, names = _table(), _folders(tracked)
+    known = {*table.pop("plain"), *(ending for row in table.values() for ending in row["files"])}
+    strange = {PurePosixPath(path).suffix for path in changed if is_code(path)} - known
     wanted = languages(tracked, changed)
     runs: dict[str, str] = {}
     folders: dict[str, None] = {}
@@ -164,21 +202,36 @@ def plan(tracked: Sequence[str], changed: Sequence[str], setup: str = "") -> Too
         if not told:
             gaps.append(f"{row['tools'][0]} is not installed, so the {name} code was not run")
             continue
+        hosts = [table[host] for host in row.get("within", ()) if host in wanted]
         homes: dict[str, dict[str, Any]] = {}
         for changed_file in changed:
             for kind in row["projects"]:
-                if (home := _home(changed_file, kind, names)) is not None:
-                    homes.setdefault(home, kind)
-                    break
+                home = _home(changed_file, kind, names)
+                if home is None or kind.get("alone") and any(
+                    fnmatch.filter(names[home], mark) for host in hosts for mark in _markers(host)
+                ):
+                    continue
+                homes.setdefault(home, kind)
+                break
+        if not homes and "within" in row and not hosts and not setup:
+            gaps.append(
+                f"Attest found no build file for the changed {name} code, so it was not built"
+            )
         for home, kind in sorted(homes.items()):
             label = f"{name} project {home or 'at the root'}"
+            parts = _parts(home, kind, changed, names)
             steps += [
-                Step(home, f"{label}: {part}", kind[part].strip(), part != "build",
-                     base_only=part == "resolve")
+                Step(home, f"{label}: {part}", parts + kind[part].strip(), part != "build",
+                     base_only=part == "resolve", keep=kind.get("keep", "") * (part == "build"))
                 for part in ("fetch", "resolve", "build") if part in kind
             ]
     if setup:
         steps.append(Step("", "the setup command", setup, network=True))
+    elif strange:
+        gaps.append(
+            f"Attest does not prepare projects with {', '.join(sorted(strange))} files, so their "
+            "code ran with the programs of this machine only, if at all"
+        )
     return Toolchains(
         "python" in wanted, runs, versions, tuple(folders), tuple(path), steps, gaps
     )

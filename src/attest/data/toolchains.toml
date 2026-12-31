@@ -10,9 +10,22 @@
 # `files` are the endings that name the language. For a changed file, the first kind below whose
 # marker lies in one of the directories above it is the project: the nearest one, or with
 # `outermost` the topmost one, for a marker that every member of a workspace has.
+# `module` is the marker of a part of the project. The commands find the directories of the changed
+# parts, such as "./core ./web", in $MODULES; it is empty when a change belongs to the whole.
+# `within` names the languages whose projects often have an extension in this one. Such a project
+# around the changed file is prepared too, because the extension is run through it.
+# `keep` is the folder in which the build tool leaves its output; head's build starts from a copy of
+# base's. Only for tools that find out by themselves which of its parts are no longer true.
 # `runs` names the program for a script with that ending. `tools` are shown to the project's code
-# when they are installed, with their `settings`. A script of any other language can always be
-# driven from a `.sh`.
+# when they are installed, with their `settings` and with what they need `beside` them. A script of
+# any other language can always be driven from a `.sh`.
+
+# These endings hold no program. A changed file with an ending that no row names is told to the user.
+plain = [
+    "", ".css", ".scss", ".sass", ".less", ".styl", ".html", ".htm", ".xml", ".xsd", ".toml", ".ini",
+    ".cfg", ".conf", ".properties", ".env", ".example", ".sample", ".template", ".in", ".j2", ".tpl",
+    ".mustache", ".hbs", ".ejs", ".liquid", ".graphql", ".proto", ".sql", ".tf", ".nix", ".patch",
+]
 
 [python]
 files = [".py", ".pyi", ".pyx", ".pxd"]
@@ -80,62 +93,90 @@ tools = ["go"]
 
 [[go.projects]]
 marker = "go.mod"
+module = "*.go"
 fetch = """
 # "go 1.24" without a patch number names no toolchain that could be fetched
 wanted=$(sed -n 's/^go \\([0-9]*\\.[0-9]*\\)$/\\1/p' go.mod)
 go version > /dev/null 2>&1 || GOTOOLCHAIN=local go env -w "GOTOOLCHAIN=go$wanted.0+auto"
 go mod download
 """
-build = "go build ./... && go test -run '^$' ./... > /dev/null"
+build = "go build ./... && go test -run '^$' ${MODULES:-./...} > /dev/null"
 
 [rust]
 files = [".rs"]
+within = ["python", "node", "ruby", "elixir"]
 tools = ["cargo", "rustc"]
 # rustup's own programs choose a toolchain and may fetch one; the toolchain itself does not
 root = ["rustc", "--print", "sysroot"]
 
 [[rust.projects]]
 marker = "Cargo.lock"
+module = "Cargo.toml"
 fetch = "cargo fetch --locked"
-build = "cargo test --no-run --offline"
+build = """
+cargo build --offline
+for part in ${MODULES:-.}; do cargo test --no-run --tests --offline --manifest-path $part/Cargo.toml; done
+"""
+keep = "target"
 
 [[rust.projects]]
 marker = "Cargo.toml"
+module = "Cargo.toml"
 outermost = true
 fetch = "cargo fetch"
-build = "cargo test --no-run --offline"
+build = """
+cargo build --offline
+for part in ${MODULES:-.}; do cargo test --no-run --tests --offline --manifest-path $part/Cargo.toml; done
+"""
+keep = "target"
 
 [shell]
 files = [".sh", ".bash"]
 runs = { ".sh" = "bash" }
 
 [jvm]
-files = [".java", ".kt", ".kts", ".scala", ".groovy"]
-tools = ["java", "javac", "mvn", "gradle"]
+files = [".java", ".kt", ".kts", ".scala", ".sbt", ".groovy", ".gradle"]
+tools = ["java", "javac", "mvn", "gradle", "sbt"]
 settings = "java-*"  # in /etc: the system's own Java does not start without them
 
 # The test engine is only looked up when tests run. Attest's own task asks for it without a test.
+# Of a project for many platforms only the part for the JVM is prepared.
 [[jvm.projects]]
 marker = "gradlew"
+module = "build.gradle*"
 resolve = """
-cat > ~/resolve.gradle <<'END'
+cat > ~/attest.gradle <<'END'
 allprojects {
+    def other = /^(js|wasm|ios|macos|tvos|watchos|linux|mingw|androidNative)/
     tasks.register("attestResolve") {
         doLast {
-            configurations.findAll { it.canBeResolved && it.name =~ /(?i)classpath$/ }.each {
+            configurations.findAll {
+                it.canBeResolved && it.name =~ /(?i)classpath$/ && !(it.name =~ other)
+            }.each {
                 try { it.resolve() } catch (Exception ignored) { }
             }
         }
     }
+    tasks.register("attestClasses") {
+        dependsOn(tasks.matching { it.name in ["testClasses", "jvmTestClasses"] })
+    }
 }
 END
-sh ./gradlew --no-daemon --no-configuration-cache --continue -q -I ~/resolve.gradle attestResolve
-sh ./gradlew --no-daemon -q testClasses
+for part in ${MODULES:-.}; do
+    sh ./gradlew -p $part --no-daemon --no-configuration-cache --continue -q \
+        -I ~/attest.gradle attestResolve attestClasses
+done
 """
-build = "sh ./gradlew --no-daemon --offline -q testClasses"
+build = """
+for part in ${MODULES:-.}; do
+    sh ./gradlew -p $part --no-daemon --no-configuration-cache --offline -q \
+        -I ~/attest.gradle attestClasses
+done
+"""
 
 [[jvm.projects]]
 marker = "pom.xml"
+module = "pom.xml"
 outermost = true
 resolve = """
 cat > ~/quiet <<'END'
@@ -143,9 +184,19 @@ cat > ~/quiet <<'END'
 -Drat.skip -Dcheckstyle.skip -Denforcer.skip -Dspotless.check.skip -Djapicmp.skip -Dcpd.skip
 -Dmaven.javadoc.skip -Dmaven.source.skip -Dgpg.skip -Dspotbugs.skip -Dpmd.skip -DskipITs
 END
-mvn $(cat ~/quiet) package
+[ "$MODULES" != ". " ] || MODULES=  # the root alone would build nothing below it
+mvn $(cat ~/quiet) ${MODULES:+-am -pl $(echo $MODULES | tr " " ,)} test
 """
-build = "mvn -o $(cat ~/quiet) package"
+build = """
+[ "$MODULES" != ". " ] || MODULES=
+mvn -o $(cat ~/quiet) ${MODULES:+-am -pl $(echo $MODULES | tr " " ,)} test
+"""
+
+[[jvm.projects]]
+marker = "build.sbt"
+outermost = true
+resolve = "sbt --batch Test/compile"
+build = "COURSIER_MODE=offline sbt --batch Test/compile"
 
 [ruby]
 files = [".rb", ".rake", ".gemspec", ".erb"]
@@ -179,10 +230,22 @@ fetch = "composer install -n --no-progress --no-scripts --no-plugins --ignore-pl
 [dotnet]
 files = [".cs", ".fs", ".vb", ".csproj", ".fsproj", ".vbproj", ".razor", ".cshtml"]
 tools = ["dotnet"]
+beside = ["host", "packs", "sdk", "sdk-manifests", "shared", "templates"]
 
+# a project may name the one SDK that it can be built with
 [[dotnet.projects]]
 marker = "*.sln*"
 outermost = true
+fetch = """
+if ! dotnet --version > /dev/null 2>&1; then
+    curl -sSfL https://dot.net/v1/dotnet-install.sh -o ~/dotnet-install.sh
+    bash ~/dotnet-install.sh --jsonfile global.json --install-dir ~/dotnet --no-path > /dev/null
+    mkdir -p ~/tools/bin
+    printf '#!/bin/sh\nDOTNET_ROLL_FORWARD=Major exec ~/dotnet/dotnet "$@"\n' > ~/tools/bin/dotnet
+    chmod +x ~/tools/bin/dotnet
+    dotnet --version > /dev/null
+fi
+"""
 resolve = "dotnet restore"
 build = "dotnet build --no-restore -v q"
 
@@ -193,6 +256,7 @@ build = "dotnet build --no-restore -v q"
 
 [c]
 files = [".c", ".h", ".cc", ".cpp", ".cxx", ".hh", ".hpp", ".hxx", ".ipp", ".inl"]
+within = ["python", "node", "ruby", "php", "elixir", "perl"]
 tools = ["cc", "c++", "clang", "cmake", "ninja", "make", "meson"]
 
 [[c.projects]]
@@ -201,8 +265,23 @@ outermost = true
 resolve = "cmake -S . -B build-attest -DFETCHCONTENT_BASE_DIR=$HOME/deps"
 build = """
 cmake -S . -B build-attest -DFETCHCONTENT_BASE_DIR=$HOME/deps -DFETCHCONTENT_FULLY_DISCONNECTED=ON
+# the project's own tests and examples take most of the time, and no script needs them
+extras=$(sed -n 's/^\\(\\w*\\(TEST\\|BENCH\\|EXAMPLE\\|DOC\\|FUZZ\\)\\w*:BOOL\\)=.*/-D\\1=OFF/Ip' \
+    build-attest/CMakeCache.txt)
+cmake -S . -B build-attest $extras
 cmake --build build-attest -j 4
 """
+keep = "build-attest"
+
+[[c.projects]]
+marker = "meson.build"
+outermost = true
+resolve = "MESON_PACKAGECACHE_DIR=~/deps meson setup build-attest"
+build = """
+[ -d build-attest ] || MESON_PACKAGECACHE_DIR=~/deps meson setup --wrap-mode nodownload build-attest
+ninja -C build-attest
+"""
+keep = "build-attest"
 
 [[c.projects]]
 marker = "configure"
@@ -211,4 +290,57 @@ build = "./configure && make -j 4"
 [[c.projects]]
 marker = "Makefile"
 outermost = true
+# next to a project that loads C code as an extension it holds the maintainers' own commands
+alone = true
 build = "make -j 4"
+
+[[c.projects]]
+marker = "configure.ac"
+outermost = true
+build = "autoreconf -i && ./configure && make -j 4"
+
+[elixir]
+files = [".ex", ".exs", ".eex", ".heex", ".leex"]
+tools = ["elixir", "mix", "erl"]
+
+[[elixir.projects]]
+marker = "mix.exs"
+resolve = "mix local.hex --force && mix local.rebar --force && mix deps.get"
+build = "export HEX_OFFLINE=1 MIX_ENV=test; mix deps.get && mix compile"
+
+[dart]
+files = [".dart"]
+tools = ["dart"]
+runs = { ".dart" = "dart" }
+
+[[dart.projects]]
+marker = "pubspec.yaml"
+fetch = "dart pub get"
+
+# compiling a contract runs nothing of it, and the compiler of the wanted version comes with it
+[solidity]
+files = [".sol"]
+tools = ["forge", "cast", "anvil"]
+
+[[solidity.projects]]
+marker = "foundry.toml"
+fetch = "forge build"
+
+[zig]
+files = [".zig", ".zon"]
+tools = ["zig"]
+beside = ["lib"]
+
+[[zig.projects]]
+marker = "build.zig"
+fetch = "[ ! -f build.zig.zon ] || zig build --fetch"
+build = "zig build"
+
+[perl]
+files = [".pl", ".pm", ".t", ".xs"]
+tools = ["perl", "cpanm"]
+runs = { ".pl" = "perl" }
+
+[[perl.projects]]
+marker = "Makefile.PL"
+build = "perl Makefile.PL && make"

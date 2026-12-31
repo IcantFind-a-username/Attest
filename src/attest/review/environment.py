@@ -2,7 +2,8 @@
 
 No step has both a network and foreign code to run:
 
-1. network, no code: fetch the project's build tools as ready-made wheels;
+1. network, no code: fetch the project's build tools as ready-made wheels, and the sources of
+   its submodules and Rust crates;
 2. no network: the project's own build runs and makes a wheel;
 3. network, no code: install that wheel's dependencies, again only as ready-made wheels.
 
@@ -38,11 +39,13 @@ from attest.review.sandbox import (
     require_sandbox,
     system_mounts,
 )
+from attest.review.toolchains import SUBMODULES, programs
 
 STEP_TIMEOUT_S = 900
 COMPILED = (".c", ".cc", ".cpp", ".cxx", ".h", ".hpp", ".pyx", ".pxd", ".pxi", ".rs", ".f90")
 DECLARATIONS = re.compile(
-    r"(.*/)?(pyproject\.toml|setup\.(py|cfg)|tox\.ini"
+    r"(.*/)?(pyproject\.toml|setup\.(py|cfg)|tox\.ini|Cargo\.(toml|lock)|CMakeLists\.txt"
+    r"|meson\.build|\.gitmodules"
     r"|([^/]*requirements[^/]*|requirements/.*)\.(txt|in))"
 )
 REQUIREMENTS = (
@@ -141,6 +144,19 @@ class _Builder:
         self.packaged = "build-system" in self.config or (source / project / "setup.py").is_file()
         self.python = str(target / "venv")
         self.which: tuple[str, ...] = ()  # the interpreter to take; uv's own choice by default
+        self.crates = self._crates()
+        self.rust = programs("rust") if self.crates else ([], [])
+
+    def _crates(self) -> list[Path]:
+        """The manifests of the Rust workspaces that belong to the project."""
+        home = self.source / PurePosixPath(self.cwd).relative_to("/src")
+        around = [up for up in home.parents if up.is_relative_to(self.source)]
+        for name in ("Cargo.lock", "Cargo.toml"):
+            found = [up for up in around if (up / name).is_file()]
+            found += [path.parent for path in sorted(home.rglob(name))]
+            if found:
+                return [up / "Cargo.toml" for up in (found if name == "Cargo.lock" else found[:1])]
+        return []
 
     def venv(self, place: str) -> None:
         shutil.rmtree(place, ignore_errors=True)
@@ -158,13 +174,17 @@ class _Builder:
         for name in NETWORK_FILES if network else ("/etc/alternatives",):
             if Path(name).exists():
                 argv += ["--ro-bind", str(Path(name).resolve()), name]
+        folders, path = self.rust
+        for folder in folders:
+            argv += ["--ro-bind", str(folder), str(folder)]
         for key, value in {
-            "PATH": "/usr/bin:/bin", "HOME": "/tmp", "LANG": "C.UTF-8",
+            "PATH": ":".join([*map(str, path), "/usr/bin", "/bin"]),
+            "HOME": "/tmp", "LANG": "C.UTF-8", "CARGO_HOME": str(self.target / "cargo"),
             "UV_CACHE_DIR": str(self.target / "cache"), "UV_NO_PROGRESS": "1",
             "UV_PYTHON_INSTALL_DIR": str(self.target / "python"), "UV_LINK_MODE": "copy",
             # the project's settings for its own developers, such as a pinned uv version
             "UV_NO_CONFIG": "1",
-            **({} if network else {"UV_OFFLINE": "1"}),
+            **({} if network else {"UV_OFFLINE": "1", "CARGO_NET_OFFLINE": "true"}),
         }.items():
             argv += ["--setenv", key, value]
         step = f"{Path(program).name} {' '.join(args[:2])[:40]}".split("\n")[0]
@@ -196,6 +216,16 @@ class _Builder:
         self.which = ("--managed-python", "--python", version)
         self.venv(self.python)
         return self.build()
+
+    def fetch(self) -> None:
+        """The sources that the build needs from elsewhere. Without them it says what is missing."""
+        if (self.source / ".gitmodules").is_file():
+            with contextlib.suppress(EnvironmentUnavailable):
+                self.run("-c", f"cd /src && {SUBMODULES}", network=True, program="sh")
+        for manifest in self.crates:
+            place = PurePosixPath("/src", manifest.relative_to(self.source).as_posix())
+            with contextlib.suppress(EnvironmentUnavailable):
+                self.run("fetch", "--manifest-path", str(place), network=True, program="cargo")
 
     def build(self) -> Path:
         system = self.config.get("build-system", {})
@@ -438,12 +468,16 @@ def _separate(
     return roots, released
 
 
+def _compiled(python: Interpreter) -> bool:
+    return any(Path(python.generated or "/dev/null").rglob("*.so"))
+
+
 def _compared(python: Interpreter, released: Sequence[str], changed: Sequence[str]) -> Interpreter:
-    """Both trees run the compiled modules of head and the last release of a compiled sibling, so
-    a change to their sources stays unseen."""
-    compiled = any(Path(python.generated or "/dev/null").rglob("*.so"))
+    """Both trees run the last release of a compiled sibling, and the compiled modules of head if
+    base could not be built. A change to their sources then stays unseen."""
+    same = python.before is None and _compiled(python)
     unseen = [
-        name for name in changed if (compiled and name.endswith(COMPILED))
+        name for name in changed if (same and name.endswith(COMPILED))
         or any(PurePosixPath(name).is_relative_to(home) for home in released)
     ]
     if not unseen:
@@ -455,33 +489,49 @@ def _compared(python: Interpreter, released: Sequence[str], changed: Sequence[st
 def prepare(
     repo: Path, base_sha: str, head_sha: str, progress: Callable[[str], None] = lambda _: None
 ) -> Interpreter:
-    """An interpreter for the project changed at ``head_sha``, built once per set of
-    declarations."""
+    """An interpreter for the project changed at ``head_sha``. Base runs with the same packages,
+    and with modules that were compiled from its own sources."""
+    tracked = _git(repo, "ls-tree", "-r", "--name-only", head_sha).splitlines()
+    changed = _git(repo, "diff", "--name-only", base_sha, head_sha).splitlines()
+    project = project_dir(tracked, changed)
+    python, released = _environment(repo, head_sha, project, progress)
+    if _compiled(python) and any(name.endswith(COMPILED) for name in changed):
+        try:
+            older, _ = _environment(repo, base_sha, project, progress)
+            python = replace(python, before=older.generated)
+        except EnvironmentUnavailable as exc:
+            progress(f"the code before the change could not be built: {exc}")
+    return _compared(python, released, changed)
+
+
+def _environment(
+    repo: Path, sha: str, project: str, progress: Callable[[str], None]
+) -> tuple[Interpreter, list[str]]:
+    """The environment of ``sha``, built once per set of declarations and compiled sources, and
+    the directories of the projects in it that stay as they were released."""
     program = shutil.which("uv")
     if program is None:
         raise EnvironmentUnavailable("no interpreter for this project: install uv or give --python")
-    listing = [line.split("\t", 1) for line in _git(repo, "ls-tree", "-r", head_sha).splitlines()]
+    listing = [line.split("\t", 1) for line in _git(repo, "ls-tree", "-r", sha).splitlines()]
     tracked = [path for _, path in listing]
-    changed = _git(repo, "diff", "--name-only", base_sha, head_sha).splitlines()
-    project = project_dir(tracked, changed)
     inputs = [
         f"{blob} {path}" for blob, path in listing
         if DECLARATIONS.fullmatch(path) or path.endswith(COMPILED)
     ]
-    key = hashlib.sha256("\n".join(["v6", project, *inputs]).encode()).hexdigest()[:16]
+    key = hashlib.sha256("\n".join(["v7", project, *inputs]).encode()).hexdigest()[:16]
     target = repo / ".attest" / "environments" / key
     ready = target / "ready.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     with open(target.with_name(f"{key}.lock"), "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)  # another review of this project may be building the same
         if not ready.is_file():
-            _install(repo, head_sha, project, tracked, target, Path(program).resolve(), progress)
+            _install(repo, sha, project, tracked, target, Path(program).resolve(), progress)
     values = json.loads(ready.read_text(encoding="utf-8"))
-    return _compared(Interpreter(**values["python"]), values["released"], changed)
+    return Interpreter(**values["python"]), values["released"]
 
 
 def _install(
-    repo: Path, head_sha: str, project: str, tracked: Sequence[str], target: Path, uv: Path,
+    repo: Path, sha: str, project: str, tracked: Sequence[str], target: Path, uv: Path,
     progress: Callable[[str], None],
 ) -> None:
     """Build the environment in ``target``; ``ready.json`` appears last."""
@@ -490,7 +540,7 @@ def _install(
     target.mkdir(parents=True)
     with tempfile.TemporaryDirectory(prefix="source-", dir=target) as scratch:
         source = Path(scratch) / "src"
-        export_repository(repo, head_sha, source)
+        export_repository(repo, sha, source)
         for path in {source / project / "pyproject.toml", source / "pyproject.toml"}:
             if path.is_file():
                 text = path.read_text(encoding="utf-8")
@@ -501,6 +551,7 @@ def _install(
         wheel, gaps = None, []
         if builder.packaged:
             try:
+                builder.fetch()
                 wheel = builder.wheel(progress)
             except EnvironmentUnavailable as exc:
                 if "dependencies" not in builder.config.get("project", {}):
@@ -515,7 +566,7 @@ def _install(
         if wheel is None:
             own = [str(PurePosixPath(project, "src")), project]
             roots = [*own, *(root for root in roots if root not in own)]
-    for waste in ("cache", "build-venv", "wheel"):
+    for waste in ("cache", "cargo", "build-venv", "wheel"):
         shutil.rmtree(target / waste, ignore_errors=True)
     found = Interpreter.inspect(str(target / "venv" / "bin" / "python"))
     made = target / "generated"
