@@ -10,23 +10,31 @@ import sys
 import time
 from collections.abc import Callable
 from dataclasses import replace
-from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
+from typing import cast
 
 import pytest
 
 from attest.review import agents, investigation
 from attest.review.agents import Agent, AgentUnavailable
 from attest.review.investigation import (
+    Finding,
     Investigation,
     InvestigationError,
     intended,
     investigate,
     read_findings,
     render,
+    replay,
 )
-from attest.review.sandbox import Interpreter, Sandbox, SandboxUnavailable
+from attest.review.sandbox import (
+    RUN_TIMEOUT_S,
+    Interpreter,
+    RunResult,
+    Sandbox,
+    SandboxUnavailable,
+)
 from attest.review.toolchains import plan
 
 # The scripted agent hands in one real regression with a second effect of its cause, one script that
@@ -166,6 +174,7 @@ def test_what_a_replay_shows_is_a_bug_or_a_question_and_nothing_is_cut(repo: Pat
     assert not {"root", "srv", "var"} & set(seen["root"])
     row = json.loads((repo / ".attest" / "ledger.jsonl").read_text().splitlines()[-1])
     assert (row["kind"], row["valid"], row["bugs"], row["questions"]) == ("investigation", 6, 2, 2)
+    assert 0 < result.cpu_s == row["cpu_s"]  # what the review costs on any machine
     assert not list(repo.parent.glob("**/base"))  # the exported trees are gone
 
 
@@ -276,12 +285,25 @@ def test_a_question_that_was_answered_is_not_asked_again(repo: Path) -> None:
 def test_a_replay_that_is_cut_off_is_a_gap_and_not_silence(
     repo: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(investigation, "Sandbox", partial(Sandbox, timeout_s=4))
+    monkeypatch.setattr(investigation, "REPLAY_TIMEOUT_S", 4)
     result = run(repo, "slow")
     slow = [f for f in result.findings if f.title == "slow.py"]
     assert [f.replay for f in slow] == [{"base": [124]}]  # not tried again after the first cut
     assert [p.split(":")[0] for p in result.problems] == [f.id for f in slow]
     assert result.bugs and not result.complete and "NOT FINISHED" in render(result)
+
+
+def test_a_replay_may_take_longer_than_a_run_of_the_finder() -> None:
+    limits = []
+
+    def script(side: str, source: str, ending: str, timeout_s: float) -> RunResult:
+        limits.append(timeout_s)
+        return RunResult(int(side == "head"), side)
+
+    finding = SimpleNamespace(script="", ending=".sh", replay={})
+    # the finder ran its script beside warm caches, and the replays compete with one another
+    assert replay(cast(Sandbox, SimpleNamespace(script=script)), cast(Finding, finding))
+    assert finding.valid and min(limits) > RUN_TIMEOUT_S
 
 
 def test_a_stopped_review_goes_on_from_its_finished_sessions_and_replays(repo: Path) -> None:

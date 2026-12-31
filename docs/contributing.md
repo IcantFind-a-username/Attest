@@ -183,8 +183,8 @@ one session reads each part. One more session follows what crosses the parts. Up
    new behavior that does not do what the project promises. It names its cause and what it rests on: a sentence of the project,
    a plain breakdown (a crash, a hang, lost data), or only the fact that something behaves differently now.
 2. Attest replays every script three times on base and three times on head, without network or secrets. Head must fail
-   every time. Base must pass every time (a regression) or fail every time in a different way (new behavior). A script that
-   hits the time limit is named as a gap.
+   every time. Base must pass every time (a regression) or fail every time in a different way (new behavior). One
+   replay may take ten minutes. A script that takes longer is named as a gap.
 3. Attest looks up the sentence in the file that the finding names. If it is not there, the finding rests on nothing but the
    difference.
 4. Findings with one cause become one entry. All its members are listed, and there is no limit on the number of entries.

@@ -370,7 +370,9 @@ class Sandbox:
     def endings(self) -> list[str]:
         return [*([".py"] if self.interpreter else []), *self.tools.runs]
 
-    def script(self, side: str, source: str, ending: str = ".py") -> RunResult:
+    def script(
+        self, side: str, source: str, ending: str = ".py", timeout_s: float | None = None
+    ) -> RunResult:
         """Run one standalone script. A Python one starts in an empty directory with the tree on
         its path; any other one lies at the root of the tree, where its imports are looked up."""
         if len(source.encode("utf-8")) > MAX_SCRIPT_BYTES:
@@ -386,7 +388,7 @@ class Sandbox:
         else:
             command = f'cd /tree && cat > repro{ending} && exec "$0" repro{ending} < /dev/null'
             program = self.tools.runs[ending]
-        return self._run(self._argv(side, ["/bin/sh", "-c", command, program]), source)
+        return self._run(self._argv(side, ["/bin/sh", "-c", command, program]), source, timeout_s)
 
     def command(self, side: str, args: list[str]) -> RunResult:
         """Run any command from the root of the tree."""

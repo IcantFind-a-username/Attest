@@ -20,6 +20,7 @@ import fcntl
 import hashlib
 import json
 import os
+import resource
 import shlex
 import shutil
 import subprocess
@@ -56,6 +57,7 @@ from attest.review.toolchains import Toolchains
 
 SCHEMA = "attest.investigation.v4"
 REPLAYS = 3
+REPLAY_TIMEOUT_S = 600  # a script that compiles takes longer here than it took its finder
 MAX_FINDINGS_PER_FINDER = 40
 SESSIONS = 4  # at the same time
 HEAD_START_S = 5  # of the preparation; a longer one goes on while the finders read
@@ -109,10 +111,11 @@ class Investigation:
     roles: list[dict[str, Any]] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
     elapsed_s: float = 0.0
+    cpu_s: float = 0.0  # processor time of the programs, scripts and agents
     parts: list[list[str]] = field(default_factory=list)  # of a change that was shared out
     # by a script's ending what reproduces a finding, with the script's file in the place of {}
     commands: dict[str, str] = field(default_factory=dict)
-    resumed: bool = False  # a stopped review that went on; elapsed_s counts from there
+    resumed: bool = False  # a stopped review that went on; both times count from there
 
     @property
     def complete(self) -> bool:
@@ -120,6 +123,12 @@ class Investigation:
 
     def finding(self, finding_id: str) -> Finding:
         return next(f for f in self.findings if f.id == finding_id)
+
+
+def _cpu_s() -> float:
+    """The processor time of every program that ended so far."""
+    used = resource.getrusage(resource.RUSAGE_CHILDREN)
+    return used.ru_utime + used.ru_stime
 
 
 def _git_text(repo: Path, *args: str) -> str:
@@ -206,7 +215,9 @@ def replay(sandbox: Sandbox, finding: Finding) -> bool:
     runs: dict[str, list[RunResult]] = {"base": [], "head": []}
     for side, done in runs.items():
         while len(done) < REPLAYS and not (done and done[-1].timed_out):
-            done.append(sandbox.script(side, finding.script, finding.ending))
+            done.append(
+                sandbox.script(side, finding.script, finding.ending, timeout_s=REPLAY_TIMEOUT_S)
+            )
         finding.replay[side] = [run.exit_code for run in done]
         finding.failure = done[-1].output[-1500:]
         if done[-1].timed_out:
@@ -507,7 +518,7 @@ def investigate(
     finders already read. Raises when no finder produced a result."""
     if not finders:
         raise InvestigationError("a finder is needed")
-    started = time.monotonic()
+    started, cpu_before = time.monotonic(), _cpu_s()
     tools = tools or Toolchains()
     rules = [_prompt(name) for name in ("finder.md", "parts.toml")]
     rules.append(Path(__file__).read_text(encoding="utf-8"))
@@ -587,12 +598,13 @@ def investigate(
         held.close()
         remove(change)
         result.elapsed_s = round(time.monotonic() - started, 1)
+        result.cpu_s = round(_cpu_s() - cpu_before, 1)
         if ended:
             _store(record / "investigation.json", as_json(result))
             Ledger(repo).append({
                 "kind": "investigation", "schema": SCHEMA, "task_id": result.task_id,
                 "base_sha": base_sha, "head_sha": head_sha, "elapsed_s": result.elapsed_s,
-                "resumed": resumed, "findings": len(result.findings),
+                "cpu_s": result.cpu_s, "resumed": resumed, "findings": len(result.findings),
                 "valid": sum(f.valid for f in result.findings), "bugs": len(result.bugs),
                 "questions": len(result.questions), "minor": len(result.minor),
                 "answered": len(result.answered), "roles": result.roles,

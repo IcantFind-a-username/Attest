@@ -3343,3 +3343,9 @@ Reverse: pass the whole time limit to `await_login`.
 R-01. Extends D-363 and D-364. src/attest/data/toolchains.toml, tests/test_toolchains.py. `go list -test -deps -export` compiles the changed packages, their tests and what they need, and links nothing. .NET finds a `global.json` above its solution, uses the SDK that it installs, and restores head for itself without a network. Grammar files of parser generators hold no program of their own.
 Why: on 1.4 shared cores the build of prometheus was cut off after 900 seconds on both sides, and the two correct findings of its review could then not be replayed; the SDK of spectre.console was never found.
 With vet on, one `go test` after this preparation took 8.0 seconds of processor time in a small module, without it 0.6, and vet can refuse a test for its style. Evidence limit: the saving in a large project is not measured. Reverse: `go vet ./...` as the build.
+
+### D-368 — 2026-12-31 — A replay has ten minutes, and a review records its processor time
+R-01. src/attest/review/investigation.py and sandbox.py, tests/test_investigation.py, docs/contributing.md. A finder's run keeps its limit of three minutes.
+Why: a finder runs its script beside caches that its earlier runs filled; a replay compiles afresh and next to other replays. Both correct findings of a review of prometheus were cut off after 180 seconds, on both sides, and were not shown.
+`cpu_s` in the record and the ledger is the processor time of the programs, scripts and agents: the wall time of a review on shared cores says little about another machine.
+Reverse: `script` without `timeout_s`, and no `cpu_s`.
