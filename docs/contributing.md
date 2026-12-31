@@ -156,8 +156,10 @@ key and has no entry in the spend ledger. It needs Linux with `bwrap`; Docker is
 
 It works on changes in any language. `src/attest/data/toolchains.toml` says per language which project files name a project, how its
 dependencies are fetched and built, and which program runs a script. A language without a row there is driven from a shell script
-with the programs of the machine. `--setup COMMAND` prepares both trees when the usual installation is not enough; it has a network
-and sees no secret. A program that is missing and a preparation that fails are named, and the review is unfinished.
+with the programs of the machine. Code of the change never runs with a network. Where a package manager runs the project's own files
+(Bundler, Gradle, Maven, MSBuild, CMake), it fetches for the base tree, and head uses what lies there: a dependency that the change
+adds is missing then, and the failed build is named. `--setup COMMAND` prepares both trees when the usual installation is not
+enough; it has a network and sees no secret. A program that is missing and a preparation that fails are named, and the review is unfinished.
 
 A Python project's dependencies come from `--python`, else from the project's `.venv`, else Attest installs them with `uv`. It keeps
 network and foreign code apart: build tools and dependencies are fetched as ready-made wheels, and the project's own build runs

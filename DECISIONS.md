@@ -3308,3 +3308,9 @@ R-01, owner's words of 2026-12-31 ("我要支持全语言，必须给我做成")
 One table row per language names its projects, their preparation and the program of its scripts. Replay, gate, grouping and output know no language. What has no row is driven from a shell script. Fetching has a network and runs no foreign code, building runs it without a network; only the operator's own command has both.
 A change over 600 changed code lines is read in parts of about 400 lines and once more across the parts. Why: one session read all of a change of any size, and hit 5 of 7 known major defects above 500 lines against 24 of 26 below.
 Evidence limit: 7 majors are few, and no split review has been measured yet. A language counts as checked only when reviews of real projects are recorded for it. Reverse: `split` returns nothing, and the table keeps only Python.
+
+### D-362 — 2026-12-31 — Package managers that run the project's files get a network on base only
+R-01, owner's words of 2026-12-31 ("我要支持全语言，必须给我做成"). Narrows D-361. src/attest/review/toolchains.py, sandbox.py and src/attest/data/toolchains.toml, tests/test_toolchains.py and test_environment.py, docs/contributing.md.
+Bundler, Gradle, Maven, MSBuild and CMake cannot fetch without running files of the project. Base holds merged code, so they run there with a network and head finds the packages in the shared home folder. Code of the change never has a network, because on a server it could reach the machine's own services.
+Trees are exported whole, as a commit with the nearest tag and with submodules; the sandbox has a user and a localhost of its own. Why: guzzle lost 107 of 193 files, all tests and docs, to `export-ignore`; Java writes to the home folder that /etc/passwd names; tests start local servers.
+Evidence limit: a dependency that the change adds is missing for these languages, and the review says so. Reverse: drop `resolve` and leave these languages to `--setup`.

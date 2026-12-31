@@ -1,8 +1,11 @@
 # How `attest investigate` prepares the projects of a change, so that their code runs without a
 # network. Python has an installer of its own (environment.py). For the other languages:
 #
-# `fetch` has a network and runs no code of the project or of its packages; `build` runs that code
-# and has no network. Neither sees a secret. Both run in the directory that holds `marker`.
+# `fetch` has a network and runs no code of the project or of its packages. Where a package manager
+# cannot do that, because its files are programs themselves, `resolve` stands in its place: it runs
+# on base only, whose code the project has merged, and head finds what it left in the home folder.
+# `build` runs the project's code and has no network. None of them sees a secret. All run in the
+# directory that holds `marker`.
 #
 # `files` are the endings that name the language. For a changed file, the first kind below whose
 # marker lies in one of the directories above it is the project: the nearest one, or with
@@ -48,6 +51,18 @@ esac
 """
 build = "npm run --if-present build"
 
+# the package "bun" copies its program into place with an install script, which does not run here
+[[node.projects]]
+marker = "bun.lock*"
+fetch = """
+npm install --prefix ~/tools --no-save --ignore-scripts --no-audit --no-fund bun
+for name in bun bunx; do
+    ln -sf "$(ls ~/tools/node_modules/@oven/*/bin/bun | head -n 1)" ~/tools/node_modules/.bin/$name
+done
+bun install --frozen-lockfile --ignore-scripts
+"""
+build = "bun pm trust --all || true; bun run --if-present build"
+
 [[node.projects]]
 marker = "package-lock.json"
 fetch = "npm ci --ignore-scripts --no-audit --no-fund"
@@ -65,7 +80,12 @@ tools = ["go"]
 
 [[go.projects]]
 marker = "go.mod"
-fetch = "go mod download"
+fetch = """
+# "go 1.24" without a patch number names no toolchain that could be fetched
+wanted=$(sed -n 's/^go \\([0-9]*\\.[0-9]*\\)$/\\1/p' go.mod)
+go version > /dev/null 2>&1 || GOTOOLCHAIN=local go env -w "GOTOOLCHAIN=go$wanted.0+auto"
+go mod download
+"""
 build = "go build ./... && go test -run '^$' ./... > /dev/null"
 
 [rust]
@@ -89,12 +109,106 @@ build = "cargo test --no-run --offline"
 files = [".sh", ".bash"]
 runs = { ".sh" = "bash" }
 
-[java]
+[jvm]
 files = [".java", ".kt", ".kts", ".scala", ".groovy"]
 tools = ["java", "javac", "mvn", "gradle"]
 settings = "java-*"  # in /etc: the system's own Java does not start without them
 
+# The test engine is only looked up when tests run. Attest's own task asks for it without a test.
+[[jvm.projects]]
+marker = "gradlew"
+resolve = """
+cat > ~/resolve.gradle <<'END'
+allprojects {
+    tasks.register("attestResolve") {
+        doLast {
+            configurations.findAll { it.canBeResolved && it.name =~ /(?i)classpath$/ }.each {
+                try { it.resolve() } catch (Exception ignored) { }
+            }
+        }
+    }
+}
+END
+sh ./gradlew --no-daemon --no-configuration-cache --continue -q -I ~/resolve.gradle attestResolve
+sh ./gradlew --no-daemon -q testClasses
+"""
+build = "sh ./gradlew --no-daemon --offline -q testClasses"
+
+[[jvm.projects]]
+marker = "pom.xml"
+outermost = true
+resolve = """
+cat > ~/quiet <<'END'
+-B -ntp -q -Dtest=NoSuchTest -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false
+-Drat.skip -Dcheckstyle.skip -Denforcer.skip -Dspotless.check.skip -Djapicmp.skip -Dcpd.skip
+-Dmaven.javadoc.skip -Dmaven.source.skip -Dgpg.skip -Dspotbugs.skip -Dpmd.skip -DskipITs
+END
+mvn $(cat ~/quiet) package
+"""
+build = "mvn -o $(cat ~/quiet) package"
+
 [ruby]
-files = [".rb"]
+files = [".rb", ".rake", ".gemspec", ".erb"]
 tools = ["ruby", "bundle"]
 runs = { ".rb" = "ruby" }
+
+[[ruby.projects]]
+marker = "Gemfile"
+# most libraries do not commit their lock file, and without one bundler does not find its own choice
+resolve = """
+bundle config set --global path ~/gems
+bundle install --quiet
+mkdir -p ~/locks"$PWD"
+cp Gemfile.lock ~/locks"$PWD"
+"""
+build = """
+[ -f Gemfile.lock ] || cp ~/locks"$PWD"/Gemfile.lock .
+bundle install --local --quiet
+if bundle exec rake -P 2> /dev/null | grep -qx "rake compile"; then bundle exec rake compile; fi
+"""
+
+[php]
+files = [".php", ".phtml"]
+tools = ["php", "composer"]
+runs = { ".php" = "php" }
+
+[[php.projects]]
+marker = "composer.json"
+fetch = "composer install -n --no-progress --no-scripts --no-plugins --ignore-platform-reqs"
+
+[dotnet]
+files = [".cs", ".fs", ".vb", ".csproj", ".fsproj", ".vbproj", ".razor", ".cshtml"]
+tools = ["dotnet"]
+
+[[dotnet.projects]]
+marker = "*.sln*"
+outermost = true
+resolve = "dotnet restore"
+build = "dotnet build --no-restore -v q"
+
+[[dotnet.projects]]
+marker = "*.??proj"
+resolve = "dotnet restore"
+build = "dotnet build --no-restore -v q"
+
+[c]
+files = [".c", ".h", ".cc", ".cpp", ".cxx", ".hh", ".hpp", ".hxx", ".ipp", ".inl"]
+tools = ["cc", "c++", "clang", "cmake", "ninja", "make", "meson"]
+
+[[c.projects]]
+marker = "CMakeLists.txt"
+outermost = true
+resolve = "cmake -S . -B build-attest -DFETCHCONTENT_BASE_DIR=$HOME/deps"
+build = """
+cmake -S . -B build-attest -DFETCHCONTENT_BASE_DIR=$HOME/deps -DFETCHCONTENT_FULLY_DISCONNECTED=ON
+cmake --build build-attest -j 4
+"""
+
+[[c.projects]]
+marker = "configure"
+build = "./configure && make -j 4"
+
+[[c.projects]]
+marker = "Makefile"
+outermost = true
+build = "make -j 4"

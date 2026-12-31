@@ -354,7 +354,7 @@ class _Runner:
         """Fetch and build what the projects of both trees need."""
         failed: dict[str, dict[str, str]] = {}
         for side in SIDES:
-            for step in self.sandbox.tools.steps:
+            for step in self.sandbox.tools.of(side):
                 self.progress(f"{side}: {step.label}")
                 done = self.sandbox.prepare(side, step)
                 if done.exit_code:
