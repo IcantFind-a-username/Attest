@@ -30,7 +30,8 @@ from attest.review.sandbox import Interpreter, Sandbox
 # The scripted agent plays every role. As a finder it hands in one real regression, one script that
 # fails in the same way on base, one that head passes and one defect in a function that base lacks.
 # As a judge it answers with what MODEL names, and then weighs what is left; "light" gives no weight
-# to anything, "picks" none to the function that base lacks, "half" and "doubts" a middling one.
+# to anything, "picks" none to the function that base lacks, "half" and "doubts" just enough of it,
+# "less" one too little. "harmless" says that nobody is hurt, and still gives a high weight.
 AGENT = '''\
 #!/usr/bin/python3
 import json, os, pathlib, subprocess, sys, time
@@ -66,7 +67,7 @@ elif "weigh" in task.splitlines()[0]:
                 "quote": "def half(n):  return" if model != "invents" else "half() is exact",
                 "against": None, "close": "Works as " + model + " wants.",
                 "repair": 10 if f["kind"] in light else
-                {"over": 101, "less": 49, "half": 50, "doubts": 50}.get(model, 90)}
+                {"over": 101, "less": 59, "half": 60, "doubts": 60}.get(model, 90)}
                for f in findings]
     pathlib.Path("weights.json").write_text(json.dumps(weights if model != "skips" else []))
 else:
@@ -77,6 +78,8 @@ else:
                              "harm", "report"], True)
     if model in ("supported", "caused", "doubts"):
         answers["caused" if model == "caused" else "supported"] = answers["report"] = False
+    if model == "harmless":
+        answers["harm"] = answers["report"] = False
     verdicts = [{"id": f["id"], **answers, "group": f["kind"], "objection": "",
                  "impact": "major", "correction": "only odd numbers", "reason": ""}
                 for f in findings]
@@ -160,7 +163,8 @@ def test_only_the_replayed_and_endorsed_finding_is_reported(repo: Path) -> None:
     (["yes", "supported"], 2, 0), (["supported", "supported"], 2, 0), (["yes", "caused"], 2, 0),
     (["caused", "caused"], 0, 0), (["yes", "light"], 0, 2), (["supported", "light"], 0, 0),
     (["yes", "picks"], 1, 1), (["yes", "half"], 2, 0), (["yes", "less"], 0, 2),
-    (["yes", "doubts"], 0, 2),
+    (["yes", "doubts"], 2, 0), (["half", "half"], 2, 0), (["half", "doubts"], 0, 2),
+    (["yes", "harmless"], 2, 0), (["harmless", "harmless"], 0, 2),
 ])
 def test_the_judges_settle_the_facts_and_the_weights_decide(
     repo: Path, judges: list[str], alerts: int, listed: int
@@ -170,8 +174,8 @@ def test_the_judges_settle_the_facts_and_the_weights_decide(
     weighed = {"weigh1", "weigh2"} & {r["role"] for r in result.roles}
     assert len(weighed) == (0 if judges == ["caused", "caused"] else 2)
     first, text = result.finding("finder1-1"), render(result)
-    middling = {"light": 50, "less": 69.5, "half": 70, "doubts": 70}
-    assert first.weight == (middling.get(judges[1], 90) if weighed else None)
+    given = {"light": 10, "less": 59, "half": 60, "doubts": 60}
+    assert first.weight == (sum(given.get(j, 90) for j in judges) / 2 if weighed else None)
     if listed:
         assert text.index("Not alerts") < text.index("new.py")
 
@@ -263,7 +267,7 @@ def test_a_review_without_a_working_finder_is_an_error(repo: Path) -> None:
 
 def test_a_group_named_by_either_judge_makes_one_alert() -> None:
     def finding(name: str, *groups: int) -> Finding:
-        verdicts = [{"group": group, "impact": "minor"} for group in groups]
+        verdicts = [{"group": group, "impact": "minor", "harm": True} for group in groups]
         return Finding(name, "f", name, "c", "lib.py", 1, "t", "minor", "x", verdicts=verdicts)
 
     found = [finding("a", 1, 1), finding("b", 1, 2), finding("c", 2, 2), finding("d", 3, 3)]

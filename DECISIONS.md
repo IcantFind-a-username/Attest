@@ -3285,3 +3285,9 @@ Evidence limit: chosen after seeing these alerts; not measured on unused changes
 R-01. src/attest/review/environment.py (`compile_packages`) and tests/test_environment.py. The packages' own tests are left out, and files that cannot be compiled stay as they are. The reviewed code itself is still compiled in each replay, so a warning of its compilation stays visible.
 Why: a replay sees the packages read-only and starts from nothing, so it compiled every import again. Processor seconds of one replay, in environments of earlier batches: pandas with matplotlib 9.2 before and 6.2 after, fastapi with sqlmodel 2.9 and 2.1, celery 0.05 and 0.09. Compiling costs 29 to 45 seconds once per environment.
 Not measured: a whole review. Reverse: remove the call in `_install`.
+
+### D-358 — 2026-12-31 — An alert needs at least 60 from every judge, and harm that one of them saw
+R-01. Replaces the 50 of D-356. src/attest/review/investigation.py (`Finding.alarming`), tests/test_investigation.py and docs/contributing.md. The mean of 75 for a disputed finding stays; the mean of 60 follows from the rule.
+Why: all five false alerts of the fourth batch had one judge below 60, or two judges who both saw no harm. The owner's target puts precision (99.5%) before the number of alerts.
+On the stored reviews of all four batches, now development data: 205 right alerts of 209 instead of 252 of 262, none false, four undecided; 29 of 34 known major defects instead of 31, and 7 of 26 minor ones instead of 10. What drops out is still listed below the alerts.
+Evidence limit: chosen after seeing these alerts, and three alerts lead with a finding that nobody judged; not measured on unused changes. Reverse: the numbers of D-356 and no question about harm.

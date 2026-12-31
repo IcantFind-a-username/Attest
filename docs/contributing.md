@@ -171,8 +171,8 @@ so and is `INCOMPLETE`. System libraries that a package needs must be on the mac
 4. In a fresh session that does not know those answers, each judge weighs every other finding: the sentence of the project that
    the report rests on, the best text against it, the comment with which a maintainer would close it, and how many of 100
    maintainers would repair it. Findings with one root cause become one alert, led by the heaviest. It is an alert
-   when each judge says at least 50 and the mean is 60 or more, 75 when one of them would not have reported it in step 3. It is
-   printed with its sentence and the best objection.
+   when each judge says at least 60, the mean is 75 or more if one of them would not have reported it in step 3, and at least
+   one of them saw harm in it. It is printed with its sentence and the best objection.
    What is reproduced but weighs less is listed apart and is no alert. When the service of another judge ends its session, the
    first judge also fills that seat in a session of its own; nobody fills the seat of the first. Everything stays in `.attest/investigations/<task>/` of the
    reviewed project.
@@ -188,11 +188,10 @@ project code runs only in Attest's sandbox.
 
 The output is reproduced and reviewed, not certified: there is no receipt, and nothing is posted to a pull request. Two judges
 that agree are not independent evidence, and the certificate rules do not cover its alerts.
-On 17 unused upstream changes it alerted on 4 of 7 known major defects, and 52 of its 56 alerts were right; that is
-below the target of 85% and 99.5%. A later version alerted on 3 of 5 on 14 other unused changes, and 39 of its 42 alerts
-were right. The samples, the intervals and the limits are in the [first](acceptance/2026-12-28-investigation-upstream-changes.md)
-and the [second record](acceptance/2026-12-29-investigation-new-changes.md). Steps 3 and 4 are newer than both and have not been
-measured on unused changes.
+On 32 unused upstream changes it alerted on all 15 known major and 6 of 11 known minor defects, and 127 of its 135 alerts were
+right. The target is 85% of the major defects and 99.5% right alerts, so the second half is not met. The sample, the intervals
+and the limits are in the [record](acceptance/2026-12-31-investigation-fourth-batch.md), which also names the earlier ones. The
+least weight of 60 from each judge and the question of harm in step 4 are newer and have not been measured on unused changes.
 
 ## Development
 
