@@ -671,7 +671,7 @@ def _count(number: int, name: str) -> str:
 
 
 def render(result: Investigation) -> str:
-    """Bugs, then what only the maintainer can decide."""
+    """Bugs, then what only the maintainer can decide, then a line for each smaller finding."""
     home = f".attest/investigations/{result.task_id}"
     named = _named(result)
 
@@ -704,7 +704,12 @@ def render(result: Investigation) -> str:
             lines += [""]
     counts = [_count(len(result.bugs), "bug"), _count(len(result.questions), "question")]
     if result.minor:
-        counts.append(f"{len(result.minor)} minor (scripts in {home})")
+        lines += [f"SMALLER ({len(result.minor)}), with their scripts in {home}", ""]
+        for name, (small, *_) in named.items():
+            if name.startswith("minor-"):
+                lines += [f"{small.file}:{small.line}: {small.title} ({_file(name, 1, small)})"]
+        lines += [""]
+        counts.append(f"{len(result.minor)} smaller")
     since = " since it went on" if result.resumed else ""
     lines += [f"{', '.join(counts)}. {result.elapsed_s / 60:.1f} min{since}."]
     if not result.complete:

@@ -189,14 +189,15 @@ one session reads each part. One more session follows what crosses the parts. Up
    difference.
 4. Findings with one cause become one entry. All its members are listed, and there is no limit on the number of entries.
 
-No model takes part in steps 2 to 4. The output has two parts:
+No model takes part in steps 2 to 4. The output has three parts:
 
 - **BUGS**: when it breaks, how it breaks, the sentence that promises otherwise, and the command that reproduces it.
 - **YOUR DECISION**: behavior that changed while nothing says whether that is wanted. `attest investigate --intended N` answers
   question N of the last review with yes. The answer is kept in `.attest/intended.json`, and the question is not asked again as
   long as the line that it is about reads the same.
+- **SMALLER**: one line for each finding that ordinary supported use does not meet, with the name of its script.
 
-Minor findings are only counted. Everything stays in `.attest/investigations/<task>/` of the reviewed project.
+Everything stays in `.attest/investigations/<task>/` of the reviewed project.
 
 The same command goes on with a review that was stopped, for example by Ctrl-C or a restart: sessions and replays that had ended
 are used as they are, whatever they said. A finished review is not reused, and other agents, prompts or commits start a new one.

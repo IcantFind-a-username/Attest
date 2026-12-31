@@ -3354,3 +3354,8 @@ Reverse: `script` without `timeout_s`, and no `cpu_s`.
 R-01. Extends D-362. src/attest/review/sandbox.py and environment.py. A step had 15 minutes.
 Why: a step that is cut off costs the whole review of that project. The Gradle step of okio and the Go build of prometheus were cut off at 15 minutes of wall time on 1.4 shared cores. Evidence limit: whether half an hour is enough for them is not measured yet.
 Reverse: `STEP_TIMEOUT_S = 900` in both files.
+
+### D-370 — 2026-12-31 — The report lists the smaller findings, one line each
+R-01, owner's words of 2026-12-31 ("降低噪音和误报也不是靠限制数量来解决的吧"). src/attest/review/investigation.py, tests/test_investigation.py, docs/contributing.md. Until now the report only counted them.
+Why: in eight reviews of real changes two of the nine known defects that were found reached nobody, because the finder rated them minor; one of them wrote passwords to a log in clear text. Development data. Evidence limit: how many of the smaller findings are right is not measured.
+Reverse: the count without the list.

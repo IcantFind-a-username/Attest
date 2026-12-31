@@ -180,14 +180,16 @@ def test_what_a_replay_shows_is_a_bug_or_a_question_and_nothing_is_cut(repo: Pat
 
 def test_the_report_says_what_breaks_and_the_printed_command_shows_it(repo: Path) -> None:
     text = render(run(repo, "yes"))
-    bugs, questions = text.split("YOUR DECISION")
+    bugs, rest = text.split("YOUR DECISION")
+    questions, smaller = rest.split("SMALLER (1)")
     assert bugs.startswith("BUGS (2)") and "1. real.py\n   lib.py:2" in bugs
     assert "Fails with: AssertionError: 1" in bugs and "Same cause: same.py" in bugs
     assert "Promised in head/lib.py: def half(n): return" in bugs and "is exact" not in text
     assert "1. half(5) gave 2.5 and gives 2. Is that intended?" in questions
     assert "2. invented.py: is that intended?" in questions
-    assert "attest investigate --intended 1" in questions and "minor.py" not in text
-    assert "2 bugs, 2 questions, 1 minor" in text
+    assert "attest investigate --intended 1" in questions and "minor.py" not in questions
+    assert "\nlib.py:2: minor.py (minor-1.py)\n" in smaller  # one line and no more
+    assert "2 bugs, 2 questions, 1 smaller" in text
     commands = [line.split(": ", 1)[1] for line in text.splitlines() if "Reproduce: " in line]
     ends = [subprocess.run(command, shell=True, cwd=repo, capture_output=True, text=True)
             for command in commands]
