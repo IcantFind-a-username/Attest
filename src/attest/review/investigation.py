@@ -43,7 +43,7 @@ from attest.review.sandbox import (
     RunResult,
     Sandbox,
     broker,
-    export_tree,
+    export_repository,
     local_interpreter,
 )
 from attest.review.toolchains import Toolchains
@@ -477,7 +477,7 @@ def investigate(
     ended = False
     try:
         for side, sha in (("base", base_sha), ("head", head_sha)):
-            export_tree(repo, sha, change / side, interpreter)
+            export_repository(repo, sha, change / side, interpreter)
         diff = _git_text(
             repo, "-c", "core.quotePath=false", "diff", "--no-color", "--no-ext-diff",
             base_sha, head_sha,

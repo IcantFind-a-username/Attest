@@ -140,12 +140,36 @@ def _git(repo: Path, *args: str) -> bytes:
     return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, check=True).stdout
 
 
+def _archive(repo: Path, sha: str) -> bytes:
+    """Every file of ``sha`` as a tar. Projects mark what their releases leave out, often the tests
+    and the docs. Only a git folder's own attributes overrule that, and the one of ``repo`` is not
+    ours to change; so this is a second folder over the same objects."""
+    ours = _git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    with tempfile.TemporaryDirectory(prefix="attest-git-") as scratch:
+        folder = Path(scratch)
+        for entry in Path(ours.decode().rstrip("\n")).iterdir():
+            if entry.name not in ("HEAD", "info"):
+                (folder / entry.name).symlink_to(entry)
+        (folder / "HEAD").write_text(f"{sha}\n", encoding="ascii")
+        (folder / "info").mkdir()
+        (folder / "info" / "attributes").write_text("* -export-ignore\n", encoding="ascii")
+        return _git(repo, f"--git-dir={folder}", "archive", sha)
+
+
+def _inside(member: tarfile.TarInfo, target: str) -> tarfile.TarInfo | None:
+    """A link that leads out of the tree would show nothing in the sandbox: it is left out."""
+    try:
+        return tarfile.data_filter(member, target)
+    except tarfile.FilterError:
+        return None
+
+
 def export_tree(repo: Path, sha: str, target: Path, python: Interpreter | None = None) -> None:
     """The committed files of ``sha``. Modules written at build time are missing from a commit;
     the prepared build, or the installed package, supplies them when there is one."""
     target.mkdir(parents=True)
-    with tarfile.open(fileobj=io.BytesIO(_git(repo, "archive", sha))) as archive:
-        archive.extractall(target, filter="data")
+    with tarfile.open(fileobj=io.BytesIO(_archive(repo, sha))) as archive:
+        archive.extractall(target, filter=_inside)
     if python is None:
         return
     if python.generated:
@@ -165,6 +189,37 @@ def export_tree(repo: Path, sha: str, target: Path, python: Interpreter | None =
             for name in ("version.py", "_version.py"):
                 if (installed / name).is_file() and not (package / name).exists():
                     shutil.copyfile(installed / name, package / name)
+
+
+def export_repository(
+    repo: Path, sha: str, target: Path, python: Interpreter | None = None
+) -> None:
+    """The tree of ``sha`` as a repository of one commit with the project's nearest tag: many
+    builds list their files and derive their version with git. A real clone would fail wherever
+    ``repo`` itself is a partial one."""
+    export_tree(repo, sha, target, python)
+    identity = ("-c", "user.name=attest", "-c", "user.email=attest@localhost")
+    plain = ("core.hooksPath=/dev/null", "commit.gpgSign=false", "tag.gpgSign=false")
+    quiet = [part for setting in plain for part in ("-c", setting)]
+    _git(target, "init", "-q", "--template=")
+    # the files as they are: the tree's own attributes may ask for conversions
+    (target / ".git" / "info").mkdir()
+    (target / ".git" / "info" / "attributes").write_text(
+        "* -text !eol !filter !working-tree-encoding\n", encoding="utf-8"
+    )
+    _git(target, *quiet, "add", "-A", "-f")
+    for line in os.fsdecode(_git(repo, "ls-tree", "-r", "-z", sha)).split("\0"):
+        if line.startswith("160000 commit "):  # a submodule: the commit of it that belongs here
+            commit, name = line.removeprefix("160000 commit ").split("\t", 1)
+            _git(target, "update-index", "--add", "--cacheinfo", f"160000,{commit},{name}")
+    _git(target, *identity, *quiet, "commit", "-q", "--no-verify", "-m", "reviewed tree")
+    try:
+        tag = _git(repo, "describe", "--tags", "--abbrev=0", sha).decode().strip()
+    except subprocess.CalledProcessError:
+        return
+    _git(target, *quiet, "tag", tag)
+    # on a branch, some ask the branch for the version instead of the tag
+    _git(target, *quiet, "checkout", "-q", "--detach")
 
 
 # Runs with full rights over a namespace of its own that holds nothing but the mounts below, lays a
@@ -189,6 +244,15 @@ class Sandbox:
 
     def __post_init__(self) -> None:
         (self.trees / "home").mkdir(exist_ok=True)
+        # Not the host's files, which name other machines and people. Tests start servers of their
+        # own; Java looks up the home folder by user, and some packages the name while imported.
+        (self.trees / "etc").mkdir(exist_ok=True)
+        for name, text in (
+            ("hosts", "127.0.0.1 localhost\n::1 localhost\n"),
+            ("passwd", f"dev:x:{os.getuid()}:{os.getgid()}::{HOME}:/bin/sh\n"
+                       "nobody:x:65534:65534::/nonexistent:/bin/false\n"),
+        ):
+            (self.trees / "etc" / name).write_text(text, encoding="ascii")
 
     def _argv(self, side: str, command: list[str], step: Step | None = None) -> list[str]:
         """``step`` is a preparation: it writes to the tree itself, and may have the network."""
@@ -201,13 +265,14 @@ class Sandbox:
             "--die-with-parent", "--clearenv", *system_mounts(),
             "--dev-bind", "/proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--tmpfs", "/mnt",
         ]
-        # public, and some packages read them while they are imported or ask for the user's name
-        # the last one holds links, without which there is no awk
-        for name in ("/etc/ssl/certs", "/etc/passwd", "/etc/alternatives"):
+        # some packages read the first while they are imported; without the links there is no awk
+        for name in ("/etc/ssl/certs", "/etc/alternatives"):
             argv += ["--ro-bind-try", name, name]
         for name in NETWORK_FILES if step and step.network else ():
             if Path(name).exists():
                 argv += ["--ro-bind", str(Path(name).resolve()), name]
+        for name in ("passwd", *(() if step and step.network else ("hosts",))):
+            argv += ["--ro-bind", str(self.trees / "etc" / name), f"/etc/{name}"]
         packages = (python.prefix, python.packages) if python else ()
         for path in dict.fromkeys((*packages, *self.tools.folders)):
             if not Path(path).is_relative_to("/usr"):

@@ -34,7 +34,7 @@ from attest.review.sandbox import (
     NETWORK_FILES,
     Interpreter,
     SandboxUnavailable,
-    export_tree,
+    export_repository,
     require_sandbox,
     system_mounts,
 )
@@ -438,29 +438,6 @@ def _separate(
     return roots, released
 
 
-def _source(repo: Path, sha: str, target: Path) -> None:
-    """The tree of ``sha`` as a repository of one commit with the project's nearest tag: many
-    builds list their files and derive their version with git. A real clone would fail wherever
-    ``repo`` itself is a partial one."""
-    export_tree(repo, sha, target)
-    identity = ("-c", "user.name=attest", "-c", "user.email=attest@localhost")
-    plain = ("core.hooksPath=/dev/null", "commit.gpgSign=false", "tag.gpgSign=false")
-    quiet = [part for setting in plain for part in ("-c", setting)]
-    _git(target, "init", "-q", "--template=")
-    # the files as they are: the tree's own attributes may ask for conversions
-    (target / ".git" / "info").mkdir()
-    (target / ".git" / "info" / "attributes").write_text(
-        "* -text !eol !filter !working-tree-encoding\n", encoding="utf-8"
-    )
-    _git(target, *quiet, "add", "-A", "-f")
-    _git(target, *identity, *quiet, "commit", "-q", "--no-verify", "-m", "reviewed tree")
-    try:
-        tag = _git(repo, "describe", "--tags", "--abbrev=0", sha).strip()
-    except subprocess.CalledProcessError:
-        return
-    _git(target, *quiet, "tag", tag)
-
-
 def _compared(python: Interpreter, released: Sequence[str], changed: Sequence[str]) -> Interpreter:
     """Both trees run the compiled modules of head and the last release of a compiled sibling, so
     a change to their sources stays unseen."""
@@ -513,7 +490,7 @@ def _install(
     target.mkdir(parents=True)
     with tempfile.TemporaryDirectory(prefix="source-", dir=target) as scratch:
         source = Path(scratch) / "src"
-        _source(repo, head_sha, source)
+        export_repository(repo, head_sha, source)
         for path in {source / project / "pyproject.toml", source / "pyproject.toml"}:
             if path.is_file():
                 text = path.read_text(encoding="utf-8")
