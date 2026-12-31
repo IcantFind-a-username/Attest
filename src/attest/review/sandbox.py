@@ -1,8 +1,9 @@
-"""Run scripts and project tests against one of two exported trees, without network or secrets.
+"""Run scripts and commands against one of two exported trees, without network or secrets.
 
 The model never executes project code itself. It drops a request in its workspace; the broker in
 this process copies the script out of the request and runs it in a fresh namespace that holds the
-system libraries, the named interpreter's packages and a throw-away copy of the tree.
+system libraries, the project's toolchains and packages, and a throw-away view of the tree: what a
+run writes goes to memory and ends with it.
 """
 
 from __future__ import annotations
@@ -21,10 +22,14 @@ from collections.abc import Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+
+from attest.review.toolchains import Step, Toolchains
 
 SIDES = ("base", "head")
 RUN_TIMEOUT_S = 180
+STEP_TIMEOUT_S = 900
+HOME = "/home/dev"  # of the project's code; holds what its package managers fetched
 MEMORY_KIB = 6 * 1024 * 1024
 MAX_SCRIPT_BYTES = 200_000
 MAX_OUTPUT_CHARS = 20_000
@@ -39,15 +44,20 @@ NETWORK_FILES = (
 # The client only needs the standard library, and it is the one path from the agent's shell to
 # project code. It carries the script's text, so no path crosses the namespace boundary.
 CLIENT = '''\
-"""usage: python3 run.py base|head SCRIPT.py | python3 run.py base|head pytest ARGS..."""
+"""usage: python3 run.py base|head SCRIPT          a script of yours, by its ending
+       python3 run.py base|head pytest ARGS...  the project's pytest
+       python3 run.py base|head -- COMMAND...   any command, from the root of the tree"""
 import json, os, pathlib, sys, time, uuid
 if len(sys.argv) < 3 or sys.argv[1] not in ("base", "head"):
     sys.exit(__doc__)
 request = {"side": sys.argv[1]}
 if sys.argv[2] == "pytest":
     request["pytest"] = sys.argv[3:]
+elif sys.argv[2] == "--":
+    request["command"] = sys.argv[3:]
 else:
-    request["script"] = pathlib.Path(sys.argv[2]).read_text(encoding="utf-8")
+    script = pathlib.Path(sys.argv[2])
+    request["ending"], request["script"] = script.suffix, script.read_text(encoding="utf-8")
 queue = pathlib.Path(__file__).resolve().parent / ".queue"
 name = uuid.uuid4().hex
 part = queue / (name + ".part")
@@ -157,70 +167,135 @@ def export_tree(repo: Path, sha: str, target: Path, python: Interpreter | None =
                     shutil.copyfile(installed / name, package / name)
 
 
+# Runs with full rights over a namespace of its own that holds nothing but the mounts below, lays a
+# layer in memory over the tree and the home, and hands over to a second one without any rights.
+LAYERS = (
+    "set -e; for name in tree home; do mkdir -p /mnt/$name/up /mnt/$name/work; done; "
+    "mount -t overlay overlay /tree"
+    " -o userxattr,lowerdir=/mnt/low/tree,upperdir=/mnt/tree/up,workdir=/mnt/tree/work; "
+    f"mount -t overlay overlay {HOME}"
+    " -o userxattr,lowerdir=/mnt/low/home,upperdir=/mnt/home/up,workdir=/mnt/home/work; "
+    'exec "$@"'
+)
+
+
 @dataclass
 class Sandbox:
-    trees: Path  # holds base/ and head/
-    interpreter: Interpreter
+    trees: Path  # holds base/ and head/, and home/ for what package managers fetched
+    interpreter: Interpreter | None  # of the change's Python project, if it has one
+    tools: Toolchains = field(default_factory=Toolchains)
     timeout_s: int = RUN_TIMEOUT_S
     _program: str = field(default_factory=require_sandbox)
 
-    def _argv(self, side: str) -> list[str]:
+    def __post_init__(self) -> None:
+        (self.trees / "home").mkdir(exist_ok=True)
+
+    def _argv(self, side: str, command: list[str], step: Step | None = None) -> list[str]:
+        """``step`` is a preparation: it writes to the tree itself, and may have the network."""
+        self._check(side)
         python = self.interpreter
         argv = [
-            "prlimit", f"--as={MEMORY_KIB * 1024}", "--core=0", "nice", "-n", "10",
-            self._program, "--unshare-all", "--die-with-parent", "--new-session", "--clearenv",
-            *system_mounts(), "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
+            # not the address space: some runtimes reserve much more than they ever use
+            "prlimit", f"--data={MEMORY_KIB * 1024}", "--core=0", "nice", "-n", "10",
+            self._program, "--unshare-user", "--uid", "0", "--gid", "0", "--cap-add", "ALL",
+            "--die-with-parent", "--clearenv", *system_mounts(),
+            "--dev-bind", "/proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--tmpfs", "/mnt",
         ]
         # public, and some packages read them while they are imported or ask for the user's name
-        for name in ("/etc/ssl/certs", "/etc/passwd"):
+        # the last one holds links, without which there is no awk
+        for name in ("/etc/ssl/certs", "/etc/passwd", "/etc/alternatives"):
             argv += ["--ro-bind-try", name, name]
-        for path in dict.fromkeys((python.prefix, python.packages)):
+        for name in NETWORK_FILES if step and step.network else ():
+            if Path(name).exists():
+                argv += ["--ro-bind", str(Path(name).resolve()), name]
+        packages = (python.prefix, python.packages) if python else ()
+        for path in dict.fromkeys((*packages, *self.tools.folders)):
             if not Path(path).is_relative_to("/usr"):
                 argv += ["--ro-bind", path, path]
-        argv += ["--ro-bind", str(self.trees / side), "/orig", "--tmpfs", "/tree"]
-        for key, value in {
-            "PATH": "/usr/bin:/bin", "HOME": "/tmp", "LANG": "C.UTF-8",
-            "PYTHONDONTWRITEBYTECODE": "1",
-            "PYTHONPATH": ":".join(
-                [*(f"/tree/{root}".rstrip("/") for root in python.roots), python.packages]
-            ),
-        }.items():
-            argv += ["--setenv", key, value]
-        return argv
+        for name, source, target in (
+            ("tree", self.trees / side, "/tree"), ("home", self.trees / "home", HOME)
+        ):
+            if step:
+                argv += ["--bind", str(source), target]
+            else:
+                argv += ["--ro-bind", str(source), f"/mnt/low/{name}", "--dir", target]
+        roots = [f"/tree/{root}".rstrip("/") for root in (python.roots if python else ())]
+        variables = {
+            "PATH": ":".join([
+                f"{HOME}/tools/node_modules/.bin", *self.tools.path, "/usr/bin", "/bin",
+            ]),
+            "HOME": HOME, "LANG": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1",
+            **({"PYTHONPATH": ":".join([*roots, python.packages])} if python else {}),
+        }
+        return [
+            *argv, "/bin/sh", "-c", 'exec "$@"' if step else LAYERS, "sh",
+            self._program, "--dev-bind", "/", "/", "--tmpfs", "/mnt",
+            "--unshare-all", *(["--share-net"] if step and step.network else []),
+            "--uid", str(os.getuid()), "--gid", str(os.getgid()), "--cap-drop", "ALL",
+            "--proc", "/proc", "--die-with-parent", "--new-session", "--clearenv",
+            *(part for name, value in variables.items() for part in ("--setenv", name, value)),
+            *command,
+        ]
 
-    def _run(self, argv: list[str], script: str | None = None) -> RunResult:
+    def _run(
+        self, argv: list[str], script: str | None = None, timeout_s: float | None = None
+    ) -> RunResult:
+        limit = timeout_s or self.timeout_s
         try:
             done = subprocess.run(
-                argv, input=script, capture_output=True, text=True, errors="replace",
-                timeout=self.timeout_s,
+                argv, input=script, capture_output=True, text=True, errors="replace", timeout=limit
             )
         except subprocess.TimeoutExpired:
-            return RunResult(124, f"timed out after {self.timeout_s} s", timed_out=True)
+            return RunResult(124, f"timed out after {limit} s", timed_out=True)
         output = (done.stdout + done.stderr).strip()
         if len(output) > MAX_OUTPUT_CHARS:
             output = output[:4000] + "\n[...]\n" + output[-(MAX_OUTPUT_CHARS - 4000):]
         return RunResult(done.returncode, output)
 
-    def script(self, side: str, source: str) -> RunResult:
-        """Run one standalone script from an empty directory; the tree is only on the path."""
-        self._check(side)
+    @property
+    def endings(self) -> list[str]:
+        return [*([".py"] if self.interpreter else []), *self.tools.runs]
+
+    def script(self, side: str, source: str, ending: str = ".py") -> RunResult:
+        """Run one standalone script. A Python one starts in an empty directory with the tree on
+        its path; any other one lies at the root of the tree, where its imports are looked up."""
         if len(source.encode("utf-8")) > MAX_SCRIPT_BYTES:
             return RunResult(64, "the script is too large")
-        command = (
-            'cat > /tmp/repro.py && cp -a /orig/. /tree && mkdir /tmp/cwd && cd /tmp/cwd '
-            '&& exec "$0" -B /tmp/repro.py < /dev/null'
-        )
-        return self._run(
-            [*self._argv(side), "/bin/sh", "-c", command, self.interpreter.program], source
-        )
+        if ending not in self.endings:
+            return RunResult(64, f"no program for {ending!r}; known: {' '.join(self.endings)}")
+        if self.interpreter and ending == ".py":
+            command = (
+                'cat > /tmp/repro.py && mkdir /tmp/cwd && cd /tmp/cwd '
+                '&& exec "$0" -B /tmp/repro.py < /dev/null'
+            )
+            program = self.interpreter.program
+        else:
+            command = f'cd /tree && cat > repro{ending} && exec "$0" repro{ending} < /dev/null'
+            program = self.tools.runs[ending]
+        return self._run(self._argv(side, ["/bin/sh", "-c", command, program]), source)
+
+    def command(self, side: str, args: list[str]) -> RunResult:
+        """Run any command from the root of the tree."""
+        command = 'cd /tree && exec "$@" < /dev/null'
+        return self._run(self._argv(side, ["/bin/sh", "-c", command, "sh", *args]))
 
     def pytest(self, side: str, args: list[str]) -> RunResult:
-        self._check(side)
-        command = 'cp -a /orig/. /tree && cd /tree && exec "$0" -B -m pytest "$@" < /dev/null'
-        return self._run([
-            *self._argv(side), "/bin/sh", "-c", command, self.interpreter.program,
+        if self.interpreter is None:
+            return RunResult(64, "this change has no Python project")
+        return self.command(side, [
+            self.interpreter.program, "-B", "-m", "pytest",
             "-q", "-o", "addopts=", "-p", "no:cacheprovider", *args,
         ])
+
+    def prepare(self, side: str, step: Step) -> RunResult:
+        """Carry out one step in the tree itself; every later run starts from what it left."""
+        if not (self.trees / side / step.where).is_dir():
+            return RunResult(0, "")  # the other side has a project here, this one does not
+        command = 'cd "$0" && exec sh -ec "$1" < /dev/null'
+        return self._run(self._argv(
+            side, ["/bin/sh", "-c", command, str(PurePosixPath("/tree", step.where)), step.command],
+            step,
+        ), timeout_s=STEP_TIMEOUT_S)
 
     @staticmethod
     def _check(side: str) -> None:
@@ -254,11 +329,13 @@ def broker(workspace: Path, sandbox: Sandbox, workers: int = 2) -> Iterator[Path
     def answer(name: str, raw: bytes) -> None:
         try:
             request = json.loads(raw)
-            args = request.get("pytest")
-            if args is not None:
-                result = sandbox.pytest(request["side"], [str(arg) for arg in args])
+            side = request["side"]
+            if "pytest" in request:
+                result = sandbox.pytest(side, [str(arg) for arg in request["pytest"]])
+            elif "command" in request:
+                result = sandbox.command(side, [str(arg) for arg in request["command"]])
             else:
-                result = sandbox.script(request["side"], str(request["script"]))
+                result = sandbox.script(side, str(request["script"]), str(request["ending"]))
         except Exception as exc:  # noqa: BLE001 - a bad request must get an answer, not a hang
             result = RunResult(64, f"bad request: {type(exc).__name__}: {exc}")
         # the directory belongs to the agent: write a fresh file, never through a planted link

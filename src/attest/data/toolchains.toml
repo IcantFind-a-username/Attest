@@ -1,0 +1,100 @@
+# How `attest investigate` prepares the projects of a change, so that their code runs without a
+# network. Python has an installer of its own (environment.py). For the other languages:
+#
+# `fetch` has a network and runs no code of the project or of its packages; `build` runs that code
+# and has no network. Neither sees a secret. Both run in the directory that holds `marker`.
+#
+# `files` are the endings that name the language. For a changed file, the first kind below whose
+# marker lies in one of the directories above it is the project: the nearest one, or with
+# `outermost` the topmost one, for a marker that every member of a workspace has.
+# `runs` names the program for a script with that ending. `tools` are shown to the project's code
+# when they are installed, with their `settings`. A script of any other language can always be
+# driven from a `.sh`.
+
+[python]
+files = [".py", ".pyi", ".pyx", ".pxd"]
+markers = ["pyproject.toml", "setup.py", "setup.cfg", "requirements.txt"]
+
+[node]
+files = [
+    ".js", ".mjs", ".cjs", ".jsx", ".ts", ".mts", ".cts", ".tsx", ".vue", ".svelte", ".astro",
+]
+tools = ["node", "npm", "npx", "bun", "deno"]
+runs = { ".js" = "node", ".mjs" = "node", ".cjs" = "node", ".ts" = "node", ".mts" = "node" }
+
+[[node.projects]]
+marker = "pnpm-lock.yaml"
+fetch = """
+wanted=$(node -p '(require("./package.json").packageManager || "").split("+")[0]')
+case $wanted in
+pnpm@*) ;;
+*) if grep -q "^lockfileVersion: .\\?[56]" pnpm-lock.yaml; then wanted=pnpm@8; else wanted=pnpm@10; fi;;
+esac
+npm install --prefix ~/tools --no-save --ignore-scripts --no-audit --no-fund "$wanted"
+pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
+"""
+build = "pnpm rebuild || true; pnpm run --if-present build"
+
+[[node.projects]]
+marker = "yarn.lock"
+fetch = """
+wanted=$(node -p '(require("./package.json").packageManager || "yarn@1.22.22").split("+")[0]')
+case $wanted in yarn@1.*) package=$wanted;; *) package=@yarnpkg/cli-dist@${wanted#yarn@};; esac
+npm install --prefix ~/tools --no-save --ignore-scripts --no-audit --no-fund "$package"
+case $wanted in
+yarn@1.*) yarn install --frozen-lockfile --ignore-scripts --non-interactive;;
+*) YARN_IGNORE_PATH=1 YARN_ENABLE_SCRIPTS=0 yarn install --immutable;;
+esac
+"""
+build = "npm run --if-present build"
+
+[[node.projects]]
+marker = "package-lock.json"
+fetch = "npm ci --ignore-scripts --no-audit --no-fund"
+build = "npm rebuild || true; npm run --if-present build"
+
+[[node.projects]]
+marker = "package.json"
+outermost = true
+fetch = "npm install --ignore-scripts --no-audit --no-fund --no-package-lock"
+build = "npm rebuild || true; npm run --if-present build"
+
+[go]
+files = [".go"]
+tools = ["go"]
+
+[[go.projects]]
+marker = "go.mod"
+fetch = "go mod download"
+build = "go build ./... && go test -run '^$' ./... > /dev/null"
+
+[rust]
+files = [".rs"]
+tools = ["cargo", "rustc"]
+# rustup's own programs choose a toolchain and may fetch one; the toolchain itself does not
+root = ["rustc", "--print", "sysroot"]
+
+[[rust.projects]]
+marker = "Cargo.lock"
+fetch = "cargo fetch --locked"
+build = "cargo test --no-run --offline"
+
+[[rust.projects]]
+marker = "Cargo.toml"
+outermost = true
+fetch = "cargo fetch"
+build = "cargo test --no-run --offline"
+
+[shell]
+files = [".sh", ".bash"]
+runs = { ".sh" = "bash" }
+
+[java]
+files = [".java", ".kt", ".kts", ".scala", ".groovy"]
+tools = ["java", "javac", "mvn", "gradle"]
+settings = "java-*"  # in /etc: the system's own Java does not start without them
+
+[ruby]
+files = [".rb"]
+tools = ["ruby", "bundle"]
+runs = { ".rb" = "ruby" }

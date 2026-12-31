@@ -348,4 +348,4 @@ def test_a_replay_sees_the_certificates_and_the_name_of_the_user_only(tmp_path: 
         "import getpass, os; getpass.getuser()\n"
         "print(sorted(os.listdir('/etc')), os.listdir('/etc/ssl'), end='')"
     )
-    assert sandbox.script("head", source).output == "['passwd', 'ssl'] ['certs']"
+    assert sandbox.script("head", source).output == "['alternatives', 'passwd', 'ssl'] ['certs']"
