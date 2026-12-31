@@ -495,3 +495,28 @@ luarocks make --local --deps-mode=none "$rock"
 files = [".ps1", ".psm1", ".psd1"]
 tools = ["pwsh"]
 runs = { ".ps1" = "pwsh" }
+
+[[powershell.projects]]
+marker = "*.psd1"
+# reads the manifest as data; Pester is what nearly all modules test with
+fetch = """
+cat > ~/attest.ps1 <<'END'
+$ErrorActionPreference = "Stop"
+$needed = @{ Pester = "*" }
+foreach ($file in Get-ChildItem *.psd1) {
+    try { $all = (Import-PowerShellDataFile $file).RequiredModules } catch { continue }
+    foreach ($one in $all) {
+        if ($one -is [string]) { $needed[$one] = "*"; continue }
+        $exact = $one.RequiredVersion
+        $least = $one.ModuleVersion
+        $needed[$one.ModuleName] = if ($exact) { "[$exact]" } elseif ($least) { "[$least,)" } else { "*" }
+    }
+}
+foreach ($name in $needed.Keys) {
+    # it may report an error of the gallery although it installed everything
+    Install-PSResource $name -Version $needed[$name] -TrustRepository -Quiet -ErrorAction Continue
+    if (-not (Get-Module -ListAvailable $name)) { throw "$name was not installed" }
+}
+END
+pwsh -NoProfile -File ~/attest.ps1
+"""

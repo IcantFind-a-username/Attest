@@ -3365,3 +3365,9 @@ R-01, owner's words of 2026-12-31 ("我要支持全语言"). Extends D-363. src/
 `alone` now names the languages next to whose project a build file means nothing. C code inside a Go, Rust, Erlang or Lua project is built with that project.
 Checked without a model, offline after the preparation: Penlight, DataStructures.jl, hackney, cowlib, ring, swift-snapshot-testing; each prints or tests its own code on both sides, in 13 to 438 seconds on 1.4 shared cores.
 Evidence limit: no review with a finder in these languages yet; C code alone in a Swift package without another build file is not built. Reverse: remove the rows, and `alone = true`.
+
+### D-372 — 2026-12-31 — PowerShell modules are prepared, and a build file alone is no missing build
+R-01. Extends D-371. src/attest/data/toolchains.toml, src/attest/review/toolchains.py, tests/test_toolchains.py. The manifest is read as data; the modules it needs and Pester are installed from the gallery, and the row checks that they are there, because the installer reports an error of the gallery also after a success.
+The gap "found no build file" is reported only when code of that language changed: a changed CMakeLists.txt in a Swift package had caused it.
+Checked without a model, offline after the preparation: posh-git runs its Pester tests, ImportExcel writes and reads a sheet, on both sides, after 13 and 15 seconds.
+Evidence limit: no review with a finder yet. Reverse: remove the project row and the condition.

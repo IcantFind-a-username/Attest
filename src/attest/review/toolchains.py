@@ -218,7 +218,8 @@ def plan(tracked: Sequence[str], changed: Sequence[str], setup: str = "") -> Too
                     continue
                 homes.setdefault(home, kind)
                 break
-        if not homes and "within" in row and not hosts and not setup:
+        own = any(PurePosixPath(path).suffix in row["files"] for path in changed)
+        if not homes and "within" in row and own and not hosts and not setup:
             gaps.append(
                 f"Attest found no build file for the changed {name} code, so it was not built"
             )

@@ -142,6 +142,7 @@ def test_a_language_whose_program_is_missing_is_named(monkeypatch: pytest.Monkey
     ("deps.edn", "src/a.clj", "clojure"),
     ("project.clj", "src/a.cljc", "clojure"),
     ("a-dev-1.rockspec", "lua/a.lua", "lua"),
+    ("A.psd1", "Public/a.ps1", "powershell"),
 ])
 def test_a_project_of_a_smaller_language_is_prepared_too(
     marker: str, changed: str, language: str, monkeypatch: pytest.MonkeyPatch,
@@ -166,8 +167,8 @@ def test_a_build_file_next_to_a_project_of_another_language_is_left_alone(
     monkeypatch.setattr(toolchains, "_installed", lambda row: ([], [], ["some version"]))
     marks = ["Package.swift", "CMakeLists.txt"]
     for changed, language in ([*marks, "a.swift"], "swift"), (["speed.c"], "c"):
-        steps = plan([*marks, *changed], changed).of("base")
-        assert {step.label.split()[0] for step in steps} == {language}
+        tools = plan([*marks, *changed], changed)
+        assert {step.label.split()[0] for step in tools.steps} == {language} and not tools.gaps
 
 
 @pytest.mark.parametrize(("marker", "host"), [
