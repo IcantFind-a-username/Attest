@@ -28,12 +28,14 @@ import time
 import tomllib
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor, wait
+from contextlib import ExitStack
 from dataclasses import asdict, dataclass, field
 from importlib import resources
 from pathlib import Path
 from typing import Any
 
 from attest.review.agents import Agent, AgentRun
+from attest.review.kept import Kept, kept
 from attest.review.ledger import Ledger
 from attest.review.parts import split
 from attest.review.run import make_task_id
@@ -48,6 +50,7 @@ from attest.review.sandbox import (
     export_tree,
     local_interpreter,
     make_repository,
+    remove,
 )
 from attest.review.toolchains import Toolchains
 
@@ -301,9 +304,9 @@ class _Runner:
 
     def __init__(
         self, result: Investigation, record: Path, change: Path, sandbox: Sandbox,
-        timeout_s: float, progress: Callable[[str], None],
+        timeout_s: float, progress: Callable[[str], None], kept: Kept | None = None,
     ) -> None:
-        self.result, self.record, self.change = result, record, change
+        self.result, self.record, self.change, self.kept = result, record, change, kept
         self.sandbox, self.timeout_s, self.progress = sandbox, timeout_s, progress
         self.preparing: Future[None] = Future()
         self.ready = threading.Event()
@@ -392,17 +395,16 @@ class _Runner:
             if python:
                 add_generated(self.change / side, python.of(side))
             make_repository(repo, sha, self.change / side)
-        failed: dict[str, dict[str, str]] = {}
-        for side in SIDES:
-            for step in self.sandbox.tools.of(side):
-                self.progress(f"{side}: {step.label}")
-                done = self.sandbox.prepare(side, step)
-                if done.exit_code:
-                    failed.setdefault(step.label, {})[side] = _last_line(done.output)[:300]
-        missing = [*(python.gaps if python else ()), *self.sandbox.tools.gaps, *(
-            f"{label} failed on {' and '.join(why)}: {' / '.join(dict.fromkeys(why.values()))}"
-            for label, why in failed.items()
-        )]
+        failed = self.sandbox.prepare_both(self.progress)
+        if self.kept:
+            self.kept.failed = [
+                step.label for step, sides in failed.items()
+                if "base" in sides and not sides["base"].timed_out
+            ]
+        missing = [*(python.gaps if python else ()), *self.sandbox.tools.gaps]
+        for step, sides in failed.items():
+            why = dict.fromkeys(_last_line(done.output)[:300] for done in sides.values())
+            missing.append(f"{step.label} failed on {' and '.join(sides)}: {' / '.join(why)}")
         self.result.problems[:0] = missing
         self.result.commands = _commands(repo, python, self.sandbox.tools)
         self.machine = self._machine(
@@ -522,10 +524,11 @@ def investigate(
     if resumed:
         progress(f"going on with the stopped review {record.name}")
     change = record / "change"
-    shutil.rmtree(change, ignore_errors=True)
+    remove(change)
     ended = False
     commits = dict(zip(SIDES, (base_sha, head_sha), strict=True))
-    background = ThreadPoolExecutor(1)
+    background, held = ThreadPoolExecutor(1), ExitStack()
+    last: Kept | None = None
     try:
         for side, sha in commits.items():
             export_tree(repo, sha, change / side)
@@ -538,7 +541,12 @@ def investigate(
         (change / "title.txt").write_text(title, encoding="utf-8")
         said = "".join(f"- {a['file']}: {a['question']} Yes.\n" for a in answers)
         (change / "intended.txt").write_text(said, encoding="utf-8")
-        runner = _Runner(result, record, change, Sandbox(change, None, tools), timeout_s, progress)
+        last = held.enter_context(kept(repo, tools.versions))
+        sandbox = Sandbox(
+            change, None, tools,
+            home=last.home if last else None, earlier=last.tree if last else None,
+        )
+        runner = _Runner(result, record, change, sandbox, timeout_s, progress, last)
         runner.start(background, repo, commits, interpreter)
 
         result.parts = split(diff)
@@ -573,7 +581,11 @@ def investigate(
         return result
     finally:
         background.shutdown()
-        shutil.rmtree(change, ignore_errors=True)
+        if last and any(step.keep for step in tools.steps) and (change / "base").is_dir():
+            remove(last.tree)
+            (change / "base").rename(last.tree)
+        held.close()
+        remove(change)
         result.elapsed_s = round(time.monotonic() - started, 1)
         if ended:
             _store(record / "investigation.json", as_json(result))

@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from attest.review import toolchains
+from attest.review.kept import kept
 from attest.review.sandbox import Interpreter, Sandbox, export_repository
 from attest.review.toolchains import SUBMODULES, Step, Toolchains, languages, plan
 
@@ -171,6 +172,30 @@ def test_a_large_project_is_built_only_as_far_as_the_change_needs(tmp_path: Path
 
 
 @needs("node")
+@pytest.mark.parametrize(("changed", "built"), [
+    (["web/a/x.ts"], "--filter {./a}... run --if-present build"),
+    (["web/a/x.ts", "web/plain/y.ts"], "run --if-present build"),  # one that the root builds
+    (["web/a/x.ts", "web/tsconfig.ts"], "run --if-present build"),
+])
+def test_of_a_workspace_only_the_changed_packages_and_their_needs_are_built(
+    tmp_path: Path, changed: list[str], built: str
+) -> None:
+    files = {
+        "web/pnpm-lock.yaml": "", "web/tsconfig.ts": "", "web/a/x.ts": "", "web/plain/y.ts": "",
+        "web/package.json": '{"scripts": {"build": "all"}}', "web/plain/package.json": "{}",
+        "web/a/package.json": '{"type": "module", "scripts": {"build": "one"}}',
+    }
+    tools = plan(list(files), changed)
+    sandbox = Sandbox(trees(tmp_path, files, files), None, tools)
+    pnpm = tmp_path / "home" / "tools" / "bin" / "pnpm"
+    pnpm.parent.mkdir(parents=True)
+    pnpm.write_text('#!/bin/sh\necho "$@"\n')
+    pnpm.chmod(0o755)
+    done = sandbox.prepare("base", tools.steps[-1])
+    assert done.output.splitlines() == ["rebuild", built] and done.exit_code == 0
+
+
+@needs("node")
 def test_a_script_runs_next_to_the_modules_of_the_tree(tmp_path: Path) -> None:
     files = {"package.json": "{}", "x.js": "exports.f = () => 1"}
     place = trees(tmp_path, files, {**files, "x.js": "exports.f = () => 2"})
@@ -231,16 +256,74 @@ def test_a_crate_that_is_only_an_extension_is_left_to_its_python_project(
     assert done.exit_code == (101 if built else 0), done.output
 
 
-def test_head_is_built_from_what_base_left(tmp_path: Path) -> None:
+def test_a_build_goes_on_from_what_base_left_now_or_in_the_last_review(tmp_path: Path) -> None:
     files = {"same.c": "1", "other.c": "1"}
-    place = trees(tmp_path, files, {**files, "other.c": "2"})
     build = "mkdir -p out; [ -f out/log ] || touch out/log; find *.c -newer out/log >> out/log"
-    sandbox = Sandbox(place, None, Toolchains())
-    for side in ("base", "head"):
-        done = sandbox.prepare(side, Step("", "build", build, network=False, keep="out"))
-        assert done.exit_code == 0, done.output
-    assert sandbox.command("base", ["cat", "out/log"]).output == ""
-    assert sandbox.command("head", ["cat", "out/log"]).output == "other.c"
+    tools = Toolchains(steps=[Step("", "build", build, network=False, keep="out")])
+    first = Sandbox(trees(tmp_path / "1", files, {**files, "other.c": "2"}), None, tools)
+    assert first.prepare_both() == {}
+    assert first.command("base", ["cat", "out/log"]).output == ""
+    assert first.command("head", ["cat", "out/log"]).output == "other.c"
+    # the next change starts from a main branch on which another file is new
+    later = trees(tmp_path / "2", {**files, "same.c": "2"}, {**files, "same.c": "2"})
+    second = Sandbox(later, None, tools, earlier=first.trees / "base")
+    assert second.prepare_both() == {}
+    assert second.command("base", ["cat", "out/log"]).output == "same.c"
+    assert second.command("head", ["cat", "out/log"]).output == "same.c"
+
+
+def test_nothing_of_head_reaches_base_or_the_next_review(tmp_path: Path) -> None:
+    write = 'echo "$(cat who)" >> ~/log; cat ~/log'
+    tools = Toolchains(steps=[Step("", "build", write, network=False)])
+    kept = tmp_path / "kept"
+    place = trees(tmp_path / "change", {"who": "base"}, {"who": "head"})
+    sandbox = Sandbox(place, None, tools, home=kept)
+    assert sandbox.prepare_both() == {}
+    assert sandbox.command("head", ["sh", "-c", "echo script >> ~/log; cat ~/log"]).output == (
+        "base\nhead\nscript"
+    )
+    assert sandbox.command("base", ["sh", "-c", "cat ~/log"]).output == "base"
+    assert (kept / "log").read_text() == "base\n"
+
+
+def test_after_a_step_that_was_cut_off_the_rest_of_its_project_is_left_out(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("attest.review.sandbox.STEP_TIMEOUT_S", 2)
+    tools = Toolchains(steps=[
+        Step("", "slow: resolve", "sleep 60", network=True, base_only=True),
+        Step("", "slow: build", "true", network=False),
+        Step("", "other: build", "touch done", network=False),
+    ])
+    said: list[str] = []
+    sandbox = Sandbox(trees(tmp_path, {"a": ""}, {"a": ""}), None, tools)
+    failed = sandbox.prepare_both(said.append)
+    assert [(step.label, [*sides]) for step, sides in failed.items()] == [
+        ("slow: resolve", ["base"])
+    ]
+    assert said == ["base: slow: resolve", "base: other: build", "head: other: build"]
+
+
+def test_what_is_kept_serves_one_review_at_a_time_and_is_given_up_when_in_doubt(
+    tmp_path: Path,
+) -> None:
+    def review(version: str, *failed: str) -> bool:
+        with kept(tmp_path, [version]) as place:
+            assert place
+            with kept(tmp_path, [version]) as other:
+                assert other is None
+            there = (place.home / "file").exists()
+            (place.home / "file").touch()
+            (place.home / "file").parent.chmod(0o500)  # as Go leaves its modules
+            place.failed = [*failed]
+        return there
+
+    assert not review("1")
+    assert review("1")
+    assert not review("2")  # other programs
+    assert review("2", "build")  # a new failure may be the fault of what was kept
+    assert not review("2", "build")
+    assert review("2", "build")  # it fails without it as well
 
 
 @needs("go")
@@ -250,10 +333,7 @@ def test_a_compiled_project_is_built_once_and_run_without_a_network(tmp_path: Pa
     place = trees(tmp_path, files, {**files, "main.go": changed})
     tools = plan(list(files), ["main.go"])
     sandbox = Sandbox(place, None, tools)
-    for side in ("base", "head"):
-        for step in tools.steps:
-            done = sandbox.prepare(side, step)
-            assert done.exit_code == 0, done.output
+    assert sandbox.prepare_both() == {}
     assert sandbox.command("base", ["go", "run", "."]).output == ""
     assert sandbox.command("head", ["go", "run", "."]).output == "new"
     script = "go run . 2>&1 | awk '{ print toupper($1) }'"

@@ -19,7 +19,7 @@ import tarfile
 import tempfile
 import threading
 import time
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
@@ -243,28 +243,38 @@ def export_repository(
     make_repository(repo, sha, target)
 
 
-# Runs with full rights over a namespace of its own that holds nothing but the mounts below, lays a
-# layer in memory over the tree and the home, and hands over to a second one without any rights.
-LAYERS = (
-    "set -e; for name in tree home; do mkdir -p /mnt/$name/up /mnt/$name/work; done; "
-    "mount -t overlay overlay /tree"
-    " -o userxattr,lowerdir=/mnt/low/tree,upperdir=/mnt/tree/up,workdir=/mnt/tree/work; "
-    f"mount -t overlay overlay {HOME}"
-    " -o userxattr,lowerdir=/mnt/low/home,upperdir=/mnt/home/up,workdir=/mnt/home/work; "
-    'exec "$@"'
-)
+def remove(place: Path) -> None:
+    """Delete a folder that project code wrote to. Some package managers take away the right to
+    write to what they fetched, and the system the right to read what a layer needs for itself."""
+    if place.exists():
+        subprocess.run(["chmod", "-R", "u+rwX", str(place)], capture_output=True)
+        shutil.rmtree(place, ignore_errors=True)
+
+
+def _layer(target: str, lower: str, upper: str) -> str:
+    """Shell that lets ``target`` show ``lower``, with everything that is written in ``upper``."""
+    return (
+        f"mkdir -p {upper}/up {upper}/work; mount -t overlay overlay {target} -o userxattr,"
+        f"lowerdir={lower},upperdir={upper}/up,workdir={upper}/work; "
+    )
 
 
 @dataclass
 class Sandbox:
-    trees: Path  # holds base/ and head/, and home/ for what package managers fetched
+    trees: Path  # holds base/ and head/
     interpreter: Interpreter | None  # of the change's Python project, if it has one
     tools: Toolchains = field(default_factory=Toolchains)
     timeout_s: int = RUN_TIMEOUT_S
+    # What package managers fetched and compiled for base. Head sees it, and what its own steps
+    # write lies in a layer over it: base stays free of head, and so does the next review.
+    home: Path | None = None
+    earlier: Path | None = None  # base's tree of an earlier review, as its builds left it
     _program: str = field(default_factory=require_sandbox)
 
     def __post_init__(self) -> None:
-        (self.trees / "home").mkdir(exist_ok=True)
+        self.home = self.home or self.trees / "home"
+        for place in (self.home, self.trees / "home-of-head" / "up"):
+            place.mkdir(parents=True, exist_ok=True)
         # Not the host's files, which name other machines and people. Tests start servers of their
         # own; Java looks up the home folder by user, and some packages the name while imported.
         (self.trees / "etc").mkdir(exist_ok=True)
@@ -298,13 +308,24 @@ class Sandbox:
         for path in dict.fromkeys((*packages, *self.tools.folders)):
             if not Path(path).is_relative_to("/usr"):
                 argv += ["--ro-bind", path, path]
-        for name, source, target in (
-            ("tree", self.trees / side, "/tree"), ("home", self.trees / "home", HOME)
-        ):
+        tree, home, own = self.trees / side, self.home, self.trees / "home-of-head"
+        layers = ""
+        if step:
+            argv += ["--bind", str(tree), "/tree"]
+        else:
+            argv += ["--ro-bind", str(tree), "/mnt/low/tree", "--dir", "/tree"]
+            layers = _layer("/tree", "/mnt/low/tree", "/mnt/tree")
+        if step and side != "head":
+            argv += ["--bind", str(home), HOME]
+        else:
+            argv += ["--ro-bind", str(home), "/mnt/low/home", "--dir", HOME]
+            below = "/mnt/low/home"
             if step:
-                argv += ["--bind", str(source), target]
-            else:
-                argv += ["--ro-bind", str(source), f"/mnt/low/{name}", "--dir", target]
+                argv += ["--bind", str(own), "/mnt/home"]
+            elif side == "head":
+                argv += ["--ro-bind", str(own / "up"), "/mnt/low/own"]
+                below = "/mnt/low/own:/mnt/low/home"
+            layers += _layer(HOME, below, "/mnt/home")
         roots = [f"/tree/{root}".rstrip("/") for root in (python.roots if python else ())]
         variables = {
             "PATH": ":".join([
@@ -318,7 +339,9 @@ class Sandbox:
             # an extension in Rust or C++ is linked against the library of this very Python
             variables |= dict.fromkeys(("LIBRARY_PATH", "LD_LIBRARY_PATH"), f"{python.prefix}/lib")
         return [
-            *argv, "/bin/sh", "-c", 'exec "$@"' if step else LAYERS, "sh",
+            # The outer namespace holds nothing but these mounts. It has full rights over them, lays
+            # the layers, and hands over to a second one without any rights.
+            *argv, "/bin/sh", "-c", f'set -e; {layers}exec "$@"', "sh",
             self._program, "--dev-bind", "/", "/", "--tmpfs", "/mnt",
             "--unshare-all", *(["--share-net"] if step and step.network else []),
             "--hostname", "localhost",  # a name that can be looked up
@@ -382,28 +405,54 @@ class Sandbox:
         """Carry out one step in the tree itself; every later run starts from what it left."""
         if not (self.trees / side / step.where).is_dir():
             return RunResult(0, "")  # the other side has a project here, this one does not
-        if step.keep and side == "head":
-            self._start_from_base(PurePosixPath(step.where, step.keep))
         command = 'cd "$0" && exec sh -ec "$1" < /dev/null'
         return self._run(self._argv(
             side, ["/bin/sh", "-c", command, str(PurePosixPath("/tree", step.where)), step.command],
             step,
         ), timeout_s=STEP_TIMEOUT_S)
 
-    def _start_from_base(self, kept: PurePosixPath) -> None:
-        """Give head what the build left on base. Head's own files must look newer than that, for
-        the build tools compile a file again when its time is later."""
-        base, head = self.trees / "base", self.trees / "head"
-        if not (base / kept).is_dir() or (head / kept).exists():
-            return
-        for folder, inner, names in os.walk(head):
+    def prepare_both(
+        self, progress: Callable[[str], None] = lambda _: None
+    ) -> dict[Step, dict[str, RunResult]]:
+        """Carry out every step, on base first, and return those that failed. After a step that was
+        cut off, the rest of its project would only fail as well, and is left out."""
+        failed: dict[Step, dict[str, RunResult]] = {}
+        for side in SIDES:
+            if kept := {str(PurePosixPath(s.where, s.keep)) for s in self.tools.steps if s.keep}:
+                old = self.trees / "base" if side == "head" else self.earlier
+                if old and old.is_dir():
+                    self._go_on_from(old, self.trees / side, kept)
+            for step in self.tools.of(side):
+                if any(
+                    cut.project == step.project and done.timed_out
+                    for cut, sides in failed.items() for at, done in sides.items()
+                    if at == side or cut.base_only
+                ):
+                    continue
+                progress(f"{side}: {step.label}")
+                done = self.prepare(side, step)
+                if done.exit_code:
+                    failed.setdefault(step, {})[side] = done
+        return failed
+
+    @staticmethod
+    def _go_on_from(old: Path, new: Path, kept: set[str]) -> None:
+        """Give a tree what builds left in another one. The build tools compile a file again when it
+        is newer than their output, so the time of a file must tell whether it is the same."""
+        for folder, inner, names in os.walk(new):
             inner[:] = [name for name in inner if name != ".git"]
             for path in (Path(folder, name) for name in names):
-                before = base / path.relative_to(head)
-                if path.is_symlink() or before.is_file() and filecmp.cmp(path, before, False):
+                before = old / path.relative_to(new)
+                if path.is_symlink():
                     continue
-                os.utime(path)
-        subprocess.run(["cp", "-a", str(base / kept), str(head / kept)], check=True)
+                if before.is_file() and filecmp.cmp(path, before, shallow=False):
+                    shutil.copystat(before, path)
+                else:
+                    os.utime(path)
+        for name in kept:
+            if (old / name).is_dir() and not (new / name).exists():
+                (new / name).parent.mkdir(parents=True, exist_ok=True)
+                subprocess.run(["cp", "-a", str(old / name), str(new / name)], check=True)
 
     @staticmethod
     def _check(side: str) -> None:

@@ -166,6 +166,11 @@ Python, Ruby, Node, PHP, Elixir or Perl project around it is prepared as well, f
 only the changed modules are made (Maven, Gradle, Cargo), and head starts from what the build left on base where the tool allows it.
 Preparing takes minutes in some projects; the finders read meanwhile, and their time limit does not count what they had to wait.
 
+What was fetched and built for base stays in `.attest/environments/kept/` of the reviewed project, and the next review goes on from
+it. Nothing of head is written there. It can take gigabytes, is made anew after 30 days or when an installed program changes, and
+can be deleted at any time. A second review of the same project at the same time starts from scratch. When a step is cut off at its
+time limit, the rest of that project's steps are left out, and the review names the step.
+
 A Python project's dependencies come from `--python`, else from the project's `.venv`, else Attest installs them with `uv`. It keeps
 network and foreign code apart: build tools and dependencies are fetched as ready-made wheels, and the project's own build runs
 without network. A package without a wheel is left out and named. When compiled sources changed, the build runs for both sides, and

@@ -33,6 +33,10 @@ class Step:
     base_only: bool = False  # it runs the project's own code, which on base is merged code
     keep: str = ""  # a folder that head's build starts from as base's build left it
 
+    @property
+    def project(self) -> str:
+        return self.label.rpartition(": ")[0] or self.label
+
 
 @dataclass(frozen=True)
 class Toolchains:

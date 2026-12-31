@@ -3326,3 +3326,10 @@ R-01. src/attest/review/investigation.py, sandbox.py (`broker`) and agents.py, t
 The exported trees are there within seconds; the preparation runs in the background, and only runs wait for it. The task says so, and `/change/prepared.txt` then names what is missing. A session's time limit grows by the time in which nothing could be run. When the preparation cannot be done at all, the sessions end at once and nothing of them is kept.
 Why: preparing takes from 10 seconds to several minutes in the projects checked so far, and a finder reads for a minute or more before its first run. Not measured yet: the minutes saved in a real review.
 Reverse: wait for the preparation before the sessions start.
+
+### D-365 — 2026-12-31 — A review goes on from what the last one fetched and built for base
+R-01. Extends D-363. src/attest/review/kept.py, sandbox.py, investigation.py and toolchains.py, src/attest/data/toolchains.toml, tests/test_toolchains.py, docs/contributing.md.
+Steps on base write to a home that stays; steps and scripts of head write to a layer over it, so a change can leave nothing for base or for the review of another one. The folder is given up when a program changes, after 30 days, or when a step fails that did not fail before. After a step that was cut off, the rest of its project is left out.
+Of a pnpm workspace only the changed packages and what they need are built. A crate that is only an extension is left to its Python project.
+Why: preparing took 866 seconds in cats-parse, and okio lost 1064 seconds to builds after its fetching had been cut off; prometheus' web build failed in a package that the change does not touch.
+Evidence limit: the time that the kept folder saves is not measured. Reverse: `Sandbox` without `home` and `earlier`.

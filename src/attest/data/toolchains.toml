@@ -40,6 +40,7 @@ runs = { ".js" = "node", ".mjs" = "node", ".cjs" = "node", ".ts" = "node", ".mts
 
 [[node.projects]]
 marker = "pnpm-lock.yaml"
+module = "package.json"
 fetch = """
 wanted=$(node -p '(require("./package.json").packageManager || "").split("+")[0]')
 case $wanted in
@@ -49,7 +50,17 @@ esac
 npm install --prefix ~/tools --no-save --ignore-scripts --no-audit --no-fund "$wanted"
 pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile
 """
-build = "pnpm rebuild || true; pnpm run --if-present build"
+build = """
+pnpm rebuild || true
+# only the changed packages and those they need, unless one of them has no build of its own
+own='process.exit(require(path.resolve(process.argv[1], "package.json")).scripts?.build ? 0 : 1)'
+set --
+for part in $MODULES; do
+    if [ $part = . ] || ! node -e "$own" $part; then set --; break; fi
+    set -- "$@" --filter "{$part}..."
+done
+pnpm "$@" run --if-present build
+"""
 
 [[node.projects]]
 marker = "yarn.lock"
