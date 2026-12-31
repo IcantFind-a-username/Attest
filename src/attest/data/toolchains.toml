@@ -20,11 +20,13 @@
 # when they are installed, with their `settings` and with what they need `beside` them. A script of
 # any other language can always be driven from a `.sh`.
 
-# These endings hold no program. A changed file with an ending that no row names is told to the user.
+# These endings hold no program, or a grammar that the build of its project turns into one. A changed
+# file with an ending that no row names is told to the user.
 plain = [
     "", ".css", ".scss", ".sass", ".less", ".styl", ".html", ".htm", ".xml", ".xsd", ".toml", ".ini",
     ".cfg", ".conf", ".properties", ".env", ".example", ".sample", ".template", ".in", ".j2", ".tpl",
     ".mustache", ".hbs", ".ejs", ".liquid", ".graphql", ".proto", ".sql", ".tf", ".nix", ".patch",
+    ".grammar", ".g4", ".pest", ".y",
 ]
 
 [python]
@@ -109,9 +111,11 @@ fetch = """
 # "go 1.24" without a patch number names no toolchain that could be fetched
 wanted=$(sed -n 's/^go \\([0-9]*\\.[0-9]*\\)$/\\1/p' go.mod)
 go version > /dev/null 2>&1 || GOTOOLCHAIN=local go env -w "GOTOOLCHAIN=go$wanted.0+auto"
+go env -w GOFLAGS=-vet=off
 go mod download
 """
-build = "go build ./... && go test -run '^$' ${MODULES:-./...} > /dev/null"
+# compiles the changed packages, their tests and what they need; links and vets nothing
+build = "go list -test -deps -export ${MODULES:-./...} > /dev/null"
 
 [rust]
 files = [".rs"]
@@ -260,20 +264,23 @@ outermost = true
 fetch = """
 if ! dotnet --version > /dev/null 2>&1; then
     curl -sSfL https://dot.net/v1/dotnet-install.sh -o ~/dotnet-install.sh
-    bash ~/dotnet-install.sh --jsonfile global.json --install-dir ~/dotnet --no-path > /dev/null
+    at=$PWD; until [ -e $at/global.json ] || [ $at = / ]; do at=$(dirname $at); done
+    bash ~/dotnet-install.sh --jsonfile $at/global.json --install-dir ~/dotnet --no-path > /dev/null
     mkdir -p ~/tools/bin
     printf '#!/bin/sh\nDOTNET_ROLL_FORWARD=Major exec ~/dotnet/dotnet "$@"\n' > ~/tools/bin/dotnet
     chmod +x ~/tools/bin/dotnet
+    hash -r
     dotnet --version > /dev/null
 fi
 """
 resolve = "dotnet restore"
-build = "dotnet build --no-restore -v q"
+# what restoring leaves lies in the tree, so head restores for itself, from the packages at home
+build = "dotnet restore -p:NuGetAudit=false && dotnet build --no-restore -v q"
 
 [[dotnet.projects]]
 marker = "*.??proj"
 resolve = "dotnet restore"
-build = "dotnet build --no-restore -v q"
+build = "dotnet restore -p:NuGetAudit=false && dotnet build --no-restore -v q"
 
 [c]
 files = [".c", ".h", ".cc", ".cpp", ".cxx", ".hh", ".hpp", ".hxx", ".ipp", ".inl"]

@@ -327,6 +327,24 @@ def test_what_is_kept_serves_one_review_at_a_time_and_is_given_up_when_in_doubt(
 
 
 @needs("go")
+def test_of_a_go_project_only_the_changed_packages_and_their_needs_are_compiled(
+    tmp_path: Path,
+) -> None:
+    files = {
+        "go.mod": "module x\n\ngo 1.21\n", "a/a.go": 'package a\nimport _ "x/b"\n',
+        "a/a_test.go": 'package a\nimport ("fmt"; "testing")\n'
+                       'func TestA(*testing.T) { fmt.Printf("%d", "") }\n',
+        "b/b.go": "package b\n", "apart/c.go": "package broken?\n",
+    }
+    broken = {**files, "a/a_test.go": "package a\nvar x int = nil\n"}
+    sandbox = Sandbox(trees(tmp_path, files, broken), None, plan(list(files), ["a/a.go"]))
+    (failed,) = sandbox.prepare_both().values()
+    assert list(failed) == ["head"] and "a/a_test.go:2" in failed["head"].output
+    # `go test` would also run vet over all packages again, and refuse this test for its style
+    assert sandbox.command("base", ["go", "test", "./a"]).exit_code == 0
+
+
+@needs("go")
 def test_a_compiled_project_is_built_once_and_run_without_a_network(tmp_path: Path) -> None:
     files = {"go.mod": "module x\n\ngo 1.21\n", "main.go": "package main\nfunc main() {}\n"}
     changed = files["main.go"].replace("{}", '{ println("new") }')
