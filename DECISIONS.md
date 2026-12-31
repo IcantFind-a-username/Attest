@@ -3291,3 +3291,8 @@ R-01. Replaces the 50 of D-356. src/attest/review/investigation.py (`Finding.ala
 Why: all five false alerts of the fourth batch had one judge below 60, or two judges who both saw no harm. The owner's target puts precision (99.5%) before the number of alerts.
 On the stored reviews of all four batches, now development data: 205 right alerts of 209 instead of 252 of 262, none false, four undecided; 29 of 34 known major defects instead of 31, and 7 of 26 minor ones instead of 10. What drops out is still listed below the alerts.
 Evidence limit: chosen after seeing these alerts, and three alerts lead with a finding that nobody judged; not measured on unused changes. Reverse: the numbers of D-356 and no question about harm.
+
+### D-359 — 2026-12-31 — Over the limit of 40 findings, minor ones are dropped before major ones
+R-01. src/attest/review/investigation.py (`read_findings`) and tests/test_investigation.py. The limit stays, and a review that dropped something still ends incomplete.
+Why: the findings after the 40th were dropped by their place in the list. 6 of 300 stored finder sessions were over the limit and lost 23 findings marked major while minor ones stayed; with this rule they lose none.
+Evidence limit: whether one of the 23 was a known defect was looked up for one review only (it was not). Reverse: drop by place again.

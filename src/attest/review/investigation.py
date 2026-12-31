@@ -152,10 +152,12 @@ def read_findings(workspace: Path, finder: str) -> tuple[list[Finding], list[str
     """The usable findings a finder handed in, and what was dropped and why."""
     findings: list[Finding] = []
     dropped: list[str] = []
-    items = _load_list(workspace / "findings.json")
-    for number, item in enumerate(items, 1):
+    items = list(enumerate(_load_list(workspace / "findings.json"), 1))
+    ranked = sorted(items, key=lambda numbered: numbered[1].get("severity") != "major")
+    taken = {number for number, _ in ranked[:MAX_FINDINGS_PER_FINDER]}  # minor ones go first
+    for number, item in items:
         try:
-            if number > MAX_FINDINGS_PER_FINDER:
+            if number not in taken:
                 raise ValueError("over the limit of findings")
             script = workspace / Path(str(item["script"])).name
             if script.is_symlink() or not script.is_file():

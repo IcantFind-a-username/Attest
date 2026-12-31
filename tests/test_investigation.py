@@ -23,6 +23,7 @@ from attest.review.investigation import (
     InvestigationError,
     group_alerts,
     investigate,
+    read_findings,
     render,
 )
 from attest.review.sandbox import Interpreter, Sandbox
@@ -258,6 +259,17 @@ def test_another_agent_goes_on_when_a_finder_is_cut_short_and_its_list_is_kept(r
     assert result.complete and len({f.id for f in result.findings}) == len(result.findings)
     result = run(repo, ["cut", "crash"], ["yes", "yes"])  # nobody finishes: found, but not whole
     assert len(result.alerts) == 2 and not result.complete
+
+
+def test_the_limit_of_findings_takes_the_minor_ones_first(tmp_path: Path) -> None:
+    (tmp_path / "f.py").write_text("x")
+    entry = {"title": "t", "claim": "c", "file": "lib.py", "line": 1, "trigger": "x",
+             "script": "f.py"}
+    many = [entry | {"severity": "minor"}] * 30 + [entry | {"severity": "major"}] * 30
+    (tmp_path / "findings.json").write_text(json.dumps(many))
+    findings, dropped = read_findings(tmp_path, "f")
+    assert [f.id for f in findings] == [f"f-{n}" for n in [*range(1, 11), *range(31, 61)]]
+    assert len(dropped) == 20 and all("over the limit" in line for line in dropped)
 
 
 def test_a_review_without_a_working_finder_is_an_error(repo: Path) -> None:
