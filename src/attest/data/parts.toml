@@ -1,0 +1,21 @@
+# What a session of `attest investigate` is told when a large change is shared out.
+
+one = """
+
+## Your part
+The change is large, and {count} reviewers share it. They work at the same time. Step 1 of the method covers your part only, and
+there you read every changed line. The line numbers are those of `/change/head/`; what was removed next to them belongs to it.
+{part}
+The rest of the change is context. Report a defect when its cause lies in your part, wherever it shows. The others report theirs.
+"""
+
+between = """
+
+## Your part
+The change is large, and {count} reviewers share it. They work at the same time. The others read these parts line by line:
+{parts}
+You look for what none of them sees alone. List everything that the change alters in one place and that code in another place relies
+on: names, signatures, return values, defaults, types of errors, formats, stored data, configuration, order of calls, shared state.
+Follow each to its users in the other parts and in the code that the change did not touch, and run the way from end to end. The files
+of the change that are in none of the parts are yours as well.
+"""

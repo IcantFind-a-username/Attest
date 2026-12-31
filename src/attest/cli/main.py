@@ -695,6 +695,7 @@ def cmd_investigate(args: argparse.Namespace) -> int:
     from attest.review.environment import prepare
     from attest.review.run import resolve_full_sha
     from attest.review.sandbox import Interpreter, SandboxUnavailable, local_interpreter
+    from attest.review.toolchains import plan
 
     repo = Path(args.repo).resolve()
     if args.intended is not None:
@@ -721,12 +722,16 @@ def cmd_investigate(args: argparse.Namespace) -> int:
     signal.signal(signal.SIGINT, signal.SIG_DFL)
     try:
         python = args.python or local_interpreter(repo)
+        tools = plan(*investigation.files(repo, base, head), args.setup)
+        interpreter = None
+        if tools.python:
+            interpreter = (
+                Interpreter.inspect(python) if python else prepare(repo, base, head, progress)
+            )
         result = investigation.investigate(
             repo, base_sha=base, head_sha=head,
             finders=[load_agent(spec) for spec in args.finder or default_roles("finders")],
-            interpreter=Interpreter.inspect(python) if python
-            else prepare(repo, base, head, progress),
-            timeout_s=args.agent_timeout, progress=progress,
+            interpreter=interpreter, tools=tools, timeout_s=args.agent_timeout, progress=progress,
         )
     except (AgentUnavailable, SandboxUnavailable, investigation.InvestigationError) as exc:
         print(f"error: not reviewed: {exc}", file=sys.stderr)
@@ -799,6 +804,11 @@ def main(argv: list[str] | None = None) -> int:
         "--python", default=None,
         help="interpreter with the project's dependencies (default: .venv/bin/python of the repo; "
         "without one, uv installs the declared dependencies into .attest/environments)",
+    )
+    p_inv.add_argument(
+        "--setup", default="", metavar="COMMAND",
+        help="prepares a checked out tree, from its root and with a network but without any "
+        "secret, when the usual installation of its packages is not enough",
     )
     p_inv.add_argument(
         "--finder", action="append", metavar="AGENT[:MODEL[:EFFORT]]", help="repeat for several"

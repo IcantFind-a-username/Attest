@@ -24,6 +24,7 @@ import shlex
 import shutil
 import subprocess
 import time
+import tomllib
 from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
@@ -33,9 +34,11 @@ from typing import Any
 
 from attest.review.agents import Agent, AgentRun
 from attest.review.ledger import Ledger
+from attest.review.parts import split
 from attest.review.run import make_task_id
 from attest.review.sandbox import (
     MAX_SCRIPT_BYTES,
+    SIDES,
     Interpreter,
     RunResult,
     Sandbox,
@@ -43,10 +46,12 @@ from attest.review.sandbox import (
     export_tree,
     local_interpreter,
 )
+from attest.review.toolchains import Toolchains
 
 SCHEMA = "attest.investigation.v4"
 REPLAYS = 3
 MAX_FINDINGS_PER_FINDER = 40
+SESSIONS = 4  # at the same time
 # What a finding rests on: a sentence of the project, a breakdown that nobody can want, or nothing
 # but the fact that something behaves differently now.
 BASES = ("written", "broken", "changed")
@@ -69,6 +74,7 @@ class Finding:
     trigger: str
     severity: str
     script: str  # the source text
+    ending: str = ".py"  # of the script's file; it names the program
     text: str = ""  # of the line that the finding names
     cause: str = ""
     basis: str = "changed"
@@ -96,7 +102,9 @@ class Investigation:
     roles: list[dict[str, Any]] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
     elapsed_s: float = 0.0
-    command: str = ""  # reproduces a finding, with its script in the place of {}
+    parts: list[list[str]] = field(default_factory=list)  # of a change that was shared out
+    # by a script's ending what reproduces a finding, with the script's file in the place of {}
+    commands: dict[str, str] = field(default_factory=dict)
     resumed: bool = False  # a stopped review that went on; elapsed_s counts from there
 
     @property
@@ -110,6 +118,13 @@ class Investigation:
 def _git_text(repo: Path, *args: str) -> str:
     done = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, check=True)
     return done.stdout.decode("utf-8", errors="replace")
+
+
+def files(repo: Path, base_sha: str, head_sha: str) -> tuple[list[str], list[str]]:
+    """The files of the two trees, and those that differ."""
+    trees = [_git_text(repo, "ls-tree", "-rz", "--name-only", sha) for sha in (base_sha, head_sha)]
+    changed = _git_text(repo, "diff", "-z", "--name-only", "--no-renames", base_sha, head_sha)
+    return sorted({*"".join(trees).split("\0")} - {""}), changed.split("\0")[:-1]
 
 
 def _prompt(name: str) -> str:
@@ -148,19 +163,20 @@ def read_findings(workspace: Path, finder: str, change: Path) -> tuple[list[Find
                 raise ValueError("the script is missing")
             if script.stat().st_size > MAX_SCRIPT_BYTES:
                 raise ValueError("the script is too large")
-            texts = {key: str(item[key]).strip() for key in ("title", "claim", "file", "trigger")}
+            texts: dict[str, Any] = {
+                key: str(item[key]).strip() for key in ("title", "claim", "file", "trigger")
+            }
             if not all(texts[key] for key in ("title", "claim", "file")):
                 raise ValueError("an empty field")
             if item["basis"] not in BASES:
                 raise ValueError("no basis")
-            given = {key: str(item.get(key) or "") for key in ("cause", "question")}
+            texts |= {key: _one_line(str(item.get(key) or "")) for key in ("cause", "question")}
             line = int(item["line"])
             finding = Finding(
                 id=f"{finder}-{number}", finder=finder, line=line,
                 severity="major" if item["severity"] == "major" else "minor",
-                script=script.read_text(encoding="utf-8"), basis=item["basis"],
-                text=_line(change, texts["file"], line), **texts,
-                **{key: _one_line(value) for key, value in given.items()},
+                script=script.read_text(encoding="utf-8"), ending=script.suffix,
+                basis=item["basis"], text=_line(change, texts["file"], line), **texts,
             )
             if finding.basis == "written":
                 source, quote = str(item.get("source")), str(item.get("quote") or "")
@@ -183,7 +199,7 @@ def replay(sandbox: Sandbox, finding: Finding) -> bool:
     runs: dict[str, list[RunResult]] = {"base": [], "head": []}
     for side, done in runs.items():
         while len(done) < REPLAYS and not (done and done[-1].timed_out):
-            done.append(sandbox.script(side, finding.script))
+            done.append(sandbox.script(side, finding.script, finding.ending))
         finding.replay[side] = [run.exit_code for run in done]
         finding.failure = done[-1].output[-1500:]
         if done[-1].timed_out:
@@ -285,6 +301,7 @@ class _Runner:
     ) -> None:
         self.result, self.record, self.change = result, record, change
         self.sandbox, self.timeout_s, self.progress = sandbox, timeout_s, progress
+        self.machine = ""  # what the task says about it
 
     def role(
         self, name: str, agent: Agent, task: str, files: dict[str, str]
@@ -333,7 +350,28 @@ class _Runner:
             return [f"{name}: ended with exit code {run.exit_code}{reason}"]
         return []
 
-    def find(self, name: str, agents: Sequence[Agent]) -> list[Finding] | None:
+    def prepare(self) -> None:
+        """Fetch and build what the projects of both trees need."""
+        failed: dict[str, dict[str, str]] = {}
+        for side in SIDES:
+            for step in self.sandbox.tools.steps:
+                self.progress(f"{side}: {step.label}")
+                done = self.sandbox.prepare(side, step)
+                if done.exit_code:
+                    failed.setdefault(step.label, {})[side] = _last_line(done.output)[:300]
+        self.result.problems += [
+            f"{label} failed on {' and '.join(why)}: {' / '.join(dict.fromkeys(why.values()))}"
+            for label, why in failed.items()
+        ]
+        python, tools = self.sandbox.interpreter, self.sandbox.tools
+        lines = [f"- `{ending}` runs with `{program}`" for ending, program in [
+            *([(".py", "python")] if python else []), *tools.runs.items()]]
+        lines += [f"- installed: {version}" for version in tools.versions]
+        lines += [f"- prepared in both trees: {step.label}" for step in tools.steps]
+        lines += [f"- missing: {problem}" for problem in self.result.problems]
+        self.machine = "\n".join(["\n## This machine", "Scripts by their ending:", *lines, ""])
+
+    def find(self, name: str, agents: Sequence[Agent], part: str = "") -> list[Finding] | None:
         """What the first agent hands in. When its service ends the session, for example because it
         takes the change for an attack, the next agent reads the change as well, and what the first
         one had handed in is kept. None means that no agent handed in a list."""
@@ -341,7 +379,9 @@ class _Runner:
         found: list[Finding] | None = None
         for number, agent in enumerate(agents, 1):
             place = name if number == 1 else f"{name}-{number}"
-            workspace, run = self.role(place, agent, _prompt("finder.md"), {})
+            workspace, run = self.role(
+                place, agent, f"{_prompt('finder.md')}{self.machine}{part}", {}
+            )
             trouble = self.trouble(place, run)
             try:
                 findings, dropped = read_findings(workspace, place, self.change)
@@ -358,6 +398,20 @@ class _Runner:
             self.progress(f"{place}: {agent.label} did not finish")
         self.result.problems += problems
         return found
+
+
+def _tasks(parts: list[list[str]]) -> list[str]:
+    """What each session is told about its share of the change. A last one follows what crosses
+    the parts. A change that one session can read is not shared."""
+    if not parts:
+        return [""]
+    listed = "\n".join(f"{n}. {', '.join(part)}" for n, part in enumerate(parts, 1))
+    texts = tomllib.loads(_prompt("parts.toml"))
+    return [
+        *(texts["one"].format(count=len(parts) + 1, part="\n".join(f"- {name}" for name in part))
+          for part in parts),
+        texts["between"].format(count=len(parts) + 1, parts=listed),
+    ]
 
 
 def _open_record(repo: Path, task_id: str, plan: dict[str, Any]) -> tuple[Path, int, bool]:
@@ -391,25 +445,30 @@ def investigate(
     base_sha: str,
     head_sha: str,
     finders: Sequence[Agent],
-    interpreter: Interpreter,
+    interpreter: Interpreter | None,
     timeout_s: float,
+    tools: Toolchains | None = None,
     progress: Callable[[str], None] = lambda _: None,
 ) -> Investigation:
     """Review ``base_sha..head_sha``. Raises when no finder produced a result."""
     if not finders:
         raise InvestigationError("a finder is needed")
     started = time.monotonic()
-    rules = [_prompt("finder.md"), Path(__file__).read_text(encoding="utf-8")]
+    tools = tools or Toolchains()
+    rules = [_prompt(name) for name in ("finder.md", "parts.toml")]
+    rules.append(Path(__file__).read_text(encoding="utf-8"))
     answers = _answers(repo)
-    record, lock, resumed = _open_record(repo, make_task_id(f"{base_sha}:{head_sha}"), {
+    task_id = make_task_id(f"{base_sha}:{head_sha}:{time.time_ns()}")
+    record, lock, resumed = _open_record(repo, task_id, {
         "base_sha": base_sha, "head_sha": head_sha, "timeout_s": timeout_s,
-        "finders": [a.label for a in finders], "interpreter": asdict(interpreter),
-        "answers": answers,
+        "finders": [a.label for a in finders], "tools": asdict(tools), "answers": answers,
+        "interpreter": asdict(interpreter) if interpreter else None,
         "rules": hashlib.sha256("\0".join(rules).encode()).hexdigest(),
     })
     result = Investigation(
-        record.name, base_sha, head_sha, problems=[*interpreter.gaps], resumed=resumed,
-        command=_command(repo, interpreter),
+        record.name, base_sha, head_sha, resumed=resumed,
+        problems=[*(interpreter.gaps if interpreter else ()), *tools.gaps],
+        commands=_commands(repo, interpreter, tools),
     )
     if resumed:
         progress(f"going on with the stopped review {record.name}")
@@ -419,20 +478,31 @@ def investigate(
     try:
         for side, sha in (("base", base_sha), ("head", head_sha)):
             export_tree(repo, sha, change / side, interpreter)
-        diff = _git_text(repo, "diff", "--no-color", "--no-ext-diff", base_sha, head_sha)
+        diff = _git_text(
+            repo, "-c", "core.quotePath=false", "diff", "--no-color", "--no-ext-diff",
+            base_sha, head_sha,
+        )
         title = _git_text(repo, "log", "--reverse", "--format=%B", f"{base_sha}..{head_sha}")
         (change / "change.diff").write_text(diff, encoding="utf-8")
         (change / "title.txt").write_text(title, encoding="utf-8")
         said = "".join(f"- {a['file']}: {a['question']} Yes.\n" for a in answers)
         (change / "intended.txt").write_text(said, encoding="utf-8")
-        sandbox = Sandbox(change, interpreter)
-        runner = _Runner(result, record, change, sandbox, timeout_s, progress)
+        runner = _Runner(
+            result, record, change, Sandbox(change, interpreter, tools), timeout_s, progress
+        )
+        runner.prepare()
 
-        progress(f"{len(finders)} finder(s) at work on {len(diff.splitlines())} diff lines")
-        agents = [[a, *[b for b in finders if b.label != a.label][:1]] for a in finders]
-        names = [f"finder{n}" for n in range(1, len(finders) + 1)]
-        with ThreadPoolExecutor(len(finders)) as pool:
-            lists = list(pool.map(runner.find, names, agents))
+        result.parts = split(diff)
+        # every finder reads every part; when one is cut short, the next finder takes over
+        work = [
+            ([a, *[b for b in finders if b.label != a.label][:1]], part)
+            for a in finders for part in _tasks(result.parts)
+        ]
+        progress(f"{len(work)} session(s) at work on {len(diff.splitlines())} diff lines")
+        with ThreadPoolExecutor(min(len(work), SESSIONS)) as pool:
+            lists = list(pool.map(
+                lambda n: runner.find(f"finder{n + 1}", *work[n]), range(len(work))
+            ))
         if all(found is None for found in lists):
             ended = True
             raise InvestigationError("; ".join(result.problems))
@@ -447,9 +517,8 @@ def investigate(
         ]
         _sort(result, {(a["file"], a["text"]) for a in answers if a["text"]})
         for name, group in _named(result).items():
-            for number, f in enumerate(group):
-                script = record / f"{name}{f'-{number + 1}' if number else ''}.py"
-                script.write_text(f.script, encoding="utf-8")
+            for number, f in enumerate(group, 1):
+                (record / _file(name, number, f)).write_text(f.script, encoding="utf-8")
         ended = True
         return result
     finally:
@@ -494,15 +563,28 @@ def _named(result: Investigation) -> dict[str, list[Finding]]:
     }
 
 
-def _command(repo: Path, python: Interpreter) -> str:
+def _file(name: str, number: int, finding: Finding) -> str:
+    return f"{name}{f'-{number}' if number > 1 else ''}{finding.ending}"
+
+
+def _commands(repo: Path, python: Interpreter | None, tools: Toolchains) -> dict[str, str]:
     """What runs a script on the checked out tree, from its root."""
+    commands = {
+        # its imports are looked up from the place where it lies
+        ending: f"cp {{}} repro{ending} && {program} repro{ending}" if ending != ".sh"
+        else f"{program} {{}}"
+        for ending, program in tools.runs.items()
+    }
+    if python is None:
+        return commands
     local = local_interpreter(repo)
     roots = [root or "." for root in python.roots if (repo / root).is_dir()]
     if local and Interpreter.inspect(local).packages == python.packages:
         program = str(Path(local).relative_to(repo))
     else:
         program, roots = python.program, [*roots, python.packages]
-    return f"PYTHONPATH={shlex.quote(':'.join(roots))} {shlex.quote(program)} {{}}"
+    path = shlex.quote(":".join(roots))
+    return commands | {".py": f"PYTHONPATH={path} {shlex.quote(program)} {{}}"}
 
 
 def as_json(result: Investigation) -> dict[str, Any]:
@@ -520,6 +602,7 @@ def render(result: Investigation) -> str:
 
     def entry(name: str, headline: str) -> list[str]:
         first, *others = named[name]
+        command = result.commands[first.ending]
         return [
             f"{name.rsplit('-', 1)[1]}. {headline}",
             f"   {first.file}:{first.line}",
@@ -527,8 +610,8 @@ def render(result: Investigation) -> str:
             f"   Happens with: {first.trigger}",
             f"   Fails with: {(_last_line(first.failure) or '(no output)')[:300]}",
             *([f"   Promised in {first.source}: {first.quote}"] if first.quote else []),
-            f"   Reproduce: {result.command.replace('{}', f'{home}/{name}.py')}",
-            *(f"   Same cause: {f.title} ({name}-{n}.py)" for n, f in enumerate(others, 2)),
+            f"   Reproduce: {command.replace('{}', f'{home}/{_file(name, 1, first)}')}",
+            *(f"   Same cause: {f.title} ({_file(name, n, f)})" for n, f in enumerate(others, 2)),
         ]
 
     lines = []

@@ -154,10 +154,18 @@ key and has no entry in the spend ledger. It needs Linux with `bwrap`; Docker is
 .venv/bin/attest --repo /path/to/project investigate --base main
 ```
 
-The project's dependencies come from `--python`, else from the project's `.venv`, else Attest installs them with `uv`. It keeps
+It works on changes in any language. `src/attest/data/toolchains.toml` says per language which project files name a project, how its
+dependencies are fetched and built, and which program runs a script. A language without a row there is driven from a shell script
+with the programs of the machine. `--setup COMMAND` prepares both trees when the usual installation is not enough; it has a network
+and sees no secret. A program that is missing and a preparation that fails are named, and the review is unfinished.
+
+A Python project's dependencies come from `--python`, else from the project's `.venv`, else Attest installs them with `uv`. It keeps
 network and foreign code apart: build tools and dependencies are fetched as ready-made wheels, and the project's own build runs
 without network. A package without a wheel is left out and named. If the build fails or compiled sources changed, the review says
 so and is `INCOMPLETE`. System libraries that a package needs must be on the machine.
+
+A change of more than 600 changed lines of code is shared out: files that lie together stay together, about 400 lines to a part, and
+one session reads each part. One more session follows what crosses the parts. Up to four work at the same time.
 
 1. A finder reads the diff and both trees and hands in findings, each with a standalone script. A finding is a regression, or
    new behavior that does not do what the project promises. It names its cause and what it rests on: a sentence of the project,

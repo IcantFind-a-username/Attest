@@ -26,6 +26,7 @@ from attest.review.investigation import (
     render,
 )
 from attest.review.sandbox import Interpreter, Sandbox
+from attest.review.toolchains import plan
 
 # The scripted agent hands in one real regression with a second effect of its cause, one script that
 # fails in the same way on base, one that head passes, one defect in a function that base lacks, two
@@ -35,12 +36,24 @@ AGENT = '''\
 #!/usr/bin/python3
 import json, os, pathlib, subprocess, sys, time
 model = sys.argv[1]
-seen = {"home": sorted(os.listdir("/home")), "root": sorted(os.listdir("/")),
+task = pathlib.Path("TASK.md").read_text()
+seen = {"task": task[task.index("## This machine"):],
+        "home": sorted(os.listdir("/home")), "root": sorted(os.listdir("/")),
         "intended": pathlib.Path("/change/intended.txt").read_text()}
 pathlib.Path("seen.json").write_text(json.dumps(seen))
 if model == "crash":
     print(json.dumps({"type": "error", "message": "refused by the service"}))
     sys.exit(7)
+if model == "shell":
+    script = 'got=$(sh ./greet.sh); test "$got" = "hi one" || { echo "greets with $got"; exit 1; }'
+    pathlib.Path("greets.sh").write_text(script)
+    done = [subprocess.run([sys.executable, "run.py", side, *rest]).returncode
+            for side, rest in (("base", ["greets.sh"]), ("head", ["--", "sh", "greet.sh"]))]
+    assert done == [0, 0], done
+    pathlib.Path("findings.json").write_text(json.dumps([{
+        "title": "greets.sh", "claim": "The name is gone.", "file": "greet.sh", "line": 1,
+        "trigger": "sh greet.sh", "severity": "major", "script": "greets.sh", "basis": "broken"}]))
+    sys.exit()
 while model == "waits" and os.path.exists("/opt/agent/hold"):
     time.sleep(0.1)
 half = "from lib import half\\n"
@@ -111,12 +124,21 @@ def agent(tmp_path: Path, model: str) -> Agent:
     return Agent("scripted", root / "agent", root, model, "", root / "login", "login", ("{model}",))
 
 
-def run(repo: Path, *finders: str) -> Investigation:
+def run(repo: Path, *finders: str, setup: str = "") -> Investigation:
+    base, head = git(repo, "rev-parse", "HEAD^"), git(repo, "rev-parse", "HEAD")
+    tools = plan(*investigation.files(repo, base, head), setup)
     return investigate(
-        repo, base_sha=git(repo, "rev-parse", "HEAD^"), head_sha=git(repo, "rev-parse", "HEAD"),
-        finders=[agent(repo.parent, m) for m in finders],
-        interpreter=Interpreter.inspect(sys.executable), timeout_s=120,
+        repo, base_sha=base, head_sha=head, finders=[agent(repo.parent, m) for m in finders],
+        interpreter=Interpreter.inspect(sys.executable) if tools.python else None, tools=tools,
+        timeout_s=120,
     )
+
+
+def change(repo: Path, message: str, files: dict[str, str]) -> None:
+    for name, text in files.items():
+        (repo / name).write_text(text)
+        git(repo, "add", name)
+    git(repo, "commit", "-qm", message)
 
 
 def test_what_a_replay_shows_is_a_bug_or_a_question_and_nothing_is_cut(repo: Path) -> None:
@@ -157,6 +179,42 @@ def test_the_report_says_what_breaks_and_the_printed_command_shows_it(repo: Path
     ends = [subprocess.run(command, shell=True, cwd=repo, capture_output=True, text=True)
             for command in commands]
     assert [done.returncode for done in ends] == [1] * 4 and "half(3)" in ends[0].stderr
+
+
+def test_a_change_without_python_is_reviewed_with_its_own_programs(repo: Path) -> None:
+    change(repo, "greets", {"greet.sh": "echo hi $(cat name)\n"})
+    change(repo, "greets nobody", {"greet.sh": "echo hi\n"})
+    result = run(repo, "shell", setup="echo one > name")
+    assert result.complete, result.problems
+    assert [(f.replay, f.failure) for f in result.findings] == [
+        ({"base": [0, 0, 0], "head": [1, 1, 1]}, "greets with hi")]
+    seen = repo / ".attest" / "investigations" / result.task_id / "finder1" / "seen.json"
+    task = json.loads(seen.read_text())["task"]
+    assert "- `.sh` runs with `bash`" in task and "`.py`" not in task
+    assert "- prepared in both trees: the setup command" in task
+    command = next(line for line in render(result).splitlines() if "Reproduce: " in line)
+    done = subprocess.run(command.split(": ", 1)[1], shell=True, cwd=repo, capture_output=True)
+    assert (done.returncode, done.stdout) == (1, b"greets with hi\n")
+
+    result = run(repo, "shell", setup="echo one > name; echo no such package; false")
+    assert result.problems[0] == "the setup command failed on base and head: no such package"
+    assert "NOT FINISHED" in render(result)
+
+
+def test_a_large_change_is_shared_out_and_nothing_of_it_is_left_over(repo: Path) -> None:
+    names = ["lib.py", *(f"m{number}.py" for number in range(6))]
+    git(repo, "reset", "-q", "--soft", "HEAD^")
+    change(repo, "half and six more", dict.fromkeys(names[1:], "x = 1\n" * 200))
+    result = run(repo, "yes")
+    assert len(result.parts) == 3 and sorted(sum(result.parts, [])) == names
+    record = repo / ".attest" / "investigations" / result.task_id
+    tasks = [(record / f"finder{n}" / "TASK.md").read_text() for n in range(1, 5)]
+    shares = [task.split("## Your part")[1] for task in tasks]
+    for part, share in zip(result.parts, shares, strict=False):
+        assert "4 reviewers" in share and [n for n in names if f"- {n}\n" in share] == part
+    assert "what none of them sees alone" in shares[3] and all(n in shares[3] for n in names)
+    assert {f.finder for f in result.findings} == {f"finder{n}" for n in range(1, 5)}
+    assert not (record / "finder5").exists()
 
 
 def test_a_question_that_was_answered_is_not_asked_again(repo: Path) -> None:
