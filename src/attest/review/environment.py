@@ -41,7 +41,7 @@ from attest.review.sandbox import (
 )
 from attest.review.toolchains import SUBMODULES, programs
 
-STEP_TIMEOUT_S = 900
+STEP_TIMEOUT_S = 1800
 COMPILED = (".c", ".cc", ".cpp", ".cxx", ".h", ".hpp", ".pyx", ".pxd", ".pxi", ".rs", ".f90")
 DECLARATIONS = re.compile(
     r"(.*/)?(pyproject\.toml|setup\.(py|cfg)|tox\.ini|Cargo\.(toml|lock)|CMakeLists\.txt"

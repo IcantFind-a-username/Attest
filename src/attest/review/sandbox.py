@@ -29,7 +29,7 @@ from attest.review.toolchains import Step, Toolchains
 
 SIDES = ("base", "head")
 RUN_TIMEOUT_S = 180
-STEP_TIMEOUT_S = 900
+STEP_TIMEOUT_S = 1800  # a step that is cut off costs the whole review
 HOME = "/home/dev"  # of the project's code; holds what its package managers fetched
 MEMORY_KIB = 6 * 1024 * 1024
 MAX_SCRIPT_BYTES = 200_000

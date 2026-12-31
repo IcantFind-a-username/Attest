@@ -3349,3 +3349,8 @@ R-01. src/attest/review/investigation.py and sandbox.py, tests/test_investigatio
 Why: a finder runs its script beside caches that its earlier runs filled; a replay compiles afresh and next to other replays. Both correct findings of a review of prometheus were cut off after 180 seconds, on both sides, and were not shown.
 `cpu_s` in the record and the ledger is the processor time of the programs, scripts and agents: the wall time of a review on shared cores says little about another machine.
 Reverse: `script` without `timeout_s`, and no `cpu_s`.
+
+### D-369 — 2026-12-31 — A step of the preparation has half an hour
+R-01. Extends D-362. src/attest/review/sandbox.py and environment.py. A step had 15 minutes.
+Why: a step that is cut off costs the whole review of that project. The Gradle step of okio and the Go build of prometheus were cut off at 15 minutes of wall time on 1.4 shared cores. Evidence limit: whether half an hour is enough for them is not measured yet.
+Reverse: `STEP_TIMEOUT_S = 900` in both files.
