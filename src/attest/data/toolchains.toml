@@ -114,6 +114,9 @@ marker = "Cargo.lock"
 module = "Cargo.toml"
 fetch = "cargo fetch --locked"
 build = """
+# A crate that is only an extension is built by its Python project, which also knows how to link it.
+if grep -qs 'maturin\\|setuptools.rust' pyproject.toml setup.py && [ ! -e src/main.rs ] &&
+  ! grep -q 'bindings *= *"bin"' pyproject.toml; then exit 0; fi
 cargo build --offline
 for part in ${MODULES:-.}; do cargo test --no-run --tests --offline --manifest-path $part/Cargo.toml; done
 """
@@ -125,6 +128,8 @@ module = "Cargo.toml"
 outermost = true
 fetch = "cargo fetch"
 build = """
+if grep -qs 'maturin\\|setuptools.rust' pyproject.toml setup.py && [ ! -e src/main.rs ] &&
+  ! grep -q 'bindings *= *"bin"' pyproject.toml; then exit 0; fi
 cargo build --offline
 for part in ${MODULES:-.}; do cargo test --no-run --tests --offline --manifest-path $part/Cargo.toml; done
 """

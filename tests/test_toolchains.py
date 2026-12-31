@@ -216,6 +216,21 @@ def test_an_extension_is_linked_against_the_python_of_the_project(tmp_path: Path
     assert done.exit_code == 42, done.output
 
 
+@needs("cargo")
+@pytest.mark.parametrize(("more", "built"), [("", False), ('bindings = "bin"', True)])
+def test_a_crate_that_is_only_an_extension_is_left_to_its_python_project(
+    tmp_path: Path, more: str, built: bool
+) -> None:
+    files = {
+        "Cargo.toml": "not a manifest", "lib.rs": "",
+        "pyproject.toml": f'[build-system]\nbuild-backend = "maturin"\n[tool.maturin]\n{more}',
+    }
+    tools = plan(list(files), ["lib.rs"])
+    assert tools.steps[-1].label == "rust project at the root: build"
+    done = Sandbox(trees(tmp_path, files, files), None, tools).prepare("base", tools.steps[-1])
+    assert done.exit_code == (101 if built else 0), done.output
+
+
 def test_head_is_built_from_what_base_left(tmp_path: Path) -> None:
     files = {"same.c": "1", "other.c": "1"}
     place = trees(tmp_path, files, {**files, "other.c": "2"})
