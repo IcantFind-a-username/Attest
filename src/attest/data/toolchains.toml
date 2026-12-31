@@ -241,7 +241,12 @@ runs = { ".php" = "php" }
 
 [[php.projects]]
 marker = "composer.json"
-fetch = "composer install -n --no-progress --no-scripts --no-plugins --ignore-platform-reqs"
+# Composer refuses versions with a known advisory. The code under review needs them all the same,
+# and runs without a network; the older name of the variable is for Composer 2.9 and 2.10.
+fetch = """
+export COMPOSER_NO_BLOCKING=1 COMPOSER_NO_SECURITY_BLOCKING=1
+composer install -n --no-progress --no-scripts --no-plugins --ignore-platform-reqs
+"""
 
 [dotnet]
 files = [".cs", ".fs", ".vb", ".csproj", ".fsproj", ".vbproj", ".razor", ".cshtml"]
