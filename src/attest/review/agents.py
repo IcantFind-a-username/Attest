@@ -27,6 +27,7 @@ from attest.review.sandbox import NETWORK_FILES, QUEUE_DIR, require_sandbox, sys
 HOME = "/home/agent"
 WORK = "/work"
 RENEWABLE_S = 240  # a program renews its own login only when that is about to run out
+USUAL_S = 600  # most sessions are over by then; the few whose token runs out start again
 RENEWAL = threading.Lock()  # one use is enough for all sessions
 
 
@@ -76,7 +77,7 @@ class Agent:
             raise AgentUnavailable(f"cannot read the login of {self.name}") from exc
 
     def await_login(self, needed_s: float, progress: Callable[[str], None]) -> None:
-        """A session cannot renew the token it got, so the token must outlast it. Otherwise wait
+        """A session cannot renew the token it got. When that ends sooner than ``needed_s``, wait
         until the program can renew its login, and use it once, outside and without any task."""
         if not self.login_env:
             return
@@ -142,20 +143,25 @@ class Agent:
         timeout_s: float, progress: Callable[[str], None] = lambda _: None,
         extra: Callable[[], float] = lambda: 0.0,
     ) -> AgentRun:
-        """One session, and once more when it failed and its login was renewed elsewhere meanwhile:
-        that can revoke the token which the session got. ``extra`` is asked again and again how many
-        seconds the session gets on top."""
+        """One session, and once more when it failed because the token that it got ran out or was
+        revoked by a renewal elsewhere. ``extra`` is asked again and again how many seconds the
+        session gets on top."""
         try:
             for _ in range(2):
-                self.await_login(timeout_s, progress)
+                self.await_login(min(timeout_s, USUAL_S), progress)
                 environment = self.environment()
                 ended = self._session(
                     environment, self.command(workspace, prompt, reads, queue), log,
                     lambda: timeout_s + extra(),
                 )
-                if not ended.exit_code or ended.timed_out or environment == self.environment():
+                if not ended.exit_code or ended.timed_out:
                     break
-                progress(f"the login of {self.name} was renewed elsewhere during a session")
+                if environment != self.environment():
+                    progress(f"the login of {self.name} was renewed elsewhere during a session")
+                elif self.login_env and self._token()[1] < 60:
+                    progress(f"the login of {self.name} ran out during a session")
+                else:
+                    break
             return ended
         except AgentUnavailable as exc:
             return AgentRun(1, 0.0, {}, error=str(exc))

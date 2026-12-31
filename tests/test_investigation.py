@@ -377,6 +377,31 @@ def test_a_session_whose_token_was_revoked_by_a_renewal_elsewhere_starts_again(
     assert (work / "used").read_text() == "a1\na2\na2\n"
 
 
+def test_a_session_does_not_wait_for_a_login_that_lasts_long_enough_for_most(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    given, work, queue = token_agent(tmp_path, 10), tmp_path / "work", tmp_path / "queue"
+    for path in (work, queue):
+        path.mkdir()
+    given.program.write_text('#!/bin/sh\necho $TOKEN >> used\ntest $TOKEN = a2\n')
+
+    def token(_: Agent) -> tuple[str, float]:  # it runs out while the first session runs
+        if (work / "renewed").exists():
+            return "a2", 28800.0
+        return "a1", 0.0 if (work / "used").exists() else 700.0
+
+    def renew(self: Agent, needed_s: float, progress: object) -> None:
+        if self._token()[1] < needed_s:
+            (work / "renewed").touch()
+
+    monkeypatch.setattr(Agent, "_token", token)
+    monkeypatch.setattr(Agent, "await_login", renew)
+    said: list[str] = []
+    ended = given.run(work, "p", {}, queue, tmp_path / "log", 3600, said.append)
+    assert (ended.exit_code, (work / "used").read_text()) == (0, "a1\na2\n")
+    assert said == ["the login of scripted ran out during a session"]
+
+
 def test_a_session_waits_until_the_login_can_be_renewed_and_outlasts_it(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -3333,3 +3333,8 @@ Steps on base write to a home that stays; steps and scripts of head write to a l
 Of a pnpm workspace only the changed packages and what they need are built. A crate that is only an extension is left to its Python project.
 Why: preparing took 866 seconds in cats-parse, and okio lost 1064 seconds to builds after its fetching had been cut off; prometheus' web build failed in a package that the change does not touch.
 Evidence limit: the time that the kept folder saves is not measured. Reverse: `Sandbox` without `home` and `earlier`.
+
+### D-366 — 2026-12-31 — A session starts when the login lasts ten more minutes
+R-01. src/attest/review/agents.py, tests/test_investigation.py. Before, a login had to outlast the time limit of a session, one hour. A session whose login runs out starts again once with a renewed one.
+Why: a review of spdlog stood still because the login ended in 59 minutes; the login can be renewed only in its last minutes, so the wait would have been 55 minutes. Finder sessions of 2026-12-31 took 590 and 705 seconds with builds on the same cores.
+Reverse: pass the whole time limit to `await_login`.
