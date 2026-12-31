@@ -205,7 +205,8 @@ cat > ~/quiet <<'END'
 -Dmaven.javadoc.skip -Dmaven.source.skip -Dgpg.skip -Dspotbugs.skip -Dpmd.skip -DskipITs
 END
 [ "$MODULES" != ". " ] || MODULES=  # the root alone would build nothing below it
-mvn $(cat ~/quiet) ${MODULES:+-am -pl $(echo $MODULES | tr " " ,)} test
+# surefire fetches what runs the tests only when a class matches; none of its tests is run
+mvn $(cat ~/quiet) "-Dtest=*#attestNone" ${MODULES:+-am -pl $(echo $MODULES | tr " " ,)} test
 """
 build = """
 [ "$MODULES" != ". " ] || MODULES=
