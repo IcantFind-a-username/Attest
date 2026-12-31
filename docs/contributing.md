@@ -150,6 +150,20 @@ offsets.py:6  zone(1) vs zone(1.0)  lost_agreement (base: same repr, head: value
 `attest investigate` lets command-line agents search a committed change. It uses the operator's own login, so it needs no API
 key and has no entry in the spend ledger. It needs Linux with `bwrap`; Docker is not used.
 
+On macOS, run it and its tests in a virtual machine with Ubuntu 24.04, with the clone on the machine's own disk; natively it refuses, because
+nothing else there isolates the project's code. Ubuntu 24.04 forbids `bwrap` its namespaces until a profile allows them. Install
+`bubblewrap`, write this to `/etc/apparmor.d/bwrap`, and run `sudo apparmor_parser -r /etc/apparmor.d/bwrap`:
+
+```text
+abi <abi/4.0>,
+include <tunables/global>
+profile bwrap /usr/bin/bwrap flags=(unconfined) {
+  userns,
+}
+```
+
+`bwrap --unshare-all --ro-bind / / true` then ends without a message. So far this was done on x86-64 only, never on an ARM processor.
+
 ```bash
 .venv/bin/attest --repo /path/to/project investigate --base main
 ```
