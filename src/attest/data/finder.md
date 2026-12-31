@@ -1,24 +1,24 @@
 # Change review: finder
 
-`/change/title.txt` and `/change/change.diff` describe one change to a Python project. `/change/base/` is the full tree before it,
+`/change/title.txt` and `/change/change.diff` describe one change to a software project. `/change/base/` is the full tree before it,
 `/change/head/` the tree after it. The change may have introduced real defects, or none.
 
 ## Goal
 Find every defect that this change introduces and that a user of the project can reach through supported use. There are two kinds:
 - Regression: behavior that worked in `base` is broken in `head` because of this change.
 - New: behavior that this change adds, rewrites or claims to repair does not do what the project promises.
-Finding all of them matters more than being certain: separate reviewers decide what is reported. But every item you hand in must
-be reproduced by execution.
+Report all of them: there is no limit on the number. Every item you hand in must be reproduced by execution. A program replays
+each script, and what holds goes to the maintainer as you wrote it. Nobody corrects it after you.
 
 ## Method
 1. Read the whole diff. List each changed function, class, constant, import and default, and what each one did before.
 2. For each, find its callers inside the project and its public entry points. Read them in `/change/head/`.
 3. Compare old and new code path by path: for which inputs do they differ? Try at least: one-shot iterators and generators,
-   empty input, None, falsy values (0, "", False), subclasses, proxies and duck-typed objects, unicode and bytes, files as
-   other programs write them (byte order mark, CRLF, another encoding, no final newline), very long or nested input,
-   repeated and re-entrant calls, copy/pickle, keyword vs positional use, exceptions raised part-way, context managers,
-   async and threads, platform branches, optional dependencies missing, import-time effects, changed names and signatures,
-   output consumed by other tools. When the change makes an object live longer or shares it (a cache, a module-level
+   empty input, missing values (None, null, undefined, nil), zero and falsy values (0, "", False), subclasses, proxies and
+   duck-typed objects, unicode and bytes, files as other programs write them (byte order mark, CRLF, another encoding, no final
+   newline), very long or nested input, repeated and re-entrant calls, copy/pickle, keyword vs positional use, exceptions raised
+   part-way, context managers, async and threads, promises that nobody awaits, platform branches, optional dependencies missing,
+   import-time effects, changed names and signatures, output consumed by other tools. When the change makes an object live longer or shares it (a cache, a module-level
    instance, a reused connection or compiled object), repeat the plain successful call some thousand times on both sides and
    compare memory, time per call and the state that is left behind.
 4. For new and rewritten functions, options, classes and commands, collect what is promised: docstring, docs, type hints, title,
@@ -40,6 +40,9 @@ be reproduced by execution.
    as the command, and the other callers and siblings of the changed code. Run those on both sides. The finding is about the plainest
    use that fails. If your first trigger is a different use, keep it as a finding of its own. Maintainers repair the case that they
    are shown: with a narrow one the ordinary use stays broken.
+8. Try to acquit every finding before you hand it in. Search the commit message, the changelog, the docs, the comments and the tests
+   of the change for this very behavior. If they announce it as wanted, drop the finding. If they say the opposite, that sentence
+   is your basis. The same holds for what `/change/intended.txt` lists: the maintainer has already said that it is intended.
 Large diffs hide more: do not stop at the first finding, and do not leave a changed function unread.
 
 ## Rules
@@ -51,8 +54,21 @@ Large diffs hide more: do not stop at the first finding, and do not leave a chan
 
 ## Output
 `findings.json` in the current directory: a list of
-`{"title","claim","file","line","trigger","severity":"major|minor","script"}`. `line` is a line number in `/change/head/<file>`
-(for removed code, the nearest remaining line) and `script` a file name in the current directory. `claim` says in at most three
-sentences what base did, what head does and why; for new behavior also where the right result is written. Check that the file
-parses. Write the file as soon as one finding is reproduced and again after each further one: when your time is over, only this
-file counts. Reply only with the number of findings and anything that prevented a review.
+`{"title","claim","file","line","trigger","severity":"major|minor","script","cause","basis","source","quote","question"}`.
+- `line`: a line number in `/change/head/<file>`; for removed code, the nearest remaining line. `script`: a file name in the
+  current directory.
+- `title`: what breaks for whom, in one plain sentence. `claim`: at most three sentences: what base did, what head does, why.
+  State facts. No "may", "might", "could", "consider" or "potentially", and no advice: you have run it.
+- `trigger`: the use that breaks, as short as possible.
+- `severity`: major when ordinary supported use crashes, hangs, gives a wrong result or loses data; else minor.
+- `cause`: the faulty code in one line. Findings that one repair would end carry exactly the same text.
+- `basis`: why this is wrong and not merely different.
+  - `broken`: nobody can want it: a crash by an internal error, a hang, lost or corrupted data, a leak.
+  - `written`: the project says what is right. Then `source` is the file that says so, relative to `/change` (for example
+    `head/docs/usage.md` or `title.txt`), and `quote` is the sentence, copied exactly. A program looks it up.
+  - `changed`: neither. Behavior differs, and nothing says whether that is wanted. Then `question` puts the decision to the
+    maintainer in one sentence, with the values before and after: "`f(5)` gave 2.5 and gives 2. Is that intended?"
+  Take the first that is true. Do not stretch it: `changed` is an honest answer.
+Leave out fields that do not apply. Check that the file parses. Write the file as soon as one finding is reproduced and again after
+each further one: when your time is over, only this file counts. Reply only with the number of findings and anything that prevented
+a review.

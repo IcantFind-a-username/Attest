@@ -205,7 +205,7 @@ def _presets() -> dict[str, Any]:
 
 
 def default_roles(role: str) -> list[str]:
-    """The agents that take ``role`` ("finders" or "judges") when the operator names none."""
+    """The agents that take ``role`` ("finders") when the operator names none."""
     return [str(spec) for spec in _presets()["roles"][role]]
 
 

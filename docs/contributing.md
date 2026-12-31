@@ -159,39 +159,39 @@ network and foreign code apart: build tools and dependencies are fetched as read
 without network. A package without a wheel is left out and named. If the build fails or compiled sources changed, the review says
 so and is `INCOMPLETE`. System libraries that a package needs must be on the machine.
 
-1. Two finders each read the diff and both trees and hand in findings with a standalone script. A finding is a regression, or
-   new behavior that does not do what the project promises.
-   When a service ends a finder's session early, for example because it takes the change for an attack, its findings are kept
-   and the other agent reads the change as well.
+1. A finder reads the diff and both trees and hands in findings, each with a standalone script. A finding is a regression, or
+   new behavior that does not do what the project promises. It names its cause and what it rests on: a sentence of the project,
+   a plain breakdown (a crash, a hang, lost data), or only the fact that something behaves differently now.
 2. Attest replays every script three times on base and three times on head, without network or secrets. Head must fail
    every time. Base must pass every time (a regression) or fail every time in a different way (new behavior). A script that
    hits the time limit is named as a gap.
-3. Two judges who do not see each other answer six questions about each finding that is left. A finding is dropped only when
-   both deny the same kind of fact: that the script shows what it says, or that this change is the cause.
-4. In a fresh session that does not know those answers, each judge weighs every other finding: the sentence of the project that
-   the report rests on, the best text against it, the comment with which a maintainer would close it, and how many of 100
-   maintainers would repair it. Findings with one root cause become one alert, led by the heaviest. It is an alert
-   when each judge says at least 60, the mean is 75 or more if one of them would not have reported it in step 3, and at least
-   one of them saw harm in it. It is printed with its sentence and the best objection.
-   What is reproduced but weighs less is listed apart and is no alert. When the service of another judge ends its session, the
-   first judge also fills that seat in a session of its own; nobody fills the seat of the first. Everything stays in `.attest/investigations/<task>/` of the
-   reviewed project.
+3. Attest looks up the sentence in the file that the finding names. If it is not there, the finding rests on nothing but the
+   difference.
+4. Findings with one cause become one entry. All its members are listed, and there is no limit on the number of entries.
+
+No model takes part in steps 2 to 4. The output has two parts:
+
+- **BUGS**: when it breaks, how it breaks, the sentence that promises otherwise, and the command that reproduces it.
+- **YOUR DECISION**: behavior that changed while nothing says whether that is wanted. `attest investigate --intended N` answers
+  question N of the last review with yes. The answer is kept in `.attest/intended.json`, and the question is not asked again as
+  long as the line that it is about reads the same.
+
+Minor findings are only counted. Everything stays in `.attest/investigations/<task>/` of the reviewed project.
 
 The same command goes on with a review that was stopped, for example by Ctrl-C or a restart: sessions and replays that had ended
 are used as they are, whatever they said. A finished review is not reused, and other agents, prompts or commits start a new one.
 
-A role that crashes, runs out of time or skips a finding makes the review `INCOMPLETE` (exit code 3); it never counts as silence.
-Agents and default models are in `src/attest/data/agents.toml`; `--finder` and `--judge` take `AGENT[:MODEL[:EFFORT]]` and can be
-repeated. When an agent's login would end during a session, the review waits until it can be renewed and says so. An agent sees
-the system libraries, its program, its login file, the change and its own folder. Its shell commands have no network, and
-project code runs only in Attest's sandbox.
+A finder that crashes or runs out of time makes the review unfinished (exit code 3), and the output says so; it never counts as
+silence. `--finder AGENT[:MODEL[:EFFORT]]` can be repeated: more finders search side by side, and one takes over when the service
+of another ends its session. Agents and default models are in `src/attest/data/agents.toml`. When an agent's login would end
+during a session, the review waits until it can be renewed and says so. An agent sees the system libraries, its program, its
+login file, the change and its own folder. Its shell commands have no network, and project code runs only in Attest's sandbox.
 
-The output is reproduced and reviewed, not certified: there is no receipt, and nothing is posted to a pull request. Two judges
-that agree are not independent evidence, and the certificate rules do not cover its alerts.
-On 32 unused upstream changes it alerted on all 15 known major and 6 of 11 known minor defects, and 127 of its 135 alerts were
-right. The target is 85% of the major defects and 99.5% right alerts, so the second half is not met. The sample, the intervals
-and the limits are in the [record](acceptance/2026-12-31-investigation-fourth-batch.md), which also names the earlier ones. The
-least weight of 60 from each judge and the question of harm in step 4 are newer and have not been measured on unused changes.
+There is no receipt, and nothing is posted to a pull request. On 72 upstream changes that were also used for development, the
+stored findings of one finder give 196 entries when they are put together by place: 153 right, 2 wrong, 3 undecided, 38 not
+checked. They hit 29 of 33 known major defects. The instructions of the finder, the grouping by cause and the two parts are newer
+and not measured. The [record](acceptance/2026-12-31-investigation-fourth-batch.md) on unused changes is about the earlier
+version with two finders and two judges.
 
 ## Development
 

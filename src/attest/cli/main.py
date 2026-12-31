@@ -697,7 +697,15 @@ def cmd_investigate(args: argparse.Namespace) -> int:
     from attest.review.sandbox import Interpreter, SandboxUnavailable, local_interpreter
 
     repo = Path(args.repo).resolve()
-    if args.base.startswith("-") or args.head.startswith("-"):
+    if args.intended is not None:
+        try:
+            asked = investigation.intended(repo, args.intended)
+        except investigation.InvestigationError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        print(f"kept, not asked again: {asked}")
+        return 0
+    if not args.base or args.base.startswith("-") or args.head.startswith("-"):
         print("error: --base and --head take a commit, branch or tag", file=sys.stderr)
         return 2
     head = resolve_full_sha(repo, args.head)
@@ -716,7 +724,6 @@ def cmd_investigate(args: argparse.Namespace) -> int:
         result = investigation.investigate(
             repo, base_sha=base, head_sha=head,
             finders=[load_agent(spec) for spec in args.finder or default_roles("finders")],
-            judges=[load_agent(spec) for spec in args.judge or default_roles("judges")],
             interpreter=Interpreter.inspect(python) if python
             else prepare(repo, base, head, progress),
             timeout_s=args.agent_timeout, progress=progress,
@@ -784,9 +791,9 @@ def main(argv: list[str] | None = None) -> int:
     p_inv = sub.add_parser(
         "investigate",
         help="review a committed change with command-line agents logged in on this machine "
-        "(local and opt-in: reproduced and reviewed, not certified, posts nothing)",
+        "(local and opt-in: every finding comes with a script that fails, nothing is posted)",
     )
-    p_inv.add_argument("--base", required=True, help="the change starts at the merge base with REF")
+    p_inv.add_argument("--base", default=None, help="the change starts at the merge base with REF")
     p_inv.add_argument("--head", default="HEAD")
     p_inv.add_argument(
         "--python", default=None,
@@ -797,7 +804,8 @@ def main(argv: list[str] | None = None) -> int:
         "--finder", action="append", metavar="AGENT[:MODEL[:EFFORT]]", help="repeat for several"
     )
     p_inv.add_argument(
-        "--judge", action="append", metavar="AGENT[:MODEL[:EFFORT]]", help="at least two"
+        "--intended", type=int, default=None, metavar="N",
+        help="answer question N of the last review with yes; it is not asked again",
     )
     p_inv.add_argument(
         "--agent-timeout", type=_positive_finite, default=3600.0, help="seconds per agent"

@@ -3296,3 +3296,9 @@ Evidence limit: chosen after seeing these alerts, and three alerts lead with a f
 R-01. src/attest/review/investigation.py (`read_findings`) and tests/test_investigation.py. The limit stays, and a review that dropped something still ends incomplete.
 Why: the findings after the 40th were dropped by their place in the list. 6 of 300 stored finder sessions were over the limit and lost 23 findings marked major while minor ones stayed; with this rule they lose none.
 Evidence limit: whether one of the 23 was a known defect was looked up for one review only (it was not). Reverse: drop by place again.
+
+### D-360 — 2026-12-31 — One finder and no judges; no limit on the number of findings; two kinds of output
+R-01, owner's words of 2026-12-31. Replaces D-347, D-355 and D-358. src/attest/review/investigation.py, src/attest/data/finder.md and agents.toml, `attest investigate`, tests/test_investigation.py and docs/contributing.md. `--judge` is gone, `--intended N` is new.
+Bugs rest on a breakdown or on a sentence that the machine finds in the tree; everything else that replays is a question to the maintainer. An answered question is not asked again. Findings of one cause are one entry with all members listed. The cap of three on the certified path stays until that path carries these findings.
+Why: on the stored reviews of 72 changes a cap of three removed 51 right entries and no wrong one, and 12 changes had more than three right ones. One finder alone hits 31 of 34 known major defects, with both judges 27. Both judges had marked 4 of 11 wrong or undecided findings as a mere change, but only 20 of about 240 right ones. Grouping by nearness put 40 different causes together; grouping by the finder's own cause is not measured.
+Evidence limit: development data, 38 of 196 entries unchecked, and the finder's new instructions have not run on them. Reverse: restore judge.md, weigh.md and the module of `33fe5f5`.

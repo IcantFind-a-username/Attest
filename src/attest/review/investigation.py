@@ -1,17 +1,17 @@
-"""Agent-led review of one committed change: find, replay, judge, weigh, report.
+"""Agent-led review of one committed change: find, replay, sort, report.
 
-Finders search the change with full access to both trees. This process, not a model, replays each
-script three times per side. Two judges who do not see each other then try to break what is left.
-In a fresh session that does not know the verdicts, each of them weighs how many of 100 maintainers
-would want the repair. A finding is an alert when the replay is clean, neither a fact nor the harm
-is denied by all judges, and every judge gives it enough weight; the mean has to be higher when a
-judge would not report it.
+A strong finder searches the change with full access to both trees. What it says is not believed:
+this process replays each script three times per side, looks up the sentence that a finding rests on
+in the tree, and puts together what has one cause. No model takes part in any of that.
+
+A finding that replays is a bug when the project says in writing what is right, or when what
+happens is a plain breakdown. When behavior only changed and nothing says whether that was wanted,
+it is a question to the maintainer, whose answer is kept. Nothing is cut to a number.
 
 A review that is stopped leaves its finished sessions and replays behind. The same command goes on
 from there: what has ended is never done again, whatever it said.
 
-The result is reproduced and reviewed. It is not certified: it carries no receipt, and nothing in
-this module posts to a pull request.
+The result carries no receipt, and nothing in this module posts to a pull request.
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ import fcntl
 import hashlib
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import time
@@ -40,20 +41,17 @@ from attest.review.sandbox import (
     Sandbox,
     broker,
     export_tree,
+    local_interpreter,
 )
 
-SCHEMA = "attest.investigation.v3"
+SCHEMA = "attest.investigation.v4"
 REPLAYS = 3
 MAX_FINDINGS_PER_FINDER = 40
-QUESTIONS = ("reproduced", "supported", "expected_right", "caused", "unintended", "harm")
-# What a judge can settle by running code. The other questions ask what the project means.
-FACTS = ("reproduced", "caused")
-IMPACTS = ("major", "minor", "rare")
+# What a finding rests on: a sentence of the project, a breakdown that nobody can want, or nothing
+# but the fact that something behaves differently now.
 BASES = ("written", "broken", "changed")
-# Of 100 maintainers, from every judge: one does not make up for another who expects many to close
-# it. The second one is the mean for a finding that a judge would not report: a "no" to one of the
-# questions does not end it, but it has to weigh more.
-LEAST_WEIGHT, LEAST_MEAN_DISPUTED = 60, 75
+MIN_QUOTE = 10  # characters
+ANSWERS = Path(".attest", "intended.json")
 
 
 class InvestigationError(RuntimeError):
@@ -71,33 +69,17 @@ class Finding:
     trigger: str
     severity: str
     script: str  # the source text
+    text: str = ""  # of the line that the finding names
+    cause: str = ""
+    basis: str = "changed"
+    source: str = ""  # with the basis "written": the file, and the sentence that is in it
+    quote: str = ""
+    question: str = ""  # to the maintainer, with the basis "changed"
     kind: str = "regression"  # or "new": wrong behavior that base did not have yet
     replay: dict[str, list[int]] = field(default_factory=dict)
     failure: str = ""
     base_failure: str = ""  # only for the kind "new"
     valid: bool = False
-    verdicts: list[dict[str, Any]] = field(default_factory=list)
-    endorsed: bool = False
-    weights: list[dict[str, Any]] = field(default_factory=list)
-
-    @property
-    def impact(self) -> str:
-        """The lowest impact any judge gave."""
-        given = [IMPACTS.index(v["impact"]) for v in self.verdicts]
-        return IMPACTS[max(given)] if given else self.severity
-
-    @property
-    def weight(self) -> float | None:
-        """How many of 100 maintainers would want the repair, on the mean of the judges."""
-        given = [w["repair"] for w in self.weights]
-        return sum(given) / len(given) if given else None
-
-    @property
-    def alarming(self) -> bool:
-        if self.weight is None or not any(v["harm"] for v in self.verdicts):
-            return False
-        each = all(w["repair"] >= LEAST_WEIGHT for w in self.weights)
-        return each and (self.endorsed or self.weight >= LEAST_MEAN_DISPUTED)
 
 
 @dataclass
@@ -106,13 +88,15 @@ class Investigation:
     base_sha: str
     head_sha: str
     findings: list[Finding] = field(default_factory=list)
-    # finding ids by root cause, the clearest first
-    alerts: list[list[str]] = field(default_factory=list)
-    # endorsed by every judge or of some weight, but not enough for an alert
-    unsure: list[list[str]] = field(default_factory=list)
+    # finding ids by cause, the one that speaks for the others first
+    bugs: list[list[str]] = field(default_factory=list)
+    questions: list[list[str]] = field(default_factory=list)
+    minor: list[str] = field(default_factory=list)
+    answered: list[str] = field(default_factory=list)  # questions that the maintainer settled
     roles: list[dict[str, Any]] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
     elapsed_s: float = 0.0
+    command: str = ""  # reproduces a finding, with its script in the place of {}
     resumed: bool = False  # a stopped review that went on; elapsed_s counts from there
 
     @property
@@ -148,7 +132,7 @@ def _load_list(path: Path) -> list[dict[str, Any]]:
     return data
 
 
-def read_findings(workspace: Path, finder: str) -> tuple[list[Finding], list[str]]:
+def read_findings(workspace: Path, finder: str, change: Path) -> tuple[list[Finding], list[str]]:
     """The usable findings a finder handed in, and what was dropped and why."""
     findings: list[Finding] = []
     dropped: list[str] = []
@@ -167,12 +151,25 @@ def read_findings(workspace: Path, finder: str) -> tuple[list[Finding], list[str
             texts = {key: str(item[key]).strip() for key in ("title", "claim", "file", "trigger")}
             if not all(texts[key] for key in ("title", "claim", "file")):
                 raise ValueError("an empty field")
-            findings.append(Finding(
-                id=f"{finder}-{number}", finder=finder, line=int(item["line"]),
+            if item["basis"] not in BASES:
+                raise ValueError("no basis")
+            given = {key: str(item.get(key) or "") for key in ("cause", "question")}
+            line = int(item["line"])
+            finding = Finding(
+                id=f"{finder}-{number}", finder=finder, line=line,
                 severity="major" if item["severity"] == "major" else "minor",
-                script=script.read_text(encoding="utf-8"), title=texts["title"],
-                claim=texts["claim"], file=texts["file"], trigger=texts["trigger"],
-            ))
+                script=script.read_text(encoding="utf-8"), basis=item["basis"],
+                text=_line(change, texts["file"], line), **texts,
+                **{key: _one_line(value) for key, value in given.items()},
+            )
+            if finding.basis == "written":
+                source, quote = str(item.get("source")), str(item.get("quote") or "")
+                if _quoted(change, source, quote):
+                    finding.source = source.removeprefix("/change/")
+                    finding.quote = _one_line(quote)
+                else:
+                    finding.basis = "changed"
+            findings.append(finding)
         except (KeyError, TypeError, ValueError) as exc:
             dropped.append(f"{finder}: finding {number} dropped: {type(exc).__name__}: {exc}")
     return findings, dropped
@@ -207,91 +204,76 @@ def _last_line(text: str) -> str:
     return (text.strip().splitlines() or [""])[-1]
 
 
-def _one_each(path: Path, expected: Sequence[str]) -> dict[str, dict[str, Any]]:
-    """One answer per finding, or an error: nothing passes by omission."""
-    answers: dict[str, dict[str, Any]] = {}
-    for item in _load_list(path):
-        name = str(item.get("id"))
-        if name in answers or name not in expected:
-            raise ValueError(f"an unexpected or repeated answer for {name}")
-        answers[name] = item
-    if missing := set(expected) - set(answers):
-        raise ValueError(f"no answer for {', '.join(sorted(missing))}")
-    return answers
+def _inside(change: Path, file: str) -> str:
+    """The text of a file of the change, or nothing."""
+    path = (change / file.removeprefix("/change/")).resolve()
+    if not path.is_relative_to(change.resolve()) or not path.is_file():
+        return ""
+    return path.read_text(encoding="utf-8", errors="replace")
 
 
-def read_verdicts(workspace: Path, expected: Sequence[str]) -> dict[str, dict[str, Any]]:
-    verdicts = _one_each(workspace / "verdicts.json", expected)
-    for name, item in verdicts.items():
-        if any(type(item.get(key)) is not bool for key in (*QUESTIONS, "report")):
-            raise ValueError(f"an incomplete verdict for {name}")
-        if item.get("impact") not in IMPACTS:
-            raise ValueError(f"no impact for {name}")
-    return verdicts
-
-
-def read_weights(
-    workspace: Path, expected: Sequence[str], change: Path
-) -> dict[str, dict[str, Any]]:
-    weights = _one_each(workspace / "weights.json", expected)
-    for name, item in weights.items():
-        if type(item.get("repair")) is not int or not 0 <= item["repair"] <= 100:
-            raise ValueError(f"no weight for {name}")
-        if item.get("basis") not in BASES:
-            raise ValueError(f"no basis for {name}")
-        item["quoted"] = _quoted(change, str(item.get("file")), str(item.get("quote") or ""))
-    return weights
+def _line(change: Path, file: str, number: int) -> str:
+    return dict(enumerate(_inside(change, f"head/{file}").splitlines(), 1)).get(number, "").strip()
 
 
 def _quoted(change: Path, file: str, quote: str) -> bool:
-    """Whether the quote stands in that file of the change, whatever the line breaks."""
-    path = (change / file).resolve()
-    if not quote.strip() or not path.is_relative_to(change.resolve()) or not path.is_file():
-        return False
-    return _one_line(quote) in _one_line(path.read_text(encoding="utf-8", errors="replace"))
+    """Whether the quote, more than a word, is in that file. Line breaks may differ."""
+    text = _one_line(quote)
+    return len(text) >= MIN_QUOTE and text in _one_line(_inside(change, file))
 
 
 def _one_line(text: str) -> str:
     return " ".join(text.split())
 
 
-def endorsed(verdict: dict[str, Any]) -> bool:
-    return verdict["report"] is True and all(verdict[key] is True for key in QUESTIONS)
+def by_cause(findings: Sequence[Finding]) -> list[list[Finding]]:
+    """The findings of one cause together: a finder names the cause of its own ones, and a line that
+    two finders name is one cause. All of them are kept, so a wrong name hides nothing."""
+    shared: dict[tuple[str, ...], list[Finding]] = {}
+    for f in findings:
+        cause = " ".join(f.cause.casefold().split())
+        shared.setdefault((f.finder, cause or f.id), []).append(f)
+        shared.setdefault(("", f.file, str(f.line)), []).append(f)
+    group = {f.id: [f] for f in findings}
+    for (finder, *_), members in shared.items():
+        if not finder and len({f.finder for f in members}) == 1:
+            continue
+        for f in members[1:]:
+            one, other = group[members[0].id], group[f.id]
+            if one is not other:
+                one += other
+                group.update({member.id: one for member in other})
+    groups = list({id(members): members for members in group.values()}.values())
+    for members in groups:  # a bug speaks for the others, before all one in what worked
+        members.sort(key=lambda f: (f.basis == "changed", f.kind == "new"))
+    return sorted(groups, key=lambda members: -len(members))
 
 
-def denied(finding: Finding) -> bool:
-    """Whether all judges say that the script does not show it, or that base did it already."""
-    return any(all(verdict[key] is False for verdict in finding.verdicts) for key in FACTS)
+def _answers(repo: Path) -> list[dict[str, Any]]:
+    path = repo / ANSWERS
+    return _load_list(path) if path.exists() else []
 
 
-def group_alerts(findings: Sequence[Finding]) -> list[list[str]]:
-    """One alert per root cause. Findings that any judge put in one group are one alert, which
-    lists all of them, so a wrong grouping hides no finding. Of those that are an alert by
-    themselves, the one with the most weight speaks for the others."""
-    parent = {f.id: f.id for f in findings}
-
-    def root(name: str) -> str:
-        while parent[name] != name:
-            name = parent[name]
-        return name
-
-    seen: dict[tuple[int, str], str] = {}
-    for finding in findings:
-        for judge, verdict in enumerate(finding.verdicts):
-            if verdict.get("group") is None:
-                continue
-            first = seen.setdefault((judge, str(verdict["group"])), finding.id)
-            parent[root(finding.id)] = root(first)
-    groups: dict[str, list[Finding]] = {}
-    for finding in findings:
-        groups.setdefault(root(finding.id), []).append(finding)
-    ranked = [
-        sorted(group, key=lambda f: (
-            not f.alarming, -(f.weight or 0), IMPACTS.index(f.impact), len(f.script)
-        )) for group in groups.values()
+def intended(repo: Path, number: int) -> str:
+    """Keep the maintainer's word that question ``number`` of the last review asks about something
+    intended. It is not asked again as long as the line that it is about reads the same."""
+    done = sorted((repo / ".attest" / "investigations").glob("*/investigation.json"))
+    last = json.loads(done[-1].read_text(encoding="utf-8")) if done else {}
+    groups = last.get("questions", []) if last.get("schema") == SCHEMA else []
+    if not 1 <= number <= len(groups):
+        raise InvestigationError(f"the last review asked no question {number}")
+    asked = {f["id"]: f for f in last["findings"]}
+    kept = _answers(repo)
+    kept += [
+        {"file": f["file"], "text": f["text"], "question": _question(Finding(**f))}
+        for f in (asked[name] for name in groups[number - 1])
     ]
-    ranked.sort(key=lambda group: IMPACTS.index(group[0].impact))
-    return [[f.id for f in group] for group in ranked]
+    _store(repo / ANSWERS, kept)
+    return str(kept[-len(groups[number - 1])]["question"])
+
+
+def _question(finding: Finding) -> str:
+    return finding.question or f"{finding.title}: is that intended?"
 
 
 class _Runner:
@@ -362,7 +344,7 @@ class _Runner:
             workspace, run = self.role(place, agent, _prompt("finder.md"), {})
             trouble = self.trouble(place, run)
             try:
-                findings, dropped = read_findings(workspace, place)
+                findings, dropped = read_findings(workspace, place, self.change)
             except (OSError, ValueError) as exc:
                 trouble.append(f"{place}: no usable result: {exc}")
             else:
@@ -376,65 +358,6 @@ class _Runner:
             self.progress(f"{place}: {agent.label} did not finish")
         self.result.problems += problems
         return found
-
-    def ask(
-        self, role: str, judges: Sequence[Agent], findings: Sequence[Finding],
-        read: Callable[[Path, Sequence[str]], dict[str, dict[str, Any]]],
-    ) -> dict[str, dict[str, dict[str, Any]]] | None:
-        """What every judge answers on every finding, in sessions that do not see each other. When
-        the service of another judge ends its session, the first one, the stricter, also fills that
-        seat, in a session of its own. None when a seat gave no usable answer."""
-        listed = [{
-            "id": f.id, "kind": f.kind, "title": f.title, "claim": f.claim, "file": f.file,
-            "line": f.line, "trigger": f.trigger, "script": f"{f.id}.py",
-            "head_output": f.failure, "base_output": f.base_failure,
-            **({"corrections": [text for v in f.verdicts if (text := v.get("correction"))]}
-               if f.verdicts else {}),
-        } for f in findings]
-        files = {
-            "findings.json": json.dumps(listed, ensure_ascii=False, indent=1),
-            **{f"{f.id}.py": f.script for f in findings},
-        }
-
-        def answer(place: str, agent: Agent) -> dict[str, dict[str, Any]] | None:
-            workspace, run = self.role(place, agent, _prompt(f"{role}.md"), files)
-            trouble = self.trouble(place, run)
-            try:
-                values = read(workspace, [f.id for f in findings])
-            except (OSError, ValueError) as exc:
-                if trouble and not run.timed_out and agent is not judges[0]:
-                    self.progress(f"{place}: {agent.label} did not finish")
-                    return answer(f"{place}-2", judges[0])
-                trouble.append(f"{place}: no usable result: {exc}")
-                values = None
-            self.result.problems += trouble
-            return values
-
-        names = [f"{role}{n}" for n in range(1, len(judges) + 1)]
-        with ThreadPoolExecutor(len(judges)) as pool:
-            answers = dict(zip(names, pool.map(answer, names, judges), strict=True))
-        given = {name: values for name, values in answers.items() if values is not None}
-        return given if len(given) == len(judges) else None
-
-    def rule(self, judges: Sequence[Agent], findings: Sequence[Finding]) -> None:
-        """A round in which a judge gave no usable answer endorses nothing and weighs nothing."""
-        verdicts = self.ask("judge", judges, findings, read_verdicts)
-        if verdicts is None:
-            return
-        for f in findings:
-            f.verdicts = [{**given[f.id], "judge": name} for name, given in verdicts.items()]
-            f.endorsed = all(map(endorsed, f.verdicts))
-        findings = [f for f in findings if not denied(f)]
-        if not findings:
-            return
-        self.progress(f"weighing {len(findings)} finding(s)")
-        weights = self.ask(
-            "weigh", judges, findings, lambda place, ids: read_weights(place, ids, self.change)
-        )
-        if weights is None:
-            return
-        for f in findings:
-            f.weights = [{**given[f.id], "judge": name} for name, given in weights.items()]
 
 
 def _open_record(repo: Path, task_id: str, plan: dict[str, Any]) -> tuple[Path, int, bool]:
@@ -468,25 +391,25 @@ def investigate(
     base_sha: str,
     head_sha: str,
     finders: Sequence[Agent],
-    judges: Sequence[Agent],
     interpreter: Interpreter,
     timeout_s: float,
     progress: Callable[[str], None] = lambda _: None,
 ) -> Investigation:
     """Review ``base_sha..head_sha``. Raises when no finder produced a result."""
-    if not finders or len(judges) < 2:
-        raise InvestigationError("at least one finder and two judges are needed")
+    if not finders:
+        raise InvestigationError("a finder is needed")
     started = time.monotonic()
-    rules = [_prompt(name) for name in ("finder.md", "judge.md", "weigh.md")]
-    rules.append(Path(__file__).read_text(encoding="utf-8"))
+    rules = [_prompt("finder.md"), Path(__file__).read_text(encoding="utf-8")]
+    answers = _answers(repo)
     record, lock, resumed = _open_record(repo, make_task_id(f"{base_sha}:{head_sha}"), {
         "base_sha": base_sha, "head_sha": head_sha, "timeout_s": timeout_s,
-        "finders": [a.label for a in finders], "judges": [a.label for a in judges],
-        "interpreter": asdict(interpreter),
+        "finders": [a.label for a in finders], "interpreter": asdict(interpreter),
+        "answers": answers,
         "rules": hashlib.sha256("\0".join(rules).encode()).hexdigest(),
     })
     result = Investigation(
-        record.name, base_sha, head_sha, problems=[*interpreter.gaps], resumed=resumed
+        record.name, base_sha, head_sha, problems=[*interpreter.gaps], resumed=resumed,
+        command=_command(repo, interpreter),
     )
     if resumed:
         progress(f"going on with the stopped review {record.name}")
@@ -500,6 +423,8 @@ def investigate(
         title = _git_text(repo, "log", "--reverse", "--format=%B", f"{base_sha}..{head_sha}")
         (change / "change.diff").write_text(diff, encoding="utf-8")
         (change / "title.txt").write_text(title, encoding="utf-8")
+        said = "".join(f"- {a['file']}: {a['question']} Yes.\n" for a in answers)
+        (change / "intended.txt").write_text(said, encoding="utf-8")
         sandbox = Sandbox(change, interpreter)
         runner = _Runner(result, record, change, sandbox, timeout_s, progress)
 
@@ -520,18 +445,11 @@ def investigate(
             f"{f.id}: the replay was cut off at the time limit"
             for f, whole in zip(result.findings, replayed, strict=True) if not whole
         ]
-        valid = [f for f in result.findings if f.valid]
-        if valid:
-            progress(f"{len(judges)} judges at work on {len(valid)} reproduced finding(s)")
-            runner.rule(judges, valid)
-        for group in group_alerts([
-            f for f in valid if f.endorsed or (f.weight or 0) >= LEAST_WEIGHT
-        ]):
-            alert = result.finding(group[0]).alarming
-            (result.alerts if alert else result.unsure).append(group)
-        for number, group in enumerate(result.alerts, 1):
-            script = result.finding(group[0]).script
-            (record / f"alert-{number}.py").write_text(script, encoding="utf-8")
+        _sort(result, {(a["file"], a["text"]) for a in answers if a["text"]})
+        for name, group in _named(result).items():
+            for number, f in enumerate(group):
+                script = record / f"{name}{f'-{number + 1}' if number else ''}.py"
+                script.write_text(f.script, encoding="utf-8")
         ended = True
         return result
     finally:
@@ -543,49 +461,94 @@ def investigate(
                 "kind": "investigation", "schema": SCHEMA, "task_id": result.task_id,
                 "base_sha": base_sha, "head_sha": head_sha, "elapsed_s": result.elapsed_s,
                 "resumed": resumed, "findings": len(result.findings),
-                "valid": sum(f.valid for f in result.findings), "alerts": len(result.alerts),
-                "unsure": len(result.unsure), "roles": result.roles, "problems": result.problems,
+                "valid": sum(f.valid for f in result.findings), "bugs": len(result.bugs),
+                "questions": len(result.questions), "minor": len(result.minor),
+                "answered": len(result.answered), "roles": result.roles,
+                "problems": result.problems,
             })
         os.close(lock)
 
 
+def _sort(result: Investigation, settled: set[tuple[str, str]]) -> None:
+    """Every finding that replayed is a bug, a question or minor."""
+    valid = [f for f in result.findings if f.valid]
+    result.minor = [f.id for f in valid if f.severity != "major"]
+    for group in by_cause([f for f in valid if f.severity == "major"]):
+        if group[0].basis != "changed":
+            result.bugs.append([f.id for f in group])
+            continue
+        asked = [f for f in group if (f.file, f.text) not in settled]
+        result.answered += [f.id for f in group if f not in asked]
+        if asked:
+            result.questions.append([f.id for f in asked])
+
+
+def _named(result: Investigation) -> dict[str, list[Finding]]:
+    """The findings by the name under which their scripts are kept."""
+    groups = {
+        "bug": result.bugs, "question": result.questions, "minor": [[f] for f in result.minor],
+    }
+    return {
+        f"{kind}-{number}": [result.finding(name) for name in group]
+        for kind, listed in groups.items() for number, group in enumerate(listed, 1)
+    }
+
+
+def _command(repo: Path, python: Interpreter) -> str:
+    """What runs a script on the checked out tree, from its root."""
+    local = local_interpreter(repo)
+    roots = [root or "." for root in python.roots if (repo / root).is_dir()]
+    if local and Interpreter.inspect(local).packages == python.packages:
+        program = str(Path(local).relative_to(repo))
+    else:
+        program, roots = python.program, [*roots, python.packages]
+    return f"PYTHONPATH={shlex.quote(':'.join(roots))} {shlex.quote(program)} {{}}"
+
+
 def as_json(result: Investigation) -> dict[str, Any]:
-    return {"schema": SCHEMA, **asdict(result), "complete": result.complete}
+    return {"schema": SCHEMA, **asdict(result), "complete": result.complete, "certified": False}
+
+
+def _count(number: int, name: str) -> str:
+    return f"{number} {name}{'' if number == 1 else 's'}"
 
 
 def render(result: Investigation) -> str:
-    lines = []
-    for number, group in enumerate(result.alerts, 1):
-        first, *others = [result.finding(name) for name in group]
-        lines += [
-            f"{number}. [{first.impact}, {first.kind}] {first.title}",
+    """Bugs, then what only the maintainer can decide."""
+    home = f".attest/investigations/{result.task_id}"
+    named = _named(result)
+
+    def entry(name: str, headline: str) -> list[str]:
+        first, *others = named[name]
+        return [
+            f"{name.rsplit('-', 1)[1]}. {headline}",
             f"   {first.file}:{first.line}",
             f"   {first.claim}",
-            f"   Trigger: {first.trigger}",
-            f"   Head says: {(_last_line(first.failure) or '(no output)')[:300]}",
-            *[f"   Rests on {w['file']}: {_one_line(w['quote'])}" for w in first.weights
-              if w["quoted"] and w["basis"] != "changed"][:1],
-            f"   Against it: {min(first.weights, key=lambda w: w['repair']).get('close') or '-'}",
-            f"   Reproduce: python .attest/investigations/{result.task_id}/alert-{number}.py",
-            *(f"   Correction: {text}" for v in first.verdicts if (text := v.get("correction"))),
-            *(f"   Same cause: {other.title}" for other in others),
-            "",
+            f"   Happens with: {first.trigger}",
+            f"   Fails with: {(_last_line(first.failure) or '(no output)')[:300]}",
+            *([f"   Promised in {first.source}: {first.quote}"] if first.quote else []),
+            f"   Reproduce: {result.command.replace('{}', f'{home}/{name}.py')}",
+            *(f"   Same cause: {f.title} ({name}-{n}.py)" for n, f in enumerate(others, 2)),
         ]
-    if result.unsure:
-        lines += ["Not alerts: reproduced, but the judges do not agree that they need a repair:"]
-        lines += [
-            f"  [{f.impact}, {f.kind}] {f.file}:{f.line} {f.title} ({f.id})"
-            for f in (result.finding(group[0]) for group in result.unsure)
-        ] + [""]
-    invalid = sum(not f.valid for f in result.findings)
-    listed = sum(map(len, result.alerts + result.unsure))
-    lines += [
-        f"{len(result.alerts)} alert(s) from {len(result.findings)} finding(s): {invalid} did not "
-        f"replay, {len(result.findings) - invalid - listed} held back by the judges. "
-        f"{result.elapsed_s / 60:.1f} min"
-        f"{' since it went on' if result.resumed else ''}.",
-        "Reproduced by execution and weighed by every judge; not certified.",
-    ]
+
+    lines = []
+    for title, kind, listed in (
+        ("BUGS", "bug", result.bugs), ("YOUR DECISION", "question", result.questions)
+    ):
+        if listed:
+            lines += [f"{title} ({len(listed)})", ""]
+        for number in range(1, len(listed) + 1):
+            name = f"{kind}-{number}"
+            first = named[name][0]
+            lines += entry(name, first.title if kind == "bug" else _question(first))
+            if kind == "question":
+                lines += [f"   If it is: attest investigate --intended {number}"]
+            lines += [""]
+    counts = [_count(len(result.bugs), "bug"), _count(len(result.questions), "question")]
+    if result.minor:
+        counts.append(f"{len(result.minor)} minor (scripts in {home})")
+    since = " since it went on" if result.resumed else ""
+    lines += [f"{', '.join(counts)}. {result.elapsed_s / 60:.1f} min{since}."]
     if not result.complete:
-        lines += ["INCOMPLETE REVIEW:", *(f"  {problem}" for problem in result.problems)]
+        lines += ["NOT FINISHED:", *(f"  {problem}" for problem in result.problems)]
     return "\n".join(lines)
