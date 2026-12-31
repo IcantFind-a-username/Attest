@@ -285,12 +285,16 @@ build = "dotnet restore -p:NuGetAudit=false && dotnet build --no-restore -v q"
 
 [c]
 files = [".c", ".h", ".cc", ".cpp", ".cxx", ".hh", ".hpp", ".hxx", ".ipp", ".inl"]
-within = ["python", "node", "ruby", "php", "elixir", "perl"]
+within = [
+    "python", "node", "ruby", "php", "elixir", "perl", "go", "rust", "erlang", "lua",
+]
 tools = ["cc", "c++", "clang", "cmake", "ninja", "make", "meson"]
 
 [[c.projects]]
 marker = "CMakeLists.txt"
 outermost = true
+# Swift packages have one for the platforms where their own build does not run
+alone = ["swift"]
 resolve = "cmake -S . -B build-attest -DFETCHCONTENT_BASE_DIR=$HOME/deps"
 build = """
 cmake -S . -B build-attest -DFETCHCONTENT_BASE_DIR=$HOME/deps -DFETCHCONTENT_FULLY_DISCONNECTED=ON
@@ -320,7 +324,9 @@ build = "./configure && make -j 4"
 marker = "Makefile"
 outermost = true
 # next to a project that loads C code as an extension it holds the maintainers' own commands
-alone = true
+alone = [
+    "python", "node", "ruby", "php", "elixir", "perl", "go", "rust", "erlang", "lua", "swift",
+]
 build = "make -j 4"
 
 [[c.projects]]
@@ -373,3 +379,119 @@ runs = { ".pl" = "perl" }
 [[perl.projects]]
 marker = "Makefile.PL"
 build = "perl Makefile.PL && make"
+
+[swift]
+files = [".swift"]
+tools = ["swift", "swiftc"]
+
+[[swift.projects]]
+marker = "Package.swift"
+# the manifest is a program; libraries do not commit the versions that it chose
+resolve = """
+swift package resolve
+mkdir -p ~/locks"$PWD"
+[ ! -f Package.resolved ] || cp Package.resolved ~/locks"$PWD"
+"""
+build = """
+[ -f Package.resolved ] || [ ! -f ~/locks"$PWD"/Package.resolved ] ||
+    cp ~/locks"$PWD"/Package.resolved .
+swift build --build-tests --disable-automatic-resolution
+"""
+keep = ".build"
+
+[julia]
+files = [".jl"]
+tools = ["julia"]
+runs = { ".jl" = "julia" }
+
+# Everything goes to the user's own environment, so that a script finds the project and the packages
+# of its tests without an option.
+[[julia.projects]]
+marker = "Project.toml"
+resolve = """
+cat > ~/attest.jl <<'END'
+using Pkg, TOML
+project = TOML.parsefile("Project.toml")
+if haskey(project, "uuid")
+    Pkg.develop(path = ".")
+    more = get(project, "extras", Dict())
+    if isfile("test/Project.toml")
+        more = merge(more, get(TOML.parsefile("test/Project.toml"), "deps", Dict()))
+    end
+    for (name, uuid) in more
+        uuid == project["uuid"] && continue
+        try Pkg.add(PackageSpec(; name, uuid)) catch problem; @warn "$name" problem end
+    end
+else
+    home = mkpath(dirname(Base.load_path_expand("@v#.#")))
+    for name in filter(isfile, ["Project.toml", "Manifest.toml"])
+        cp(name, joinpath(home, name); force = true)
+    end
+    Pkg.instantiate()
+end
+END
+export JULIA_PKG_PRECOMPILE_AUTO=0
+julia ~/attest.jl
+"""
+build = """
+JULIA_PKG_OFFLINE=true JULIA_PKG_PRECOMPILE_AUTO=0 julia ~/attest.jl
+JULIA_PKG_OFFLINE=true julia -e 'using Pkg; Pkg.precompile()'
+"""
+
+[erlang]
+files = [".erl", ".hrl", ".yrl", ".xrl"]
+tools = ["erl", "erlc", "escript", "rebar3"]
+
+[[erlang.projects]]
+marker = "rebar.config"
+outermost = true
+resolve = "rebar3 as test compile"
+build = "REBAR_OFFLINE=1 rebar3 as test compile"
+keep = "_build"
+
+[[erlang.projects]]
+marker = "erlang.mk"
+resolve = "make deps test-deps"
+build = "make"
+keep = "deps"
+
+[clojure]
+files = [".clj", ".cljc", ".cljs", ".edn"]
+tools = ["clojure", "lein", "java"]
+
+[[clojure.projects]]
+marker = "deps.edn"
+fetch = "clojure -P && clojure -P -M:dev:test"
+
+[[clojure.projects]]
+marker = "project.clj"
+resolve = "lein deps"
+build = "lein -o classpath > /dev/null"
+
+[lua]
+files = [".lua", ".rockspec"]
+tools = ["lua", "luajit", "luarocks"]
+runs = { ".lua" = "lua" }
+
+# A script finds the packages because `lua` is started with luarocks' own search path.
+[[lua.projects]]
+marker = "*.rockspec"
+resolve = """
+rock=$(ls *dev*.rockspec *scm*.rockspec *git*.rockspec *.rockspec 2> /dev/null | head -n 1)
+luarocks install --local --only-deps "$rock"
+luarocks test --local --prepare "$rock" || true
+mkdir -p ~/tools/bin
+program=$(luarocks config variables.LUA)
+printf '#!/bin/sh\\neval "$(luarocks path --local)"\\nexec %s "$@"\\n' "$program" > ~/tools/bin/lua
+chmod +x ~/tools/bin/lua
+for tool in ~/.luarocks/bin/*; do [ ! -e "$tool" ] || ln -sf "$tool" ~/tools/bin; done
+"""
+build = """
+rock=$(ls *dev*.rockspec *scm*.rockspec *git*.rockspec *.rockspec 2> /dev/null | head -n 1)
+luarocks make --local --deps-mode=none "$rock"
+"""
+
+[powershell]
+files = [".ps1", ".psm1", ".psd1"]
+tools = ["pwsh"]
+runs = { ".ps1" = "pwsh" }

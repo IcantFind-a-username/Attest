@@ -127,12 +127,58 @@ def test_code_that_no_row_prepares_is_named() -> None:
     assert not plan(tracked, tracked[2:]).gaps
 
 
+def test_a_language_whose_program_is_missing_is_named(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(toolchains, "_installed", lambda row: ([], [], []))
+    for path in ("a.ps1", "lib/a.lua"):  # no row of theirs prepares a project here
+        assert len(plan([path], [path]).gaps) == 1, path
+    assert not plan(["a.sh", "a.py"], ["a.sh", "a.py"]).gaps
+
+
+@pytest.mark.parametrize(("marker", "changed", "language"), [
+    ("Package.swift", "Sources/A/a.swift", "swift"),
+    ("Project.toml", "src/A.jl", "julia"),
+    ("rebar.config", "src/a.erl", "erlang"),
+    ("erlang.mk", "src/a.erl", "erlang"),
+    ("deps.edn", "src/a.clj", "clojure"),
+    ("project.clj", "src/a.cljc", "clojure"),
+    ("a-dev-1.rockspec", "lua/a.lua", "lua"),
+])
+def test_a_project_of_a_smaller_language_is_prepared_too(
+    marker: str, changed: str, language: str, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(toolchains, "_installed", lambda row: ([], [], ["some version"]))
+    tools = plan([marker, changed], [changed])
+    assert languages([marker, changed], [changed]) == [language] and not tools.gaps
+    assert any(step.network for step in tools.of("base"))
+
+
 def test_a_makefile_next_to_a_python_project_is_not_the_build_of_its_extension() -> None:
     changed = ["ext/speed.c"]
     alone = plan(["Makefile", *changed], changed)
     assert [step.label for step in alone.steps] == ["c project at the root: build"]
     beside = plan(["Makefile", "pyproject.toml", *changed], changed)
     assert beside.python and not beside.steps and not beside.gaps
+
+
+def test_a_build_file_next_to_a_project_of_another_language_is_left_alone(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(toolchains, "_installed", lambda row: ([], [], ["some version"]))
+    marks = ["Package.swift", "CMakeLists.txt"]
+    for changed, language in ([*marks, "a.swift"], "swift"), (["speed.c"], "c"):
+        steps = plan([*marks, *changed], changed).of("base")
+        assert {step.label.split()[0] for step in steps} == {language}
+
+
+@pytest.mark.parametrize(("marker", "host"), [
+    ("go.mod", "go"), ("Cargo.toml", "rust"), ("rebar.config", "erlang"), ("a-1-1.rockspec", "lua"),
+])
+def test_c_code_inside_a_project_of_another_language_is_built_with_it(
+    marker: str, host: str, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(toolchains, "_installed", lambda row: ([], [], ["some version"]))
+    tools = plan([marker, "Makefile", "src/speed.c"], ["src/speed.c"])
+    assert {step.label.split()[0] for step in tools.of("base")} == {host} and not tools.gaps
 
 
 def test_a_program_is_shown_with_what_it_needs_and_nothing_else(

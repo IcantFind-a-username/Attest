@@ -201,18 +201,19 @@ def plan(tracked: Sequence[str], changed: Sequence[str], setup: str = "") -> Too
             ending: program for ending, program in row.get("runs", {}).items()
             if shutil.which(program)
         }
-        if name not in wanted or not row.get("projects"):
+        if name not in wanted or not row.get("tools"):
             continue
         if not told:
             gaps.append(f"{row['tools'][0]} is not installed, so the {name} code was not run")
             continue
-        hosts = [table[host] for host in row.get("within", ()) if host in wanted]
+        hosts = any(host in wanted for host in row.get("within", ()))
         homes: dict[str, dict[str, Any]] = {}
         for changed_file in changed:
-            for kind in row["projects"]:
+            for kind in row.get("projects", ()):
                 home = _home(changed_file, kind, names)
-                if home is None or kind.get("alone") and any(
-                    fnmatch.filter(names[home], mark) for host in hosts for mark in _markers(host)
+                if home is None or any(
+                    fnmatch.filter(names[home], mark) for other in kind.get("alone", ())
+                    if other in wanted for mark in _markers(table[other])
                 ):
                     continue
                 homes.setdefault(home, kind)

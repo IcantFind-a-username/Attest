@@ -3359,3 +3359,9 @@ Reverse: `STEP_TIMEOUT_S = 900` in both files.
 R-01, owner's words of 2026-12-31 ("降低噪音和误报也不是靠限制数量来解决的吧"). src/attest/review/investigation.py, tests/test_investigation.py, docs/contributing.md. Until now the report only counted them.
 Why: in eight reviews of real changes two of the nine known defects that were found reached nobody, because the finder rated them minor; one of them wrote passwords to a log in clear text. Development data. Evidence limit: how many of the smaller findings are right is not measured.
 Reverse: the count without the list.
+
+### D-371 — 2026-12-31 — Swift, Julia, Erlang, Clojure and Lua are prepared, and C inside a project of another language
+R-01, owner's words of 2026-12-31 ("我要支持全语言"). Extends D-363. src/attest/data/toolchains.toml, src/attest/review/toolchains.py, tests/test_toolchains.py. A language whose program is missing is named even when its row prepares no project.
+`alone` now names the languages next to whose project a build file means nothing. C code inside a Go, Rust, Erlang or Lua project is built with that project.
+Checked without a model, offline after the preparation: Penlight, DataStructures.jl, hackney, cowlib, ring, swift-snapshot-testing; each prints or tests its own code on both sides, in 13 to 438 seconds on 1.4 shared cores.
+Evidence limit: no review with a finder in these languages yet; C code alone in a Swift package without another build file is not built. Reverse: remove the rows, and `alone = true`.
