@@ -112,3 +112,4 @@ Use the minimum bundle schema in `evolution-gates.md` as the starting directory 
 - [`attest investigate` 与 v0.3.0 在 17 个真实上游改动上的对比](2026-12-28-investigation-upstream-changes.md) · D-340 · 重大缺陷 4/7 对 0/7，目标未达到。
 - [`attest investigate` 与 v0.3.0 在 14 个新改动上的对比](2026-12-29-investigation-new-changes.md) · D-345 · 重大缺陷 3/5 对 0/5，目标未达到。
 - [`attest investigate` 在第三批 16 个新改动上的结果](2026-12-30-investigation-third-batch.md) · D-354 · 重大缺陷 5/7，45 条告警中 43 条属实，目标未达到。
+- [`attest investigate` 在第四批 32 个新改动上的结果](2026-12-31-investigation-fourth-batch.md) · D-356 · 重大缺陷 15/15，135 条告警中 127 条属实，精确率目标未达到。
